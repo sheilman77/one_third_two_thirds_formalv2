@@ -1,4 +1,9 @@
-import NOTT.TraceCost
+module
+
+public import NOTT.TraceCost
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- A matrix identity for a single transition, including the diagonal

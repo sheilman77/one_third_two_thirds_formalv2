@@ -1,16 +1,10 @@
-import NOTT.KProof.Paged.R05603.L96P8.Data
-namespace NOTTKernel.R05603
-open Insertion.Gate Insertion.Tree Insertion.Rows.Graph
-set_option autoImplicit false
-set_option Elab.async false
-set_option maxHeartbeats 0
-set_option maxRecDepth 64000
-set_option synthInstance.maxSize 4096
-def sB026P00000_0 : Sparse.Jobs := [(Sparse.frame 127 [(1125899906842624, 4, 2976636581788835602456442968050287733806014347946764322401796553285150718853158427359275549470181324208111249870873102414085318082595)] 2 391327)]
-theorem rootB026 : Sparse.beginGate view 159 = some sB026P00000_0 := SharedStart.root initialOK (by decide +kernel)
-def sB026P00000_1 : Sparse.Jobs := [(Sparse.frame 119 [(1125899906842624, 2, 1048101540181150327026768998617158353683290293211657571757866090531)] 1 191),(Sparse.frame 126 [(1125899906842624, 4, 2883499666977955243742451438104329321225876333422040504355972852429664557064680522507882827910715135999143645343086584586927051472931)] 1 191),(Sparse.frame 127 [(1125899906842624, 4, 2976636581788835602456442968050287733806014347946764322401796553285150718853158427359275549470181324208111249870873102414085318082595)] 1 191)]
-theorem passB026P00000_1 : Sparse.Segment view sB026P00000_0 0 hB026P00000_1 sB026P00000_1 96 :=
-  SiteCache.segment validIndex sB026P00000_0 0 hB026P00000_1 sB026P00000_1 96 (by decide +kernel) (by decide +kernel)
-theorem passB026P00000_2 : Sparse.Segment view sB026P00000_1 96 hB026P00000_2 [] 117 :=
-  SiteCache.segment validIndex sB026P00000_1 96 hB026P00000_2 [] 21 (by decide +kernel) (by decide +kernel)
-end NOTTKernel.R05603
+module
+
+public import NOTT.KProof.Paged.R05603.L96P8.Data
+public import NOTT.Certificates
+
+@[expose] public section
+
+-- Lossless generated Lean commands. See docs/Certificates.md for inspection.
+-- XZ SHA-256 f77605c89c55293ac7da33d9602035284d98eedfb94a6ff48dd0a5f8ea51baf1
+nott_certificates "NOTT/KProof/Paged/R05603/L96P8/Pages00003.lean.xz"

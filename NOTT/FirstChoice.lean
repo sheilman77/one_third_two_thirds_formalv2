@@ -1,5 +1,9 @@
-import NOTT.LastBound
-import NOTT.Proposition
+module
+
+public import NOTT.LastBound
+public import NOTT.Proposition
+
+@[expose] public section
 
 /- First-choice probabilities after an arbitrary legal prefix, in
    counts of completions. U denotes the set of remaining labels. -/

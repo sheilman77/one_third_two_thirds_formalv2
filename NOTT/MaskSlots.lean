@@ -1,4 +1,9 @@
-import NOTT.MaskIndex
+module
+
+public import NOTT.MaskIndex
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Local integer tables suffice to reconstruct every entry of the transfer
    for an arbitrary exterior. No lists of permutations occur in the input. -/

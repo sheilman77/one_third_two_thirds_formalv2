@@ -1,4 +1,8 @@
-import NOTT.FirstChoice
+module
+
+public import NOTT.FirstChoice
+
+@[expose] public section
 
 /- Prefix recurrences in exact counts. D denotes the named set.
    U is the residual set of all unchosen labels. An empty residual

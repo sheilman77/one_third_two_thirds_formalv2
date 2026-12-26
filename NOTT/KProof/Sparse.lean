@@ -1,4 +1,8 @@
-import NOTT.KProof.WireTools
+module
+
+public import NOTT.KProof.WireTools
+
+@[expose] public section
 
 /- A sparse state records the writes in reverse order. Reads use the same position
    and size bound as the original array, even on a malformed image. -/
@@ -52,10 +56,10 @@ def kids (v : Image) (g : Nat) (s : Cells) : List Nat :=
 def still (v : Image) (g : Nat) (s : Cells) : Bool :=
   (v.cone g).all fun y => y==v.last || (read v s y == (0,0))
 
-def visit (v : Image) (s : Cells) (recall : Nat → Cells → Cursor → Option Cursor)
+def visit (v : Image) (s : Cells) (nextCursor : Nat → Cells → Cursor → Option Cursor)
     (a : Cursor) (y : Nat) : Option Cursor :=
   let q := a.next
-  recall y (advance v q.1 y s) q.2
+  nextCursor y (advance v q.1 y s) q.2
 
 def test (v : Image) : Nat → Nat → Cells → Cursor → Option Cursor
   | 0,_,_,_ => none

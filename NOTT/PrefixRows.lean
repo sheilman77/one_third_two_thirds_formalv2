@@ -1,4 +1,8 @@
-import NOTT.Flow
+module
+
+public import NOTT.Flow
+
+@[expose] public section
 
 /- Sparse signed coefficient balances cover the two first-choice
    inequalities and arbitrary persistence rows. The latter require

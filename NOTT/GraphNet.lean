@@ -1,5 +1,10 @@
-import NOTT.GraphSlots
-import NOTT.GraphView
+module
+
+public import NOTT.GraphSlots
+public import NOTT.GraphView
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- The paths of the finite graph give a concrete net. Neither its
    grading nor the correspondence with the slot tables is an input. -/

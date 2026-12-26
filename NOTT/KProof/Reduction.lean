@@ -1,3 +1,7 @@
+module
+
+-- Modified for the Lean 4.37 module system and Palomar in December 2026.
+
 /-
 Copyright 2025 The Formal Conjectures Authors.
 
@@ -17,9 +21,12 @@ Statement: google-deepmind/formal-conjectures,
 FormalConjectures/Wikipedia/conjecture_1_3_to_2_3.lean.
 The proof and the correspondence with NOTT's extension lists are new here.
 -/
-import Bridge
-import NOTT.KProof.FromTree
-import NOTT.KProof.Join
+public import Bridge
+public import Mathlib.Order.Interval.Finset.Nat
+public import NOTT.KProof.FromTree
+public import NOTT.KProof.Join
+
+@[expose] public section
 
 namespace Conjecture_1_3_to_2_3
 open Insertion.Rank
@@ -29,7 +36,7 @@ theorem injective_of_range {P : Type} [Finite P] (σ : P → ℕ)
     (h : Set.range σ = Set.Icc 1 (Nat.card P)) : Function.Injective σ := by
   have e : (σ '' Set.univ).ncard = (Set.univ : Set P).ncard := by
     rw [Set.image_univ, h, Set.ncard_univ]
-    simp
+    simpa [← Set.ncard_coe_finset] using Nat.card_Icc 1 (Nat.card P)
   exact Set.injOn_univ.mp (Set.injOn_of_ncard_image_eq e)
 
 section

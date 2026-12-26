@@ -1,5 +1,10 @@
-import NOTT.Cumulative
-import NOTT.MeanOrder
+module
+
+public import NOTT.Cumulative
+public import NOTT.MeanOrder
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Kahn--Saks alone implies discrete log-concavity of the positive

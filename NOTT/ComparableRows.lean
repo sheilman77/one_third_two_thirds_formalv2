@@ -1,5 +1,9 @@
-import NOTT.SlotTables
-import NOTT.Comparable
+module
+
+public import NOTT.SlotTables
+public import NOTT.Comparable
+
+@[expose] public section
 
 namespace Insertion.Tables
 open Comparable

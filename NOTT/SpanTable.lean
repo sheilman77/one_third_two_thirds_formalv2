@@ -1,5 +1,9 @@
-import NOTT.Groups
-import NOTT.Antichain
+module
+
+public import NOTT.Groups
+public import NOTT.Antichain
+
+@[expose] public section
 
 namespace Insertion.Tables.Span
 open Coverage

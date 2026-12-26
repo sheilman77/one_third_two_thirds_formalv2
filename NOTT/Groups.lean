@@ -1,5 +1,9 @@
-import NOTT.Coverage
-import NOTT.Panels
+module
+
+public import NOTT.Coverage
+public import NOTT.Panels
+
+@[expose] public section
 
 /- The decomposition of the original table. In the third family the
    panel numbered 133 is used on both sides of the breakpoint. -/

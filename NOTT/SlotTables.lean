@@ -1,4 +1,8 @@
-import NOTT.SlotInput
+module
+
+public import NOTT.SlotInput
+
+@[expose] public section
 
 /- Generated from the exact output of spacing_rows, span_rows and stop_rows.
    The index is zero-based, in file order. -/

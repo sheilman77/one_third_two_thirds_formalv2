@@ -1,4 +1,8 @@
-import NOTT.WidePoly
+module
+
+public import NOTT.WidePoly
+
+@[expose] public section
 
 namespace Insertion.Wide
 set_option autoImplicit false

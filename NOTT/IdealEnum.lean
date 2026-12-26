@@ -1,4 +1,8 @@
-import NOTT.IdealWords
+module
+
+public import NOTT.IdealWords
+
+@[expose] public section
 
 namespace Insertion.Ideals
 open Rank Finite Classical

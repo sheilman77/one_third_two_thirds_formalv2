@@ -1,4 +1,8 @@
-import NOTT.PilotCost
+module
+
+public import NOTT.PilotCost
+
+@[expose] public section
 
 /- A complete terminal case from the manuscript. The implied order
    can have any finite exterior. No certificate or table hypotheses

@@ -1,4 +1,9 @@
-import NOTT.Peel
+module
+
+public import NOTT.Peel
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Preserve the absence of a removable initial block while adjoining

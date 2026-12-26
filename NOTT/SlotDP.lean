@@ -1,4 +1,8 @@
-import NOTT.TraceCost
+module
+
+public import NOTT.TraceCost
+
+@[expose] public section
 
 /- A free slot can be counted by deleting its last named point.
    The recurrence computes both multiplicities and total charges.

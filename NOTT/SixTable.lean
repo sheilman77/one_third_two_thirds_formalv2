@@ -1,4 +1,9 @@
-import NOTT.FourMax
+module
+
+public import NOTT.FourMax
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Integer endpoints for all possible lengths and positions. -/
 namespace Insertion.Rows

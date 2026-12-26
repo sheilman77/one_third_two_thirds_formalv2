@@ -1,5 +1,9 @@
-import NOTT.Expansion
-import NOTT.Prune
+module
+
+public import NOTT.Expansion
+public import NOTT.Prune
+
+@[expose] public section
 
 /- Every nested word is represented on a saturated chain. Entry
    multiplicities can be zero, and trailing full requirements vanish. -/

@@ -1,5 +1,9 @@
-import NOTT.IdealLedger
-import NOTT.Discrete
+module
+
+public import NOTT.IdealLedger
+public import NOTT.Discrete
+
+@[expose] public section
 
 /- The ledger for the side with negative extreme displacement. -/
 namespace Insertion.Ranked

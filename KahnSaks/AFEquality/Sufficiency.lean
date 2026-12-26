@@ -1,9 +1,15 @@
+module
+
+-- Modified for the Lean 4.37 module system and Palomar in December 2026.
+
 /-
 Copyright (c) 2026 XTT. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import AFEquality.Degenerate
-import AFEquality.RadialApproximation
+public import AFEquality.Degenerate
+public import AFEquality.RadialApproximation
+
+@[expose] public section
 
 /-! The sufficient direction of Theorem 1 from the area integral and the ordinary AF inequality. -/
 

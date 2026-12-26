@@ -1,4 +1,9 @@
-import NOTT.FiniteCut
+module
+
+public import NOTT.FiniteCut
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- The Boolean lattice on a roster, with each subset represented once.

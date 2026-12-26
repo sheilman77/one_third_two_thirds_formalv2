@@ -1,4 +1,8 @@
-import NOTT.StopList
+module
+
+public import NOTT.StopList
+
+@[expose] public section
 
 namespace NOTTKernel
 open Insertion.Tree

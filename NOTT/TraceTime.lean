@@ -1,4 +1,8 @@
-import NOTT.TraceFibers
+module
+
+public import NOTT.TraceFibers
+
+@[expose] public section
 
 /- The latest rank of a set of named points. This covers both ranks
    (singletons) and the last predecessor rank (possibly empty sets).

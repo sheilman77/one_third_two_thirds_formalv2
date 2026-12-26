@@ -1,4 +1,9 @@
-import NOTT.GraphScatter
+module
+
+public import NOTT.GraphScatter
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Difference coordinates used by both recursive checks: the kept
    count and cost themselves are removed from the result. The source

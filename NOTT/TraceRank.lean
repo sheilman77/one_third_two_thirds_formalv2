@@ -1,4 +1,8 @@
-import NOTT.TraceKeys
+module
+
+public import NOTT.TraceKeys
+
+@[expose] public section
 
 /- The reversed-word convention agrees with zero-based Rank.Listing.
    A full listing determines a unique word, also when no labels occur. -/

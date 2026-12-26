@@ -1,4 +1,9 @@
-import Std
+module
+
+public import Std
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Little-endian codes. The indexing in Lean starts at zero. -/
 namespace Insertion.Tree

@@ -1,4 +1,8 @@
-import NOTT.Tails
+module
+
+public import NOTT.Tails
+
+@[expose] public section
 
 namespace Insertion
 set_option autoImplicit false

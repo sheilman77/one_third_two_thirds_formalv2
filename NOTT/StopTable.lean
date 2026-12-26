@@ -1,4 +1,8 @@
-import NOTT.Groups
+module
+
+public import NOTT.Groups
+
+@[expose] public section
 
 namespace Insertion.Tables.Stop
 open Coverage

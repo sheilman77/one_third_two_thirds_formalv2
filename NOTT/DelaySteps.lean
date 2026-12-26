@@ -1,4 +1,9 @@
-import NOTT.ChildPosition
+module
+
+public import NOTT.ChildPosition
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Lower bounds for the intervening labels, in millionths. -/
 namespace Insertion.Rows

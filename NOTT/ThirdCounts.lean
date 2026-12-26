@@ -1,4 +1,9 @@
-import NOTT.ThreePoints
+module
+
+public import NOTT.ThreePoints
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Exact counts. With the signed distance convention of Tails.lean,
    (Law.ofPair L y x).P counts the event x before y. -/

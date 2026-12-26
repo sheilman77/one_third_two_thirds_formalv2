@@ -1,5 +1,10 @@
-import NOTT.ChildRows
-import NOTT.TriadRows
+module
+
+public import NOTT.ChildRows
+public import NOTT.TriadRows
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Reunion of rule families. A certificate may mix rules from any

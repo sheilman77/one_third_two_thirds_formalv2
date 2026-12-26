@@ -1,5 +1,10 @@
-import NOTT.SideOrder
-import NOTT.FourMax
+module
+
+public import NOTT.SideOrder
+public import NOTT.FourMax
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Rows
 open Rank Rank.One Finite Ideals Classical Tree Certificate

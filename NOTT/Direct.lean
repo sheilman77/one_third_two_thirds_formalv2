@@ -1,4 +1,9 @@
-import NOTT.Hybrid
+module
+
+public import NOTT.Hybrid
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- A reduction-friendly version for individual kernel proofs.

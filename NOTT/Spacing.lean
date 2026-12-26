@@ -1,6 +1,10 @@
-import NOTT.BaseCurve
-import NOTT.SinglePrice
-import NOTT.Groups
+module
+
+public import NOTT.BaseCurve
+public import NOTT.SinglePrice
+public import NOTT.Groups
+
+@[expose] public section
 
 /- One proof for the two kinds of spacing panels. Coefficients of
    the target are in ten-thousandths. The input price and wait

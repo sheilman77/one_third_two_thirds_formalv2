@@ -1,4 +1,8 @@
-import NOTT.PilotKeys
+module
+
+public import NOTT.PilotKeys
+
+@[expose] public section
 
 /- A local target for the remaining computation. The free slot from
    one ideal to another is independent of every exterior label. -/

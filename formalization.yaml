@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "The 1/3–2/3 conjecture for finite partially ordered sets"
+  description: >-
+    Every finite partially ordered set that is not a chain contains two
+    elements x and y such that between one third and two thirds of all
+    linear extensions put x before y. Both endpoints are included.
+  authors: ["Steven Heilman"]
+  responsible_maintainers: ["Steven Heilman"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.CO", "cs.DM"]
+  msc2020: ["06A07", "05A20", "60C05"]
+
+sources:
+  - title: "The 1/3–2/3 conjecture by early prefixes and conditional insertion"
+    id: "https://hexagonmath.org/2612.02085v2"
+    type: paper
+    location: "Section 1, Theorem 1, page 2"
+    contributors:
+      - name: "Steven Heilman"
+        role: "Hexagon contributor"
+      - name: "Swee Hong Chan"
+        role: "Suggested the proof strategy"
+    relationship: formalizes
+    license: "CC-BY-4.0"
+    note: >-
+      The Hexagon provenance statement credits generation of the paper
+      to GPT Astra 6.3. The formalization targets the main theorem.
+  - title: "Balancing poset extensions"
+    authors: ["Jeff Kahn", "Michael Saks"]
+    type: paper
+    location: "Order 1 (1984), 113–126, Theorem 2.5"
+    relationship: background
+    note: >-
+      The counting argument uses the Kahn–Saks log-concavity theorem for
+      the number of linear extensions with a given rank difference.
+
+related_formalizations:
+  - id: "https://github.com/sheilman77/one_third_two_thirds_formalv2/tree/7ad40d624cd6099c8e2c67ffa5289fa49489b111"
+    relationship: builds-on
+    note: >-
+      This Lean 4.33.1 development provides the unconditional theorem in
+      NOTT.KProof.ProgressTheorem and the explicit downstream type check
+      in Verify.lean. The Palomar interface uses that same statement.
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Wikipedia/conjecture_1_3_to_2_3.lean"
+    relationship: adapts
+    note: >-
+      The statement follows the Formal Conjectures formulation, as
+      documented in NOTT/KProof/Reduction.lean.
+  - id: "https://github.com/xttglobal/alexandrov-fenchel-equality"
+    relationship: builds-on
+    note: "The Kahn–Saks proof uses the Alexandrov–Fenchel inequality from AFEquality."
+  - id: "https://github.com/Verified-zkEVM/ArkLib"
+    relationship: adapts
+    note: "The standard simplex volume computation uses ArkLib code by Quang Dao."
+
+status:
+  scope: >-
+    The target is the full finite nonchain theorem with no bound on
+    cardinality or width. It has no certificate or log-concavity premise.
+    No stronger uniform lower bound or characterization of equality is claimed.
+
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI GPT Astra 6.3"]
+      framework: "ChatGPT"
+      tool_setup: >-
+        Generated the source paper following the strategy suggested
+        by Swee Hong Chan, according to the Hexagon provenance statement.
+    - method: agent
+      models: ["OpenAI GPT-6"]
+      framework: "Codex"
+      tool_setup: >-
+        Ported the formalv2 project to Lean 4.37.0, adapted the Kahn–Saks
+        dependencies, grouped imports and prepared the Palomar interface.
+        The generated Lean commands use lossless XZ compression. Python's
+        standard library decompresses the commands, which Lean parses and
+        elaborates. See NOTT/Certificates.lean and docs/Certificates.md.
+  notes: >-
+    The project author and maintainer roles concern the Lean project.
+    The original formalv2 repository includes the counting proofs and
+    generated finite certificates. Its credits document the incorporated
+    formalizations. It does not identify a model for each Lean source.
+
+fidelity:
+  divergences: >-
+    The paper uses a uniformly sampled linear extension. Lean represents
+    a linear extension by a monotone map into the natural numbers whose
+    range is exactly the integers from 1 to the size of the poset. Equal
+    cardinalities force injectivity. The set of extensions is specified by
+    an equivalence, and the exact rational quotient counts those putting
+    x before y. This expresses the same inclusive probability bound.
+    The comparison concerns the conclusion of Theorem 1. It does not
+    require the certificate computations to follow the paper line by line.
+
+review:
+  status: "unchecked"
+  notes: >-
+    The original release includes Verify.lean and NOTT.KProof.AuditProgress
+    to check the statement and audit dependencies. These are mechanical
+    checks. The original reports concern the earlier toolchain. No independent
+    human review of this port or completed Palomar review is claimed.
+
+alignment:
+  namespace: "BalanceSubmission"
+  statements:
+    - source: "Hexagon 2612.02085v2, Theorem 1"
+      lean: "BalanceSubmission.main_result"
+      module: "Solution"
+      note: >-
+        The theorem applies Conjecture_1_3_to_2_3.conjecture_1_3_to_2_3.
+        Its strict rank comparison has positive probability, so the two
+        elements are distinct. The bounds exclude either deterministic order.
+
+acknowledgements: >-
+  See CREDITS.md and KahnSaks/ATTRIBUTION.md for Formal Conjectures,
+  AFEquality and ArkLib credits and the accompanying licenses.

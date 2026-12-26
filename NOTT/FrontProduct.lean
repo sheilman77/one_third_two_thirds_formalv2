@@ -1,4 +1,9 @@
-import NOTT.ProductCount
+module
+
+public import NOTT.ProductCount
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- An ordinal sum is a product at the level of extension counts. -/
 namespace Insertion.Ordinal

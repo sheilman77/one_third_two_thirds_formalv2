@@ -1,5 +1,10 @@
-import NOTT.FlowMask
-import NOTT.InitialRun
+module
+
+public import NOTT.FlowMask
+public import NOTT.InitialRun
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- The multiplicity in an initial-run event is the number of listings

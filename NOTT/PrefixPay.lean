@@ -1,5 +1,9 @@
-import NOTT.PrefixCount
-import NOTT.Shortfall
+module
+
+public import NOTT.PrefixCount
+public import NOTT.Shortfall
+
+@[expose] public section
 
 namespace Insertion.Prefix
 open Rank Rank.One Finite

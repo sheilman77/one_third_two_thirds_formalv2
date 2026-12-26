@@ -1,4 +1,8 @@
-import NOTT.Family
+module
+
+public import NOTT.Family
+
+@[expose] public section
 
 /- Exact unnormalized expectation on all linear extensions. Dividing
    every term by the same positive extension count yields the uniform

@@ -1,4 +1,8 @@
-import NOTT.MeanOrder
+module
+
+public import NOTT.MeanOrder
+
+@[expose] public section
 
 /- Prefix i contains the zero-based ranks 0 through i. Knowing the
    remaining ordered suffix is equivalent to knowing the rank map

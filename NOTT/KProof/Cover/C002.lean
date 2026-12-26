@@ -1,4 +1,8 @@
-import NOTT.KProof.Cover.C001
+module
+
+public import NOTT.KProof.Cover.C001
+
+@[expose] public section
 
 namespace NOTTKernel
 open Insertion.Tree

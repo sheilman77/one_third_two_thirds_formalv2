@@ -1,4 +1,9 @@
-import Std
+module
+
+public import Std
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Executable sign checker. This file is also compiled on its own.
@@ -98,10 +103,10 @@ def Cursor.next (a : Cursor) : Bool × Cursor :=
   | j::js => if j==a.used+1 then (true,⟨a.used+1,js⟩)
     else (false,⟨a.used+1,j::js⟩)
 
-def Image.visit (v : Image) (s : State) (recall : Nat → State → Cursor → Option Cursor)
+def Image.visit (v : Image) (s : State) (nextCursor : Nat → State → Cursor → Option Cursor)
     (a : Cursor) (y : Nat) : Option Cursor :=
   let q := a.next
-  recall y (v.advance q.1 y s) q.2
+  nextCursor y (v.advance q.1 y s) q.2
 
 def Image.test (v : Image) : Nat → Nat → State → Cursor → Option Cursor
   | 0,_,_,_ => none

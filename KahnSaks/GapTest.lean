@@ -1,5 +1,11 @@
-import Mathlib
-import SimplexVolume
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Block
+public import Mathlib.Order.Interval.Finset.Fin
+public import SimplexVolume
+
+@[expose] public section
+
 open MeasureTheory Matrix Set
 noncomputable section
 namespace Gap
@@ -62,7 +68,7 @@ theorem volume_preserving_gapLinearEquiv (hxy : fx < fy) :
     MeasurePreserving (gapLinearEquiv hxy) volume volume := by
   refine ⟨(gapLinearEquiv hxy).toLinearMap.continuous_on_pi.measurable, ?_⟩
   have hdet : (gapMatrix fx fy).det ≠ 0 := by rw [det_gapMatrix fx fy hxy]; exact one_ne_zero
-  have hfun : ⇑(gapLinearEquiv hxy) = ⇑(Matrix.toLin' (gapMatrix fx fy)) := by
+  have hfun : ⇑(gapLinearEquiv hxy) = ⇑((gapMatrix fx fy).mulVecLin) := by
     funext u; rfl
   rw [hfun, Real.map_matrix_volume_pi_eq_smul_volume_pi hdet, det_gapMatrix fx fy hxy]
   simp

@@ -1,5 +1,9 @@
-import NOTT.SpacingTable
-import NOTT.Relabel
+module
+
+public import NOTT.SpacingTable
+public import NOTT.Relabel
+
+@[expose] public section
 
 namespace Insertion.Spacing
 open Tables Rank Rank.One

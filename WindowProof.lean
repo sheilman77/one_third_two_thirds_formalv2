@@ -1,4 +1,8 @@
-import KeyAudit
+module
+
+public import KeyAudit
+
+@[expose] public section
 
 /- Track which keys have left an ordered list of obligations. Only a proof
    of impossibility permits a removal. Both output lists preserve order,

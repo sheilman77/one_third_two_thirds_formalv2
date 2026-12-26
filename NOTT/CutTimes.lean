@@ -1,4 +1,9 @@
-import NOTT.StopSet
+module
+
+public import NOTT.StopSet
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Times on the two sides of a cut. A page assigns -1 to labels not
    present. On the reversed right the one-based position of y is

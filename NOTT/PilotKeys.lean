@@ -1,4 +1,8 @@
-import NOTT.PilotWeights
+module
+
+public import NOTT.PilotWeights
+
+@[expose] public section
 
 /- Realize the six keys for the prefix 0,0,2 and identify the mode
    restriction as the nonempty first requirement. -/

@@ -1,5 +1,10 @@
-import NOTT.LateMin
-import NOTT.Survival
+module
+
+public import NOTT.LateMin
+public import NOTT.Survival
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Rows
 open Rank Rank.One Finite Ideals Classical Tree Certificate

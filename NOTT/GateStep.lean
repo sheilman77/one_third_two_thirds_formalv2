@@ -1,4 +1,9 @@
-import NOTT.GateStart
+module
+
+public import NOTT.GateStart
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- The same executable update handles a whole step and its difference.

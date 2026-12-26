@@ -1,4 +1,8 @@
-import NOTT.Sparse
+module
+
+public import NOTT.Sparse
+
+@[expose] public section
 
 /- Replace all prefix rows at once. A signed coefficient is sent
    along each legal named edge. The certificate need only exhibit

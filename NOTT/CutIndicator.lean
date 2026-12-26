@@ -1,5 +1,10 @@
-import NOTT.CutMoments
-import NOTT.RaceBound
+module
+
+public import NOTT.CutMoments
+public import NOTT.RaceBound
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Putting a specified point before the cut is positively associated
    with choosing x immediately after the pivot. -/

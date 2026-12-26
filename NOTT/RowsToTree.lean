@@ -1,7 +1,12 @@
-import NOTT.LinearRules
-import NOTT.EarlierMask
-import NOTT.RankRows
-import NOTT.RootGoal
+module
+
+public import NOTT.LinearRules
+public import NOTT.EarlierMask
+public import NOTT.RankRows
+public import NOTT.RootGoal
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Semantics of a branch, and the link from exact signed combinations

@@ -1,5 +1,9 @@
-import NOTT.ExposeSquare
-import NOTT.IdealScale
+module
+
+public import NOTT.ExposeSquare
+public import NOTT.IdealScale
+
+@[expose] public section
 
 namespace Insertion.Ideals
 open Rank Finite Classical

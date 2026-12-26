@@ -1,4 +1,9 @@
-import NOTT.Modes
+module
+
+public import NOTT.Modes
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Every actual next letter has some valid successor mode. No probabilistic

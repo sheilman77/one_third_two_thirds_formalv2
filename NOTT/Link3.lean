@@ -1,5 +1,10 @@
-import NOTT.Skips3
-import NOTT.Charges3
+module
+
+public import NOTT.Skips3
+public import NOTT.Charges3
+
+@[expose] public section
+
 /- This module checks the correspondence between the two representations.
    Every source of a charge occurs in the appropriate level of the skip
    certificate, in the same order with the same wait, height and score.

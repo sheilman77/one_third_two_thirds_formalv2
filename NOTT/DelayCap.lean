@@ -1,4 +1,9 @@
-import NOTT.DelayEndpoints
+module
+
+public import NOTT.DelayEndpoints
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Delay
 open Cuts

@@ -1,7 +1,12 @@
-import NOTT.ReplayCommon
-import NOTT.ReplayDelays
-import NOTT.ReplaySides
-import NOTT.ReplayCoeffs
+module
+
+public import NOTT.ReplayCommon
+public import NOTT.ReplayDelays
+public import NOTT.ReplaySides
+public import NOTT.ReplayCoeffs
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Every checked line combines admitted inequalities with nonnegative

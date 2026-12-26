@@ -1,5 +1,10 @@
-import NOTT.FourFunctions
-import NOTT.IdealMonotone
+module
+
+public import NOTT.FourFunctions
+public import NOTT.IdealMonotone
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Extension counts on ideals are log-supermodular. The same estimate

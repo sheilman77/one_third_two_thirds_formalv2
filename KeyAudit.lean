@@ -1,5 +1,9 @@
-import NOTT.KProof.Progress
-import Lean.Util.CollectAxioms
+module
+
+public import NOTT.KProof.Progress
+public import Lean.Util.CollectAxioms
+
+@[expose] public section
 
 /- This file is downstream of Progress. Each list below is a literal part of
    remaining.txt. Lean checks both the number of keys and the equivalence

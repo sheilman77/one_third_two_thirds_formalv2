@@ -1,4 +1,9 @@
-import NOTT.GraphOrder
+module
+
+public import NOTT.GraphOrder
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Path counts and sums are defined by incoming edges. Unreachable
    entries vanish. The diagonal contributes just the empty path. -/

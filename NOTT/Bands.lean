@@ -1,5 +1,9 @@
-import NOTT.IntegerPoly
-import NOTT.Insertion
+module
+
+public import NOTT.IntegerPoly
+public import NOTT.Insertion
+
+@[expose] public section
 
 /- Exact counts of slot differences. The strip estimate subtracts the
    original overlap from both intervals, with any surplus charged to

@@ -1,22 +1,27 @@
-import NOTT.KProof.Paged.R02513.L96P8.Setup
-import NOTT.KProof.Paged.R02513.L96P8.Pages00000
-import NOTT.KProof.Paged.R02513.L96P8.Pages00001
-import NOTT.KProof.Paged.R02513.L96P8.Pages00002
-import NOTT.KProof.Paged.R02513.L96P8.Pages00003
-import NOTT.KProof.Paged.R02513.L96P8.Pages00004
-import NOTT.KProof.Paged.R02513.L96P8.Pages00005
-import NOTT.KProof.Paged.R02513.L96P8.Pages00006
-import NOTT.KProof.Paged.R02513.L96P8.Pages00007
-import NOTT.KProof.Paged.R02513.L96P8.Pages00008
-import NOTT.KProof.Paged.R02513.L96P8.Pages00009
-import NOTT.KProof.Paged.R02513.L96P8.Pages00010
-import NOTT.KProof.Paged.R02513.L96P8.Pages00011
-import NOTT.KProof.Paged.R02513.L96P8.Pages00012
-import NOTT.KProof.Paged.R02513.L96P8.Pages00013
-import NOTT.KProof.Paged.R02513.L96P8.Pages00014
-import NOTT.KProof.Paged.R02513.L96P8.Pages00015
-import NOTT.KProof.Paged.R02513.L96P8.Pages00016
-import NOTT.KProof.Paged.R02513.L96P8.Pages00017
+module
+
+public import NOTT.KProof.Paged.R02513.L96P8.Setup
+public import NOTT.KProof.Paged.R02513.L96P8.Pages00000
+public import NOTT.KProof.Paged.R02513.L96P8.Pages00001
+public import NOTT.KProof.Paged.R02513.L96P8.Pages00002
+public import NOTT.KProof.Paged.R02513.L96P8.Pages00003
+public import NOTT.KProof.Paged.R02513.L96P8.Pages00004
+public import NOTT.KProof.Paged.R02513.L96P8.Pages00005
+public import NOTT.KProof.Paged.R02513.L96P8.Pages00006
+public import NOTT.KProof.Paged.R02513.L96P8.Pages00007
+public import NOTT.KProof.Paged.R02513.L96P8.Pages00008
+public import NOTT.KProof.Paged.R02513.L96P8.Pages00009
+public import NOTT.KProof.Paged.R02513.L96P8.Pages00010
+public import NOTT.KProof.Paged.R02513.L96P8.Pages00011
+public import NOTT.KProof.Paged.R02513.L96P8.Pages00012
+public import NOTT.KProof.Paged.R02513.L96P8.Pages00013
+public import NOTT.KProof.Paged.R02513.L96P8.Pages00014
+public import NOTT.KProof.Paged.R02513.L96P8.Pages00015
+public import NOTT.KProof.Paged.R02513.L96P8.Pages00016
+public import NOTT.KProof.Paged.R02513.L96P8.Pages00017
+
+@[expose] public section
+
 namespace NOTTKernel.R02513
 open Insertion.Gate Insertion.Tree Insertion.Rows.Graph
 set_option autoImplicit false

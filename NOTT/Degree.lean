@@ -1,4 +1,8 @@
-import NOTT.Transfer
+module
+
+public import NOTT.Transfer
+
+@[expose] public section
 
 /- Give the count at K degree |K| and the cost degree |K|+1.
    Every difference raises the minimum surviving degree. -/

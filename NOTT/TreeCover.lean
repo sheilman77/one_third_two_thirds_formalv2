@@ -1,4 +1,9 @@
-import NOTT.SingleChild
+module
+
+public import NOTT.SingleChild
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- The stopping rule is arbitrary. For any choice of internal nodes the
    finite set of leaves suffices. The parameter 40 is convenient for

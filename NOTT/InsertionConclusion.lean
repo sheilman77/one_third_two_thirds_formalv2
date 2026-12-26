@@ -1,5 +1,9 @@
-import NOTT.MeanOrder
-import NOTT.AllRows
+module
+
+public import NOTT.MeanOrder
+public import NOTT.AllRows
+
+@[expose] public section
 
 /- Main theorem of the insertion and spacing development. None of the
    interval, rectangle, endpoint, mesh or interpolation checks is a

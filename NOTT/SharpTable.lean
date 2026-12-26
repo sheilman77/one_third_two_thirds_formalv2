@@ -1,5 +1,10 @@
-import NOTT.ChildErasure
-import NOTT.DelayBonus
+module
+
+public import NOTT.ChildErasure
+public import NOTT.DelayBonus
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Rows
 open Rank Rank.One Finite Ideals Classical Tree Certificate

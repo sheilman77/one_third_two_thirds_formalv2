@@ -1,4 +1,9 @@
-import Lean
+module
+
+public import Lean
+
+@[expose] public section
+
 /- Appendix C.3. The variables are n+1 masses, n+1 waits and n gaps, in that
    order. They are in millionths with a common positive denominator N.
    p = P/N ranges from 0 to 2. An atom describes one instance of a short

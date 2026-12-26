@@ -1,5 +1,10 @@
-import NOTT.ReverseBlock
-import NOTT.PackedMean
+module
+
+public import NOTT.ReverseBlock
+public import NOTT.PackedMean
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- The three mutually disjoint cases of the local comparison. -/

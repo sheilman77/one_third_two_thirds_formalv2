@@ -1,9 +1,15 @@
+module
+
+-- Modified for the Lean 4.37 module system and Palomar in December 2026.
+
 /-
 Copyright (c) 2026 XTT. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import AFEquality.Approximation
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import AFEquality.Approximation
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+
+@[expose] public section
 
 noncomputable section
 open MeasureTheory

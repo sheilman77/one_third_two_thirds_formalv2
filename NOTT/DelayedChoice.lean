@@ -1,4 +1,9 @@
-import NOTT.RaceLower
+module
+
+public import NOTT.RaceLower
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Both competitors require a. If a is delayed, their contest after
    a still has the same lower bound. Keep the immediate-a contribution

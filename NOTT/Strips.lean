@@ -1,4 +1,8 @@
-import NOTT.Mesh
+module
+
+public import NOTT.Mesh
+
+@[expose] public section
 
 /- Small partitions may be attached to a previously proved tail.
    This allows the kernel to release temporary arithmetic expressions

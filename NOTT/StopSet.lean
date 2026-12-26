@@ -1,5 +1,10 @@
-import NOTT.CutAssociation
-import NOTT.Exposure
+module
+
+public import NOTT.CutAssociation
+public import NOTT.Exposure
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Generalize Exposure to stopping on a set of labels, in particular a

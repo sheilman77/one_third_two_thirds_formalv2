@@ -1,5 +1,9 @@
-import NOTT.Strong
-import NOTT.SpanStep
+module
+
+public import NOTT.Strong
+public import NOTT.SpanStep
+
+@[expose] public section
 
 /- Induction for Appendix C.3. The short-span rule is discharged by
    induction, not included in the local hypotheses. Units are those of

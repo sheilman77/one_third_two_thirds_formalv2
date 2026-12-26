@@ -1,12 +1,18 @@
+module
+
+-- Modified for the Lean 4.37 module system and Palomar in December 2026.
+
 /-
 Copyright (c) 2026 XTT. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import AFEquality.Geometry
-import Mathlib.Data.List.FinRange
-import Mathlib.Algebra.Group.ForwardDiff
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import AFEquality.Geometry
+public import Mathlib.Data.List.FinRange
+public import Mathlib.Algebra.Group.ForwardDiff
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+
+@[expose] public section
 
 /-! Polarization of Euclidean Lebesgue volume by successive Minkowski differences. -/
 

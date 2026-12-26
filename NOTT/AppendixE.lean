@@ -1,4 +1,8 @@
-import Lean
+module
+
+public import Lean
+
+@[expose] public section
 
 /- Integer lemmas for a coverage certificate in Appendix E. Lean 4.19.0.
    No bound on a machine word is used. Mathematical quantities can be

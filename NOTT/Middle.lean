@@ -1,4 +1,8 @@
-import NOTT.InsertionConclusion
+module
+
+public import NOTT.InsertionConclusion
+
+@[expose] public section
 
 /- Three-point row. The clipped variable min(4,max(-3,V)) contains
    just the first three negative tails. Its cost uses the second

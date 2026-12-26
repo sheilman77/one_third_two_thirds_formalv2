@@ -1,4 +1,9 @@
-import NOTT.PairRace
+module
+
+public import NOTT.PairRace
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- If y has a persistent next-step lower bound c/d, charge each
    opportunity to choose x before y to the same listing with x first. -/

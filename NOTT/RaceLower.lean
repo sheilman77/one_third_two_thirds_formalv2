@@ -1,4 +1,9 @@
-import NOTT.PairRace
+module
+
+public import NOTT.PairRace
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- A point can win immediately, or after one other choice. -/
 namespace Insertion.Cuts

@@ -19,5 +19,8 @@ calculation variant are outside this project's import graph.
 - Lean and Mathlib are separate dependencies. Their source repositories and
   versions are identified by the toolchain and dependency manifest.
 
-The notices in individual files apply to the material they cover. This
-package does not add a blanket license for other contributions.
+Steven Heilman is the project author and responsible maintainer. This
+snapshot is distributed under [Apache-2.0](LICENSE). The notices in
+individual files apply to the material they cover. See
+[formalization.yaml](formalization.yaml) for the paper, the suggested
+proof strategy, AI contributions and the provenance of this port.

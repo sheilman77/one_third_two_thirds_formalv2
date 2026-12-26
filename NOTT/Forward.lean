@@ -1,4 +1,9 @@
-import Lean
+module
+
+public import Lean
+
+@[expose] public section
+
 /- Appendix B.2. The displacement bound D ≤ 20 gives d ≤ 41, hence
    0 ≤ floor(.621 ell + .225) ≤ 258. One finite family of integer
    inequalities and a power tangent replace the calculus estimate.

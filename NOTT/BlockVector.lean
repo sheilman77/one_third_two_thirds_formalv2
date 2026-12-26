@@ -1,5 +1,9 @@
-import NOTT.Blocks
-import NOTT.IntegerPoly
+module
+
+public import NOTT.Blocks
+public import NOTT.IntegerPoly
+
+@[expose] public section
 
 /- A real vector behind each tree query. Local coordinates are
    unscaled counts. The last step multiplies the entire vector,

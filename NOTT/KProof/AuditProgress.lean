@@ -1,4 +1,8 @@
-import NOTT.KProof.ProgressTheorem
+module
+
+public import NOTT.KProof.ProgressTheorem
+
+@[expose] public section
 
 /-! Downstream checks only. Nothing in the proof imports this module. -/
 

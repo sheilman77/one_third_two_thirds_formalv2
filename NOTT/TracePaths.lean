@@ -1,4 +1,8 @@
-import NOTT.TraceSplit
+module
+
+public import NOTT.TraceSplit
+
+@[expose] public section
 
 /- Assemble all legal words by alternating free slots and exterior
    entries. No path is merged until its multiplicity is counted. -/

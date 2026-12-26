@@ -1,6 +1,10 @@
-import NOTT.SlotInput
-import NOTT.Hinge
-import NOTT.Bands
+module
+
+public import NOTT.SlotInput
+public import NOTT.Hinge
+public import NOTT.Bands
+
+@[expose] public section
 
 /- Closed proof for the simultaneous wait rows. Theta is in hundredths.
    The weights are the integers in the manuscript companion. -/

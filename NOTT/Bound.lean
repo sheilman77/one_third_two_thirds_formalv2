@@ -1,6 +1,10 @@
-import NOTT.Pass1
-import NOTT.Pass2
-import NOTT.Pass3
+module
+
+public import NOTT.Pass1
+public import NOTT.Pass2
+public import NOTT.Pass3
+
+@[expose] public section
 
 /- The three passes act on the same original data. The largest wait is
    bounded afresh after each pass. The clipped gap estimate suffices

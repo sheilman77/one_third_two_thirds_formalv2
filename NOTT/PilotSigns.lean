@@ -1,4 +1,8 @@
-import NOTT.Pilot
+module
+
+public import NOTT.Pilot
+
+@[expose] public section
 
 /- Explicit proof of the unbounded transfer test for the six-state
    table. No later exterior order or repetition count is bounded. -/

@@ -1,4 +1,8 @@
-import NOTT.KProof.TreeTools
+module
+
+public import NOTT.KProof.TreeTools
+
+@[expose] public section
 
 namespace NOTTKernel
 open Insertion.Tree

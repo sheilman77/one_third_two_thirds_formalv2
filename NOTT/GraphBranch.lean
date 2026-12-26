@@ -1,4 +1,9 @@
-import NOTT.GraphPotential
+module
+
+public import NOTT.GraphPotential
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- A compact sign certificate can branch independently at each allowed

@@ -1,4 +1,9 @@
-import NOTT.DelayedChoice
+module
+
+public import NOTT.DelayedChoice
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Other possibilities after 2 persist after 21, and are disjoint
    from the two newly available children. -/

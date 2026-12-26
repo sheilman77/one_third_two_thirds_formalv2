@@ -1,4 +1,8 @@
-import NOTT.TraceTime
+module
+
+public import NOTT.TraceTime
+
+@[expose] public section
 
 /- The remaining two types of features are Boolean. The first is
    charged when i arrives with j still absent. The second is charged

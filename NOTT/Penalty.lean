@@ -1,4 +1,9 @@
-import NOTT.Raw1
+module
+
+public import NOTT.Raw1
+
+@[expose] public section
+
 /- Appendix D. Starting from the consecutive-ratio inequality for
    residual waits, derive the rounded lower bounds on the penalties
    used by every wait interval in the rectangle certificates.

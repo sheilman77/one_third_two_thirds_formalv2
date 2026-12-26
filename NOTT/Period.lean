@@ -1,4 +1,8 @@
-import NOTT.BaseCurve
+module
+
+public import NOTT.BaseCurve
+
+@[expose] public section
 
 /- Finite coverage of the affine lower bound up to ell=42. We use
    the distance-two inequality on the first interval. The remaining

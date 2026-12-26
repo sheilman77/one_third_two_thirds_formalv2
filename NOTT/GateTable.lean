@@ -1,4 +1,9 @@
-import NOTT.GraphLink
+module
+
+public import NOTT.GraphLink
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- The mutable-looking loop is a pure fold. Locations are distinct,
    writes preserve earlier entries, and every incoming source has

@@ -1,4 +1,8 @@
-import NOTT.Rank
+module
+
+public import NOTT.Rank
+
+@[expose] public section
 
 /- Inserting into simultaneous slots, and the inverse operation.
    There is no assumption about the probability law on erased lists. -/

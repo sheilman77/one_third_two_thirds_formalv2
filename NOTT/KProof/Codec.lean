@@ -1,4 +1,8 @@
-import Std
+module
+
+public import Std
+
+@[expose] public section
 
 /- Each positive difference between consecutive cursor positions is one digit.
    Encoded packets are just input data. Only a checked theorem can rule out a case. -/

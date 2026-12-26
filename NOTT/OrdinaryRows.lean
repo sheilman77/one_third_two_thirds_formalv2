@@ -1,4 +1,9 @@
-import NOTT.RowsToTree
+module
+
+public import NOTT.RowsToTree
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Common rows. Constants in these forms include the row-specific error

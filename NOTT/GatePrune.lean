@@ -1,4 +1,9 @@
-import NOTT.GateAdvance
+module
+
+public import NOTT.GateAdvance
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Every omitted child is covered by the potential argument. A bad
    coordinate can be caused by the price as well as by the state. -/

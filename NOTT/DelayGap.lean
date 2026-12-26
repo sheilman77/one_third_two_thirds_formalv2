@@ -1,4 +1,9 @@
-import NOTT.ComparisonScale
+module
+
+public import NOTT.ComparisonScale
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Delay bounds in integer arithmetic. N is the number of extensions.
    J is the unnormalized correction, in units of 1/200000000. -/

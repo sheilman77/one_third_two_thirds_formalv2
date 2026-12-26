@@ -1,4 +1,8 @@
-import NOTT.Exterior
+module
+
+public import NOTT.Exterior
+
+@[expose] public section
 
 /- The suffix is stored in reverse ranks on the residual set. The
    following bijection is valid even at an empty or full prefix. -/

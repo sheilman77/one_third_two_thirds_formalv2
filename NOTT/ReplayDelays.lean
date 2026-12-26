@@ -1,4 +1,9 @@
-import NOTT.ReplayBase
+module
+
+public import NOTT.ReplayBase
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Rows.Replay
 open Rank Rank.One Finite Ideals Tree Certificate

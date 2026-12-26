@@ -1,5 +1,9 @@
-import NOTT.Blocks
-import NOTT.Ledger
+module
+
+public import NOTT.Blocks
+public import NOTT.Ledger
+
+@[expose] public section
 
 /- From local comparisons to the inputs in Ledger. Grid arguments are
    eliminated here. A gap is tested at the actual waits and the nine

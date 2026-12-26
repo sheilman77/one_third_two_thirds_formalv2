@@ -1,4 +1,8 @@
-import NOTT.KProof.FilterStep
+module
+
+public import NOTT.KProof.FilterStep
+
+@[expose] public section
 
 /- Replace repeated reads of a sparse array of sites with a small tree of
    its used entries. A miss always falls back to the original image. The

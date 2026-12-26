@@ -1,4 +1,9 @@
-import NOTT.OrdinaryRows
+module
+
+public import NOTT.OrdinaryRows
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Span rows use an incomparable label either later in the prefix or

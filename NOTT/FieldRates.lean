@@ -1,4 +1,9 @@
-import NOTT.MaskFields
+module
+
+public import NOTT.MaskFields
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Each numeric column has the same meaning in the mask transfer and

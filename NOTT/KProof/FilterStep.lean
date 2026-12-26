@@ -1,4 +1,8 @@
-import NOTT.KProof.Compact
+module
+
+public import NOTT.KProof.Compact
+
+@[expose] public section
 
 /- A predecessor outside the active cone cannot contribute to this sum if
    none of the new writes uses its position. Test positions as well as keys

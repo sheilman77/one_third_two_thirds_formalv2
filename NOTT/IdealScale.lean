@@ -1,4 +1,8 @@
-import NOTT.IdealLast
+module
+
+public import NOTT.IdealLast
+
+@[expose] public section
 
 /- One common denominator for all ideals, of any sizes. These
    multipliers quantify over natural numbers and are never evaluated. -/

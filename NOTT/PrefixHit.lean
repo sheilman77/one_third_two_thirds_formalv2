@@ -1,4 +1,8 @@
-import NOTT.PrefixSplit
+module
+
+public import NOTT.PrefixSplit
+
+@[expose] public section
 
 /- Computing the numerator of lambda for a specified named listing.
    Ranks here start at zero, so rank |H| is the next position. -/

@@ -1,5 +1,9 @@
-import NOTT.Statement
-import NOTT.KProof.TreeTools
+module
+
+public import NOTT.Statement
+public import NOTT.KProof.TreeTools
+
+@[expose] public section
 
 /- The only finite input is exclusion of the leaves of the original stopping
    rule. The deduction uses the reduction in TreeCover and the two cases of

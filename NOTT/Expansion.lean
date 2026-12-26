@@ -1,5 +1,9 @@
-import NOTT.Degree
-import NOTT.Pascal
+module
+
+public import NOTT.Degree
+public import NOTT.Pascal
+
+@[expose] public section
 
 /- Binomial expansion of the actual count/cost recurrence. Words
    are kept in order. The upper degree bound works on total degree,

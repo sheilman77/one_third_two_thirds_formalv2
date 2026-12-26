@@ -1,4 +1,9 @@
-import NOTT.WidthThree
+module
+
+public import NOTT.WidthThree
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Restate the only mathematical input on finite orders, using counts
    of positive distances in the extension list. -/

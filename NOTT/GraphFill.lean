@@ -1,4 +1,9 @@
-import NOTT.GraphNet
+module
+
+public import NOTT.GraphNet
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- A forward evaluation of a slot. The equations are triangular in

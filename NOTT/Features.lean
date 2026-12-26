@@ -1,5 +1,9 @@
-import NOTT.TraceLinear
-import NOTT.InitialRun
+module
+
+public import NOTT.TraceLinear
+public import NOTT.InitialRun
+
+@[expose] public section
 
 /- Precisely the four nonconstant families in the certificate.
    Ranks have been translated to the paper's one-based convention.

@@ -1,4 +1,14 @@
-import Mathlib
+module
+
+-- Modified for the Lean 4.37 module system and Palomar in December 2026.
+
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 /-
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
@@ -25,8 +35,6 @@ oriented, so the substitution `x = L * t` reduces every case to the unit interva
   `Complex.betaIntegral_eq_Gamma_mul_div` at the natural arguments `a + 1` and `b + 1`.
 * `integral_pow_mul_sub_pow`: the case of an arbitrary real endpoint `L`.
 -/
-
-@[expose] public section
 
 /-- The beta integral with natural exponents on `[0, 1]`:
 `∫ x in 0..1, x ^ a * (1 - x) ^ b = a! * b! / (a + b + 1)!`. -/
@@ -106,8 +114,6 @@ so the formulas that mention `L ^ n` need `0 ≤ L`.
 * `MeasureTheory.volume_real_standardSimplex` and `MeasureTheory.volume_standardSimplex`:
   the volume `L ^ n / n!`.
 -/
-
-@[expose] public section
 
 open MeasureTheory Set
 open scoped BigOperators

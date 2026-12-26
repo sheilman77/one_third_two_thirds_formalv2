@@ -1,4 +1,9 @@
-import NOTT.MaskDigits
+module
+
+public import NOTT.MaskDigits
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Enumerate order ideals by adjoining the last named point, exactly as in the

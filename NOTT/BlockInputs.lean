@@ -1,4 +1,8 @@
-import NOTT.BlockRules
+module
+
+public import NOTT.BlockRules
+
+@[expose] public section
 
 namespace Insertion.Rank.Hyp
 open One Finite

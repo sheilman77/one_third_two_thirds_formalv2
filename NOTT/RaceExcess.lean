@@ -1,4 +1,9 @@
-import NOTT.DisjointStarts
+module
+
+public import NOTT.DisjointStarts
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Compare the two orders after removing their respective immediate
    starts. Use persistence under deletion of any third point. -/

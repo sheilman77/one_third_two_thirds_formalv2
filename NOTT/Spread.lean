@@ -1,4 +1,8 @@
-import NOTT.Layout
+module
+
+public import NOTT.Layout
+
+@[expose] public section
 
 namespace Insertion.ToLedger
 open Rank Rank.One Ledger.Geometry Ledger.Overlap

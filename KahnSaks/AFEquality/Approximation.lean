@@ -1,11 +1,17 @@
+module
+
+-- Modified for the Lean 4.37 module system and Palomar in December 2026.
+
 /-
 Copyright (c) 2026 XTT. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import AFEquality.MeasureUniqueness
-import AFEquality.Continuity
-import Mathlib.MeasureTheory.Measure.Prokhorov
-import Mathlib.Topology.Maps.Proper.Basic
+public import AFEquality.MeasureUniqueness
+public import AFEquality.Continuity
+public import Mathlib.MeasureTheory.Measure.Prokhorov
+public import Mathlib.Topology.Maps.Proper.Basic
+
+@[expose] public section
 
 /-! Reduction of mixed area measure existence to the facet formula on polytopes. -/
 

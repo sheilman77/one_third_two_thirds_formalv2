@@ -1,4 +1,9 @@
-import NOTT.RaceEdges
+module
+
+public import NOTT.RaceEdges
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Sum over residual ideals while both contestants remain. The prefix

@@ -1,4 +1,9 @@
-import NOTT.RaceAssociation
+module
+
+public import NOTT.RaceAssociation
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- The bound is rounded down after every backward step. Truncation
    by W makes the induction valid for any finite depth. -/

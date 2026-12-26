@@ -1,4 +1,9 @@
-import NOTT.Peel
+module
+
+public import NOTT.Peel
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- The three positions of the isolated point give the three extensions
    of a block with exactly one strict relation. -/

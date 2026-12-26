@@ -1,5 +1,10 @@
-import NOTT.LabelWord
-import NOTT.TraceFibers
+module
+
+public import NOTT.LabelWord
+public import NOTT.TraceFibers
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- The real ideals of a named prefix are in order-preserving bijection with

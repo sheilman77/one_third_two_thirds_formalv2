@@ -1,14 +1,20 @@
+module
+
+-- Modified for the Lean 4.37 module system and Palomar in December 2026.
+
 /-
 Copyright (c) 2026 XTT. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import AFEquality.Statements
-import AFEquality.Extrusion
-import Mathlib.Analysis.Convex.PathConnected
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
-import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.Tactic
+public import AFEquality.Statements
+public import AFEquality.Extrusion
+public import Mathlib.Analysis.Convex.PathConnected
+public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+public import Mathlib.MeasureTheory.Group.Integral
+public import Mathlib.Tactic
+
+@[expose] public section
 
 /-! Planar Alexandrov–Fenchel by pairing parallel interval slices. -/
 

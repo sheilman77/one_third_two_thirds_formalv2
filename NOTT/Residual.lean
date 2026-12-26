@@ -1,4 +1,8 @@
-import NOTT.Clone
+module
+
+public import NOTT.Clone
+
+@[expose] public section
 
 /- Wait tails, residual means and the common-ratio bound used to
    price all three capped penalties. -/

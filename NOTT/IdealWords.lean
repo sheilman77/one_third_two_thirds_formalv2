@@ -1,4 +1,8 @@
-import NOTT.IdealMonotone
+module
+
+public import NOTT.IdealMonotone
+
+@[expose] public section
 
 /- Prefix extensions are functions on the original label type, with
    the distinguished value -1 off the ideal. -/

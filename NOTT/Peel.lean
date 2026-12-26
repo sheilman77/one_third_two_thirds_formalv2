@@ -1,5 +1,10 @@
-import NOTT.FrontProduct
-import NOTT.Discrete
+module
+
+public import NOTT.FrontProduct
+public import NOTT.Discrete
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Contrary bias passes to every final ordinal summand. The exception

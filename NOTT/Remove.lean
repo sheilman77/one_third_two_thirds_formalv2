@@ -1,4 +1,8 @@
-import NOTT.Extensions
+module
+
+public import NOTT.Extensions
+
+@[expose] public section
 
 /- Deletion of any single label, with no hypothesis about the other
    labels. The extension counts are cardinalities of complete lists. -/

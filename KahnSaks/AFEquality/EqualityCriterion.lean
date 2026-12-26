@@ -1,9 +1,15 @@
+module
+
+-- Modified for the Lean 4.37 module system and Palomar in December 2026.
+
 /-
 Copyright (c) 2026 XTT. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import AFEquality.MeasureUniqueness
-import AFEquality.Translations
+public import AFEquality.MeasureUniqueness
+public import AFEquality.Translations
+
+@[expose] public section
 
 /-! Derivation of the proportional-measure criterion from the mixed area
 integral and the ordinary Alexandrov–Fenchel inequality on convex

@@ -1,4 +1,9 @@
-import NOTT.ComparisonBounds
+module
+
+public import NOTT.ComparisonBounds
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Appendix F in count units. N is the total number of extensions.

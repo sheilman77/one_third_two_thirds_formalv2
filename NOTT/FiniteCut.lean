@@ -1,5 +1,10 @@
-import NOTT.IdealGlue
-import NOTT.IdealEnum
+module
+
+public import NOTT.IdealGlue
+public import NOTT.IdealEnum
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Finiteness of arbitrary subsets, and the size of a cut before

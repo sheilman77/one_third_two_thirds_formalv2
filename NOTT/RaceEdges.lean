@@ -1,4 +1,9 @@
-import NOTT.RaceInterval
+module
+
+public import NOTT.RaceInterval
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Cuts
 open Rank Finite Ideals Classical

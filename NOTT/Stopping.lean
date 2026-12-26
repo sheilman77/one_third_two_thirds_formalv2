@@ -1,4 +1,8 @@
-import NOTT.StopTable
+module
+
+public import NOTT.StopTable
+
+@[expose] public section
 
 /- Appendix D before relaxation of the capped waits. These are
    statements about their exact extension sums. All denominators

@@ -1,4 +1,9 @@
-import NOTT.PrefixFiber
+module
+
+public import NOTT.PrefixFiber
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 namespace Insertion.Prefix

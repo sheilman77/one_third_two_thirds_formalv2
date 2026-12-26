@@ -1,5 +1,9 @@
-import NOTT.Finite
-import NOTT.IntegerPoly
+module
+
+public import NOTT.Finite
+public import NOTT.IntegerPoly
+
+@[expose] public section
 
 namespace Insertion.Finite
 set_option autoImplicit false

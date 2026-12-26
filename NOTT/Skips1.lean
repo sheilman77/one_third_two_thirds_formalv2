@@ -1,4 +1,9 @@
-import Lean
+module
+
+public import Lean
+
+@[expose] public section
+
 /- Appendix E. Tests on the actual row table with unbounded natural numbers.
    Wait and span are in millionths. Scores are in units of 1/100000.
    The output of a jump can use a row with lower wait one. -/

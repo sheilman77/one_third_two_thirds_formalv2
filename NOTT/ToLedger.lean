@@ -1,6 +1,10 @@
-import NOTT.InsertionConclusion
-import NOTT.ScaledRows
-import NOTT.Geometry
+module
+
+public import NOTT.InsertionConclusion
+public import NOTT.ScaledRows
+public import NOTT.Geometry
+
+@[expose] public section
 
 /- Produce the Space and Rows inputs of Ledger on true extensions.
    T is read in decreasing label order in the displacement ledger. -/

@@ -1,5 +1,10 @@
-import NOTT.FirstTime
-import NOTT.BalanceRows
+module
+
+public import NOTT.FirstTime
+public import NOTT.BalanceRows
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Rows
 open Rank Rank.One Finite Ideals Classical Tree Certificate

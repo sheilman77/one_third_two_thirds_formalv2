@@ -1,4 +1,9 @@
-import NOTT.TripleOpening
+module
+
+public import NOTT.TripleOpening
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Translate the isolated code condition to order-theoretic facts.
    Human labels 1,2,3 are g 0,g 1,g 2. -/

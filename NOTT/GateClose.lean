@@ -1,4 +1,9 @@
-import NOTT.GateSound
+module
+
+public import NOTT.GateSound
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- From an accepted image to the original transfer obligations. -/
 namespace Insertion.Rows.Graph

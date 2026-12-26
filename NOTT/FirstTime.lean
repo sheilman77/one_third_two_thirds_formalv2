@@ -1,5 +1,10 @@
-import NOTT.StopBound
-import NOTT.TripleOpening
+module
+
+public import NOTT.StopBound
+public import NOTT.TripleOpening
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Opening
 open Rank Rank.One Ideals Classical Finite

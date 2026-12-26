@@ -1,4 +1,8 @@
-import NOTT.Curve
+module
+
+public import NOTT.Curve
+
+@[expose] public section
 
 /- Combined price rule in units of the original table. The scalar C
    is the actual excess Ucal - d times the extension count, not a free

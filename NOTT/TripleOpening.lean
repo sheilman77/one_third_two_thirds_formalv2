@@ -1,4 +1,9 @@
-import NOTT.ChoiceBound
+module
+
+public import NOTT.ChoiceBound
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- The three beginnings, their sharp count bounds, and exclusion of a
    sole successor of the second minimum in the single-child case. -/

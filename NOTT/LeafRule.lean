@@ -1,5 +1,10 @@
-import NOTT.FieldRates
-import NOTT.TreeCover
+module
+
+public import NOTT.FieldRates
+public import NOTT.TreeCover
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Separate two obligations. Numeric concerns only finite tables on a word.

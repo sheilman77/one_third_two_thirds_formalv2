@@ -1,7 +1,11 @@
-import NOTT.KProof.SharedStart
-import NOTT.KProof.BoardLink
-import NOTT.KProof.Compact
-import NOTT.KProof.Prices
+module
+
+public import NOTT.KProof.SharedStart
+public import NOTT.KProof.BoardLink
+public import NOTT.KProof.Compact
+public import NOTT.KProof.Prices
+
+@[expose] public section
 
 #eval show IO Unit from do IO.println s!"phase imported {← IO.monoMsNow}"
 namespace NOTTKernel.R00080

@@ -1,7 +1,12 @@
-import NOTT.KProof.Paged.R00492.L96P8.Setup
-import NOTT.KProof.Paged.R00492.L96P8.Pages00000
-import NOTT.KProof.Paged.R00492.L96P8.Pages00001
-import NOTT.KProof.Paged.R00492.L96P8.Pages00002
+module
+
+public import NOTT.KProof.Paged.R00492.L96P8.Setup
+public import NOTT.KProof.Paged.R00492.L96P8.Pages00000
+public import NOTT.KProof.Paged.R00492.L96P8.Pages00001
+public import NOTT.KProof.Paged.R00492.L96P8.Pages00002
+
+@[expose] public section
+
 namespace NOTTKernel.R00492
 open Insertion.Gate Insertion.Tree Insertion.Rows.Graph
 set_option autoImplicit false

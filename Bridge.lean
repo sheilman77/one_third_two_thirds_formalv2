@@ -1,5 +1,9 @@
-import NOTT.Statement
-import KahnSaksMain
+module
+
+public import NOTT.Statement
+public import KahnSaksMain
+
+@[expose] public section
 
 /-! Relate Kahn–Saks's monotone bijections to the integer ranks used by NOTT. -/
 

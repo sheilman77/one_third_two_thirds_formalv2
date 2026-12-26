@@ -1,4 +1,9 @@
-import NOTT.Minima
+module
+
+public import NOTT.Minima
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Each entry gives an upper endpoint for b, an upper bound for a
    and a truncation depth. Use the preceding endpoint as a lower

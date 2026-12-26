@@ -1,5 +1,10 @@
-import NOTT.PartialClose
-import NOTT.ChildErasure
+module
+
+public import NOTT.PartialClose
+public import NOTT.ChildErasure
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Rows
 open Rank Rank.One Finite Ideals Classical Tree Certificate

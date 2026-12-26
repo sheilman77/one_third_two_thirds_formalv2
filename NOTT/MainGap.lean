@@ -1,5 +1,10 @@
-import NOTT.Hybrid
-import NOTT.TightCounts
+module
+
+public import NOTT.Hybrid
+public import NOTT.TightCounts
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- The final statements use only cardinalities of filters of the actual

@@ -1,10 +1,16 @@
+module
+
+-- Modified for the Lean 4.37 module system and Palomar in December 2026.
+
 /-
 Copyright (c) 2026 XTT. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import AFEquality.FacetWeightsAll
-import AFEquality.FacetNormals
-import AFEquality.CenteredTests
+public import AFEquality.FacetWeightsAll
+public import AFEquality.FacetNormals
+public import AFEquality.CenteredTests
+
+@[expose] public section
 
 noncomputable section
 namespace AFEquality.FacetMatrix

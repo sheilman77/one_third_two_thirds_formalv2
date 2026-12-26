@@ -1,4 +1,9 @@
-import NOTT.SubsetSum
+module
+
+public import NOTT.SubsetSum
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Four functions on a finite Boolean lattice, proved by summing out

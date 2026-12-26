@@ -1,131 +1,17 @@
-import NOTT.KProof.FilterStep
-import NOTT.KProof.SharedStart
-import NOTT.KProof.IndexedBoard
-import NOTT.KProof.Compact
-import NOTT.KProof.Prices
+module
 
-namespace NOTTKernel.R07490
-open Insertion.Gate Insertion.Tree Insertion.Rows.Graph
-set_option autoImplicit false
-set_option Elab.async false
-set_option maxHeartbeats 0
-set_option maxRecDepth 64000
-set_option synthInstance.maxSize 4096
-def key : Node := ([0,0,1,5,7,3,5],1)
-def packet : Insertion.Rows.Replay.Packet := ⟨1000000000,10004847871960,[],[[213760018868600000,0,1,2],[296523367221600000,0,3,4],[167399934689500000,0,4,5],[182271214425700000,0,5,6],[22968902653800000,2,1,2],[2344730191320000,7,4,5],[24722552266300000,4,5,6],[22968902653800000000,25,6,20,157],[6925531370000000,1,0],[6925531370000000,1,1],[6925531370000000,1,2],[6925531370000000,1,3],[6925531370000000,1,4],[6925531370000000,1,5],[6925531370000000,1,6]]⟩
-def wire : List Int := (([7,1,-6022184289268,25,0,0,0,464225925032,0,0,1,1,1,463533371895,0,1,0,692553137,2,1,1,4155318819,0,1,0,460070606213,3,2,1,79739052638,0,2,2,-151167467638,1,767588638514,5,2,1,940216889884,0,1,1,1184233152708,7,3,1,556422570627] ++ ([0,2,5,1151382957771,3,-1430050553967,13,3,1,939524336747,0,1,5,2077659411,15,4,1,555730017490,0,2,13,1535177277028,7,2770212548,23,4,1,262978729453,0,1,7,4139009036912,31,5,1,262286176316,0,2,23,3462765685,15,1467219205870,35,3,1,48295977921,0,1] ++ [3,1768328571046,39,4,1,524979495910,0,2,35,-1906734071956,7,1799771645763,47,5,1,524286942773,0,2,39,3462765685,15,1831214720480,55,5,1,231535654736,0,2,39,4432452878086,23,157215373585,63,6,1,230843101599,0,3,55,4155318822,47,1760663047044,31,188658448302,69,3,1,709373788285])) ++ ([0,1,5,2515241449054,71,4,1,325579469028,0,2,69,1535177277028,7,2746084550653,77,4,1,708681235148,0,2,69,2770212548,13,2746084550653,79,5,1,324886915891,0,3,77,1918971596285,71,3462765685,15,2976927652252,87,5,1,32135627854,0,2,71,4432452878086,23,2976927652252,95,6] ++ ([1,31443074717,0,3,87,4155318822,79,1760663047044,31,3207770753851,103,5,1,294136394311,0,2,71,1831214720480,39,1154215507995,111,6,1,293443841174,0,3,103,4155318822,79,1862657795197,47,1385058609594,119,6,1,692553137,0,3,103,4725896719260,87,188658448302,55,1385058609594,127,7,1,0] ++ [0,4,119,4847871959,111,2054106888218,95,220101523019,63,1615901711193])))
-def view : Image := ⟨[0,1,2,3,5,7,13,15,23,31,35,39,47,55,63,69,71,77,79,87,95,103,111,119,127],25,127,-6022184289268,((HAppend.hAppend (HAppend.hAppend (HAppend.hAppend (HAppend.hAppend (HAppend.hAppend [⟨0,464225925032,0,2153402162521,[],[0,1,2,3,5,7,13,15,23,31,35,39,47,55,63,69,71,77,79,87,95,103,111,119,127]⟩] [⟨1,463533371895,0,2612087662460,[(0, 692553137)],[1,3,5,7,13,15,23,31,35,39,47,55,63,69,71,77,79,87,95,103,111,119,127]⟩]) (HAppend.hAppend [⟨2,4155318819,0,1693331556308,[(0, 460070606213)],[2,3,7,15,23,31,35,39,47,55,63,71,79,87,95,103,111,119,127]⟩] (HAppend.hAppend [⟨3,79739052638,0,1844499023946,[(2, -151167467638),(1, 767588638514)],[3,7,15,23,31,35,39,47,55,63,71,79,87,95,103,111,119,127]⟩] (List.replicate 1 (default : Site))))) (HAppend.hAppend (HAppend.hAppend [⟨4,940216889884,0,4425932535684,[(1, 1184233152708)],[5,7,13,15,23,31,39,47,55,63,69,71,77,79,87,95,103,111,119,127]⟩] (HAppend.hAppend (List.replicate 1 (default : Site)) [⟨5,556422570627,0,3274549577913,[(5, 1151382957771),(3, -1430050553967)],[7,15,23,31,39,47,55,63,71,79,87,95,103,111,119,127]⟩])) (HAppend.hAppend (List.replicate 5 (default : Site)) (HAppend.hAppend [⟨6,939524336747,0,4806956642393,[(5, 2077659411)],[13,15,31,47,63,77,79,95,111,127]⟩] (List.replicate 1 (default : Site)))))) (HAppend.hAppend (HAppend.hAppend (HAppend.hAppend [⟨7,555730017490,0,3271779365365,[(13, 1535177277028),(7, 2770212548)],[15,31,47,63,79,95,111,127]⟩] (HAppend.hAppend (List.replicate 7 (default : Site)) [⟨8,262978729453,0,1547121855138,[(7, 4139009036912)],[23,31,55,63,87,95,119,127]⟩])) (HAppend.hAppend (List.replicate 7 (default : Site)) (HAppend.hAppend [⟨9,262286176316,0,1804560159495,[(23, 3462765685),(15, 1467219205870)],[31,63,95,127]⟩] (List.replicate 3 (default : Site))))) (HAppend.hAppend (HAppend.hAppend [⟨10,48295977921,0,1305743643079,[(3, 1768328571046)],[35,39,47,55,63,103,111,119,127]⟩] (HAppend.hAppend (List.replicate 3 (default : Site)) [⟨11,524979495910,0,3212477715035,[(35, -1906734071956),(7, 1799771645763)],[39,47,55,63,103,111,119,127]⟩])) (HAppend.hAppend (List.replicate 7 (default : Site)) (HAppend.hAppend [⟨12,524286942773,0,3376564758237,[(39, 3462765685),(15, 1831214720480)],[47,63,111,127]⟩] (List.replicate 7 (default : Site))))))) (HAppend.hAppend (HAppend.hAppend (HAppend.hAppend (HAppend.hAppend [⟨13,231535654736,0,1389906481553,[(39, 4432452878086),(23, 157215373585)],[55,63,119,127]⟩] (List.replicate 7 (default : Site))) (HAppend.hAppend [⟨14,230843101599,0,1615901711193,[(55, 4155318822),(47, 1760663047044),(31, 188658448302)],[63,127]⟩] (HAppend.hAppend (List.replicate 5 (default : Site)) [⟨15,709373788285,0,3519404612776,[(5, 2515241449054)],[69,71,77,79,87,95,103,111,119,127]⟩]))) (HAppend.hAppend (HAppend.hAppend (List.replicate 1 (default : Site)) (HAppend.hAppend [⟨16,325579469028,0,1984227335748,[(69, 1535177277028),(7, 2746084550653)],[71,79,87,95,103,111,119,127]⟩] (List.replicate 5 (default : Site)))) (HAppend.hAppend [⟨17,708681235148,0,3899736166348,[(69, 2770212548),(13, 2746084550653)],[77,79,95,111,127]⟩] (HAppend.hAppend (List.replicate 1 (default : Site)) [⟨18,324886915891,0,1980764570063,[(77, 1918971596285),(71, 3462765685),(15, 2976927652252)],[79,95,111,127]⟩])))) (HAppend.hAppend (HAppend.hAppend (HAppend.hAppend (List.replicate 7 (default : Site)) (HAppend.hAppend [⟨19,32135627854,0,193506320261,[(71, 4432452878086),(23, 2976927652252)],[87,95,119,127]⟩] (List.replicate 7 (default : Site)))) (HAppend.hAppend [⟨20,31443074717,0,220101523019,[(87, 4155318822),(79, 1760663047044),(31, 3207770753851)],[95,127]⟩] (HAppend.hAppend (List.replicate 7 (default : Site)) [⟨21,294136394311,0,2058262207040,[(71, 1831214720480),(39, 1154215507995)],[103,111,119,127]⟩]))) (HAppend.hAppend (HAppend.hAppend (List.replicate 7 (default : Site)) (HAppend.hAppend [⟨22,293443841174,0,2054106888218,[(103, 4155318822),(79, 1862657795197),(47, 1385058609594)],[111,127]⟩] (List.replicate 7 (default : Site)))) (HAppend.hAppend [⟨23,692553137,0,4847871959,[(103, 4725896719260),(87, 188658448302),(55, 1385058609594)],[119,127]⟩] (HAppend.hAppend (List.replicate 7 (default : Site)) [⟨24,0,0,0,[(119, 4847871959),(111, 2054106888218),(95, 220101523019),(63, 1615901711193)],[127]⟩]))))))).toArray,[1,2,3,5,7,13,15,23,31,35,39,47,55,63,69,71,77,79,87,95,103,111,119]⟩
-def initial : Sparse.Cells := [(24, 100, 63051626843295),(23, 24, 40293145184036),(22, 28, -45530110937410),(21, 9, -20323652060120),(20, 24, 12055664038576),(19, 7, 11502713410662),(18, 10, -19515439609376),(17, 2, -4408343295180),(16, 4, -10061747187278),(15, 1, -2322017134369),(14, 24, -45462490860115),(13, 8, -5820064654712),(12, 9, -36820522575628),(11, 5, -23357841294737),(10, 2, -7430527106218),(9, 7, -20021722741861),(8, 3, -5096133871160),(7, 4, -20804853991236),(6, 1, -4835180924012),(5, 3, -17513160981896),(4, 1, -4837258583423),(3, 2, -10967184248310),(2, 1, -5562113683055),(1, 1, -6021491736131),(0, 1, -6022184289268)]
-theorem initialOK : Sparse.start view = initial := by decide +kernel
-def batchB000 : List Choice := [⟨1,38,[]⟩]
-def hB001P00000_1 : List Nat := [1]
-def batchB001 : List Choice := [⟨2,133,(HAppend.hAppend hB001P00000_1 [])⟩]
-def batchB002 : List Choice := [⟨3,41,[]⟩,⟨5,7,[]⟩,⟨7,11,[]⟩,⟨13,5,[]⟩,⟨15,7,[6]⟩,⟨23,2,[]⟩,⟨31,2,[]⟩,⟨35,11,[]⟩]
-def batchB010 : List Choice := [⟨39,3,[]⟩,⟨47,2,[]⟩,⟨55,0,[]⟩,⟨63,1,[]⟩,⟨69,0,[]⟩,⟨71,1,[]⟩,⟨77,0,[]⟩,⟨79,0,[]⟩,⟨87,0,[]⟩,⟨95,0,[]⟩,⟨103,0,[]⟩,⟨111,0,[]⟩,⟨119,0,[]⟩]
-def row : Evidence := ⟨key,packet,(HAppend.hAppend (HAppend.hAppend batchB000 batchB001) (HAppend.hAppend batchB002 batchB010))⟩
-end NOTTKernel.R07490
+public import NOTT.KProof.FilterStep
+public import NOTT.KProof.SharedStart
+public import NOTT.KProof.IndexedBoard
+public import NOTT.KProof.Compact
+public import NOTT.KProof.Prices
+public import NOTT.Certificates
 
-namespace NOTTKernel.R07490
-open Insertion.Gate Insertion.Tree Insertion.Rows.Graph
-set_option autoImplicit false
-set_option Elab.async false
-set_option maxHeartbeats 0
-set_option maxRecDepth 64000
-set_option synthInstance.maxSize 4096
-theorem passGraph : build wire = some view := Prices.graph_ok (by decide +kernel)
-end NOTTKernel.R07490
+@[expose] public section
 
-namespace NOTTKernel.R07490
-open Insertion.Gate Insertion.Tree Insertion.Rows.Graph
-set_option autoImplicit false
-set_option Elab.async false
-set_option maxHeartbeats 0
-set_option maxRecDepth 64000
-set_option synthInstance.maxSize 4096
-theorem passBoard : matchesBoard row wire = true := IndexedBoard.board_ok passGraph (by decide +kernel)
-end NOTTKernel.R07490
-
-namespace NOTTKernel.R07490
-open Insertion.Gate Insertion.Tree Insertion.Rows.Graph
-set_option autoImplicit false
-set_option Elab.async false
-set_option maxHeartbeats 0
-set_option maxRecDepth 64000
-set_option synthInstance.maxSize 4096
-theorem passHeader : Sparse.header view row.choices = true := SharedStart.header initialOK (by decide +kernel)
-end NOTTKernel.R07490
-
-namespace NOTTKernel.R07490
-open Insertion.Gate Insertion.Tree Insertion.Rows.Graph
-set_option autoImplicit false
-set_option Elab.async false
-set_option maxHeartbeats 0
-set_option maxRecDepth 64000
-set_option synthInstance.maxSize 4096
-theorem passB000 : batchB000.all (Sparse.runOne view (Sparse.start view)) = true :=
-  SharedStart.batch initialOK (by decide +kernel)
-end NOTTKernel.R07490
-
-namespace NOTTKernel.R07490
-open Insertion.Gate Insertion.Tree Insertion.Rows.Graph
-set_option autoImplicit false
-set_option Elab.async false
-set_option maxHeartbeats 0
-set_option maxRecDepth 64000
-set_option synthInstance.maxSize 4096
-def sB001P00000_0 : Sparse.Jobs := [(Sparse.frame 127 [(1125899906842624, 19, 735709487927674668654866654490860033006896574854117923960419916737253925933579284076253235936793283568366345785734647527906297416624731905826107373741798807591660876904882865920198701742765453999716464744855857993086716408567343656212872219670615709017952149318942851158240565456914230139021692199408520618838893407301111067632042303618117100097541422560259928077782327037105390459123401252291802208192087842657789938835550059003485747268662335003290867821844484735767761767959560806016390927408583060211852555466871888088032408773297776000724201485146326789363273719303921077285604911411950862199646726951639849199511285814798819352)] 14 1148918683468304109930082518978990732283484162)]
-theorem rootB001 : Sparse.beginGate view 2 = some sB001P00000_0 := SharedStart.root initialOK (by decide +kernel)
-def sB001P00000_1 : Sparse.Jobs := [(Sparse.frame 125 [(2251799813685248, 9, 180733236605869938387520228103429616167025776381998548060380390789299082312104420975825176572917216347641555091222582809535052345895251173791303066522095726677641535879931831230283266615522383796873407593802962945636664505082613890811606831887790737443567342212074053751370729153070044168602789400231960)] 3 432093219),(Sparse.frame 126 [(2251799813685248, 18, 419086550655108578585868224472227521610982328124030515114993783204653506524526710199330548306231926398077759822878082661732474998551955760409541413474580919806012839142489103152991275723739721401594585168151810675392786448916388449314715608941199799879290221806716854265142452406196493792307080497229224494320360709992972529762451312321275515312467545662011083243201615560109412083927225591193767535192671624318879076268325990040511443316843751120153266479755244918129246935557746754084471609436731019858947159447893393680339429275974048661474511842940182040077240268972892959998482912953942486508256160505880)] 5 1812674065299495),(Sparse.frame 127 [(1125899906842624, 19, 735709487927674668654866654490860033006896574854117923960419916737253925933579284076253235936793283568366345785734647527906297416624731905826107373741798807591660876904882865920198701742765453999716464744855857993086716408567343656212872219670615709017952149318942851158240565456914230139021692199408520618838893407301111067632042303618117100097541422560259928077782327037105390459123401252291802208192087842657789938835550059003485747268662335003290867821844484735767761767959560806016390927408583060211852555466871888088032408773297776000724201485146326789363273719303921077285604911411950862199646726951639849199511285814798819352)] 12 273923560015750911219139699692485507079)]
-theorem passB001P00000_1 : Sparse.Segment view sB001P00000_0 0 hB001P00000_1 sB001P00000_1 96 :=
-  FilterStep.segment view sB001P00000_0 0 hB001P00000_1 sB001P00000_1 96 (by decide +kernel) (by decide +kernel)
-theorem passB001P00000_2 : Sparse.Segment view sB001P00000_1 96 [] [] 133 :=
-  FilterStep.segment view sB001P00000_1 96 [] [] 37 (by decide +kernel) (by decide +kernel)
-end NOTTKernel.R07490
-
-namespace NOTTKernel.R07490
-open Insertion.Gate Insertion.Tree Insertion.Rows.Graph
-set_option autoImplicit false
-set_option Elab.async false
-set_option maxHeartbeats 0
-set_option maxRecDepth 64000
-set_option synthInstance.maxSize 4096
-theorem passB001 : batchB001.all (Sparse.runOne view (Sparse.start view)) = true :=
-  Sparse.close view 2 rootB001 (Sparse.join passB001P00000_1 passB001P00000_2)
-end NOTTKernel.R07490
-
-namespace NOTTKernel.R07490
-open Insertion.Gate Insertion.Tree Insertion.Rows.Graph
-set_option autoImplicit false
-set_option Elab.async false
-set_option maxHeartbeats 0
-set_option maxRecDepth 64000
-set_option synthInstance.maxSize 4096
-theorem passB002 : batchB002.all (Sparse.runOne view (Sparse.start view)) = true :=
-  SharedStart.batch initialOK (by decide +kernel)
-end NOTTKernel.R07490
-
-namespace NOTTKernel.R07490
-open Insertion.Gate Insertion.Tree Insertion.Rows.Graph
-set_option autoImplicit false
-set_option Elab.async false
-set_option maxHeartbeats 0
-set_option maxRecDepth 64000
-set_option synthInstance.maxSize 4096
-theorem passB010 : batchB010.all (Sparse.runOne view (Sparse.start view)) = true :=
-  SharedStart.batch initialOK (by decide +kernel)
-end NOTTKernel.R07490
-
-namespace NOTTKernel.R07490
-open Insertion.Gate Insertion.Tree Insertion.Rows.Graph
-set_option autoImplicit false
-set_option Elab.async false
-set_option maxHeartbeats 0
-set_option maxRecDepth 64000
-set_option synthInstance.maxSize 4096
-theorem passSigns : checkWire wire row.choices = true :=
-  Sparse.accept passGraph passHeader (Sparse.both (Sparse.both passB000 passB001) (Sparse.both passB002 passB010))
-end NOTTKernel.R07490
-
+-- Lossless generated Lean commands. See docs/Certificates.md for inspection.
+-- XZ SHA-256 2e789cb816503fb04d4bb4bddcb704c1b6ac579b9a8ed3cad077059d8d6dd2c8
+nott_certificates "NOTT/KProof/Run/R07490.lean.xz"
 namespace NOTTKernel.R07490
 open Insertion.Gate Insertion.Tree Insertion.Rows.Graph
 set_option autoImplicit false

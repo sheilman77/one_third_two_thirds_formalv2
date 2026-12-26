@@ -1,4 +1,9 @@
-import NOTT.ReplayBase
+module
+
+public import NOTT.ReplayBase
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- A sparse evaluator for formal sums. Comparisons include all indices
    of both rows, in particular both kinds of auxiliary coordinates. -/

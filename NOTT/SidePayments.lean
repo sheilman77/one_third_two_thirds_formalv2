@@ -1,4 +1,9 @@
-import NOTT.SideFlow
+module
+
+public import NOTT.SideFlow
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Rows
 open Rank Rank.One Finite Ideals Classical Tree Certificate

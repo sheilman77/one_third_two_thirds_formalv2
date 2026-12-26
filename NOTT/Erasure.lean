@@ -1,4 +1,9 @@
-import NOTT.RaceCut
+module
+
+public import NOTT.RaceCut
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- An all-discrete erasure estimate. It is enough to have a uniform
    next-step bound at cuts where the greatest predecessor has just

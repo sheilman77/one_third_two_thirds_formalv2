@@ -1,4 +1,9 @@
-import NOTT.ExactShape
+module
+
+public import NOTT.ExactShape
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Even when 2 and 5 are both predecessors one can use

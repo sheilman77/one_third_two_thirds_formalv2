@@ -1,5 +1,10 @@
-import NOTT.TriadRank
-import NOTT.TwoMinima
+module
+
+public import NOTT.TriadRank
+public import NOTT.TwoMinima
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Rows
 open Rank Rank.One Finite Ideals Classical Tree Certificate

@@ -1,4 +1,9 @@
-import NOTT.PageRecursion
+module
+
+public import NOTT.PageRecursion
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- A geometric estimate survives arbitrary previous choices as long
    as the given point stays available. -/

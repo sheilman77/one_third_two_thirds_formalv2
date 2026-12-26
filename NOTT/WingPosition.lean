@@ -1,4 +1,9 @@
-import NOTT.FirstWing
+module
+
+public import NOTT.FirstWing
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- On the first side occurrence the missed event is empty. A single
    affine estimate in the prospective label covers every j at once. -/

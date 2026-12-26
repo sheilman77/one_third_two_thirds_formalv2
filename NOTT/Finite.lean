@@ -1,4 +1,8 @@
-import Lean
+module
+
+public import Lean
+
+@[expose] public section
 
 /- Finite sums without a chosen enumeration order. The argument uses
    exact multiplicity one in the list and in each proposed fiber. -/

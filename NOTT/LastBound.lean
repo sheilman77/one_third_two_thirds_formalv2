@@ -1,5 +1,9 @@
-import NOTT.ExposeWords
-import NOTT.Discrete
+module
+
+public import NOTT.ExposeWords
+public import NOTT.Discrete
+
+@[expose] public section
 
 /- The order is exposed from its maximal end in this module.
    In forward order, the corresponding assertions concern the first

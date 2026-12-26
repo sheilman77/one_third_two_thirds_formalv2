@@ -1,5 +1,9 @@
-import NOTT.SpanStep
-import NOTT.Raw1
+module
+
+public import NOTT.SpanStep
+public import NOTT.Raw1
+
+@[expose] public section
 
 /- A table-free interface for Appendix E. A common denominator N clears
    all rational quantities. T, U, W and C are in 10^6*N units, G, F and

@@ -1,4 +1,8 @@
-import NOTT.Chord
+module
+
+public import NOTT.Chord
+
+@[expose] public section
 
 /- Unconditional price estimates. All terms in the signed price are
    accounted for, including adjustment pairs, positive premiums, loss

@@ -1,5 +1,9 @@
-import NOTT.IdealCounts
-import NOTT.FiniteMean
+module
+
+public import NOTT.IdealCounts
+public import NOTT.FiniteMean
+
+@[expose] public section
 
 /- A last-element proof of the two-deletion inequality. Three
    smaller instances give a nonnegative product for each label. -/

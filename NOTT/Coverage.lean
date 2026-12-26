@@ -1,4 +1,8 @@
-import NOTT.Balance
+module
+
+public import NOTT.Balance
+
+@[expose] public section
 
 namespace Insertion
 

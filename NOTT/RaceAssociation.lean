@@ -1,4 +1,9 @@
-import NOTT.RaceDifference
+module
+
+public import NOTT.RaceDifference
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Cuts
 open Rank Finite Ideals Classical

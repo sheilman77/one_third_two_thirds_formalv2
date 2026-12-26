@@ -1,4 +1,8 @@
-import NOTT.Applications
+module
+
+public import NOTT.Applications
+
+@[expose] public section
 
 namespace Insertion
 open Tables Rank Rank.One Finite

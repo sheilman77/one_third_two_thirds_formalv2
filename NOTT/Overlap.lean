@@ -1,4 +1,8 @@
-import NOTT.Ledger
+module
+
+public import NOTT.Ledger
+
+@[expose] public section
 
 /- Lemma 8 by intersection. A sample is a pair consisting of an
    extension and a prefix length. The two sample indices below run

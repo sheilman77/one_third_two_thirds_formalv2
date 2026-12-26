@@ -1,4 +1,9 @@
-import NOTT.LeafRule
+module
+
+public import NOTT.LeafRule
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- The coefficient space used in the external combination. The two

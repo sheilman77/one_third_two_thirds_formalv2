@@ -1,4 +1,8 @@
-import NOTT.Expense
+module
+
+public import NOTT.Expense
+
+@[expose] public section
 
 /- Reusable endpoint evaluator, including a checked recurrence for
    every power. Division is used to propose the next integer pair.

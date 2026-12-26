@@ -1,130 +1,135 @@
-import NOTT.KProof.Paged.R04572.L96P8.Setup
-import NOTT.KProof.Paged.R04572.L96P8.Pages00000
-import NOTT.KProof.Paged.R04572.L96P8.Pages00001
-import NOTT.KProof.Paged.R04572.L96P8.Pages00002
-import NOTT.KProof.Paged.R04572.L96P8.Pages00003
-import NOTT.KProof.Paged.R04572.L96P8.Pages00004
-import NOTT.KProof.Paged.R04572.L96P8.Pages00005
-import NOTT.KProof.Paged.R04572.L96P8.Pages00006
-import NOTT.KProof.Paged.R04572.L96P8.Pages00007
-import NOTT.KProof.Paged.R04572.L96P8.Pages00008
-import NOTT.KProof.Paged.R04572.L96P8.Pages00009
-import NOTT.KProof.Paged.R04572.L96P8.Pages00010
-import NOTT.KProof.Paged.R04572.L96P8.Pages00011
-import NOTT.KProof.Paged.R04572.L96P8.Pages00012
-import NOTT.KProof.Paged.R04572.L96P8.Pages00013
-import NOTT.KProof.Paged.R04572.L96P8.Pages00014
-import NOTT.KProof.Paged.R04572.L96P8.Pages00015
-import NOTT.KProof.Paged.R04572.L96P8.Pages00016
-import NOTT.KProof.Paged.R04572.L96P8.Pages00017
-import NOTT.KProof.Paged.R04572.L96P8.Pages00018
-import NOTT.KProof.Paged.R04572.L96P8.Pages00019
-import NOTT.KProof.Paged.R04572.L96P8.Pages00020
-import NOTT.KProof.Paged.R04572.L96P8.Pages00021
-import NOTT.KProof.Paged.R04572.L96P8.Pages00022
-import NOTT.KProof.Paged.R04572.L96P8.Pages00023
-import NOTT.KProof.Paged.R04572.L96P8.Pages00024
-import NOTT.KProof.Paged.R04572.L96P8.Pages00025
-import NOTT.KProof.Paged.R04572.L96P8.Pages00026
-import NOTT.KProof.Paged.R04572.L96P8.Pages00027
-import NOTT.KProof.Paged.R04572.L96P8.Pages00028
-import NOTT.KProof.Paged.R04572.L96P8.Pages00029
-import NOTT.KProof.Paged.R04572.L96P8.Pages00030
-import NOTT.KProof.Paged.R04572.L96P8.Pages00031
-import NOTT.KProof.Paged.R04572.L96P8.Pages00032
-import NOTT.KProof.Paged.R04572.L96P8.Pages00033
-import NOTT.KProof.Paged.R04572.L96P8.Pages00034
-import NOTT.KProof.Paged.R04572.L96P8.Pages00035
-import NOTT.KProof.Paged.R04572.L96P8.Pages00036
-import NOTT.KProof.Paged.R04572.L96P8.Pages00037
-import NOTT.KProof.Paged.R04572.L96P8.Pages00038
-import NOTT.KProof.Paged.R04572.L96P8.Pages00039
-import NOTT.KProof.Paged.R04572.L96P8.Pages00040
-import NOTT.KProof.Paged.R04572.L96P8.Pages00041
-import NOTT.KProof.Paged.R04572.L96P8.Pages00042
-import NOTT.KProof.Paged.R04572.L96P8.Pages00043
-import NOTT.KProof.Paged.R04572.L96P8.Pages00044
-import NOTT.KProof.Paged.R04572.L96P8.Pages00045
-import NOTT.KProof.Paged.R04572.L96P8.Pages00046
-import NOTT.KProof.Paged.R04572.L96P8.Pages00047
-import NOTT.KProof.Paged.R04572.L96P8.Pages00048
-import NOTT.KProof.Paged.R04572.L96P8.Pages00049
-import NOTT.KProof.Paged.R04572.L96P8.Pages00050
-import NOTT.KProof.Paged.R04572.L96P8.Pages00051
-import NOTT.KProof.Paged.R04572.L96P8.Pages00052
-import NOTT.KProof.Paged.R04572.L96P8.Pages00053
-import NOTT.KProof.Paged.R04572.L96P8.Pages00054
-import NOTT.KProof.Paged.R04572.L96P8.Pages00055
-import NOTT.KProof.Paged.R04572.L96P8.Pages00056
-import NOTT.KProof.Paged.R04572.L96P8.Pages00057
-import NOTT.KProof.Paged.R04572.L96P8.Pages00058
-import NOTT.KProof.Paged.R04572.L96P8.Pages00059
-import NOTT.KProof.Paged.R04572.L96P8.Pages00060
-import NOTT.KProof.Paged.R04572.L96P8.Pages00061
-import NOTT.KProof.Paged.R04572.L96P8.Pages00062
-import NOTT.KProof.Paged.R04572.L96P8.Pages00063
-import NOTT.KProof.Paged.R04572.L96P8.Pages00064
-import NOTT.KProof.Paged.R04572.L96P8.Pages00065
-import NOTT.KProof.Paged.R04572.L96P8.Pages00066
-import NOTT.KProof.Paged.R04572.L96P8.Pages00067
-import NOTT.KProof.Paged.R04572.L96P8.Pages00068
-import NOTT.KProof.Paged.R04572.L96P8.Pages00069
-import NOTT.KProof.Paged.R04572.L96P8.Pages00070
-import NOTT.KProof.Paged.R04572.L96P8.Pages00071
-import NOTT.KProof.Paged.R04572.L96P8.Pages00072
-import NOTT.KProof.Paged.R04572.L96P8.Pages00073
-import NOTT.KProof.Paged.R04572.L96P8.Pages00074
-import NOTT.KProof.Paged.R04572.L96P8.Pages00075
-import NOTT.KProof.Paged.R04572.L96P8.Pages00076
-import NOTT.KProof.Paged.R04572.L96P8.Pages00077
-import NOTT.KProof.Paged.R04572.L96P8.Pages00078
-import NOTT.KProof.Paged.R04572.L96P8.Pages00079
-import NOTT.KProof.Paged.R04572.L96P8.Pages00080
-import NOTT.KProof.Paged.R04572.L96P8.Pages00081
-import NOTT.KProof.Paged.R04572.L96P8.Pages00082
-import NOTT.KProof.Paged.R04572.L96P8.Pages00083
-import NOTT.KProof.Paged.R04572.L96P8.Pages00084
-import NOTT.KProof.Paged.R04572.L96P8.Pages00085
-import NOTT.KProof.Paged.R04572.L96P8.Pages00086
-import NOTT.KProof.Paged.R04572.L96P8.Pages00087
-import NOTT.KProof.Paged.R04572.L96P8.Pages00088
-import NOTT.KProof.Paged.R04572.L96P8.Pages00089
-import NOTT.KProof.Paged.R04572.L96P8.Pages00090
-import NOTT.KProof.Paged.R04572.L96P8.Pages00091
-import NOTT.KProof.Paged.R04572.L96P8.Pages00092
-import NOTT.KProof.Paged.R04572.L96P8.Pages00093
-import NOTT.KProof.Paged.R04572.L96P8.Pages00094
-import NOTT.KProof.Paged.R04572.L96P8.Pages00095
-import NOTT.KProof.Paged.R04572.L96P8.Pages00096
-import NOTT.KProof.Paged.R04572.L96P8.Pages00097
-import NOTT.KProof.Paged.R04572.L96P8.Pages00098
-import NOTT.KProof.Paged.R04572.L96P8.Pages00099
-import NOTT.KProof.Paged.R04572.L96P8.Pages00100
-import NOTT.KProof.Paged.R04572.L96P8.Pages00101
-import NOTT.KProof.Paged.R04572.L96P8.Pages00102
-import NOTT.KProof.Paged.R04572.L96P8.Pages00103
-import NOTT.KProof.Paged.R04572.L96P8.Pages00104
-import NOTT.KProof.Paged.R04572.L96P8.Pages00105
-import NOTT.KProof.Paged.R04572.L96P8.Pages00106
-import NOTT.KProof.Paged.R04572.L96P8.Pages00107
-import NOTT.KProof.Paged.R04572.L96P8.Pages00108
-import NOTT.KProof.Paged.R04572.L96P8.Pages00109
-import NOTT.KProof.Paged.R04572.L96P8.Pages00110
-import NOTT.KProof.Paged.R04572.L96P8.Pages00111
-import NOTT.KProof.Paged.R04572.L96P8.Pages00112
-import NOTT.KProof.Paged.R04572.L96P8.Pages00113
-import NOTT.KProof.Paged.R04572.L96P8.Pages00114
-import NOTT.KProof.Paged.R04572.L96P8.Pages00115
-import NOTT.KProof.Paged.R04572.L96P8.Pages00116
-import NOTT.KProof.Paged.R04572.L96P8.Pages00117
-import NOTT.KProof.Paged.R04572.L96P8.Pages00118
-import NOTT.KProof.Paged.R04572.L96P8.Pages00119
-import NOTT.KProof.Paged.R04572.L96P8.Pages00120
-import NOTT.KProof.Paged.R04572.L96P8.Pages00121
-import NOTT.KProof.Paged.R04572.L96P8.Pages00122
-import NOTT.KProof.Paged.R04572.L96P8.Pages00123
-import NOTT.KProof.Paged.R04572.L96P8.Pages00124
-import NOTT.KProof.Paged.R04572.L96P8.Pages00125
+module
+
+public import NOTT.KProof.Paged.R04572.L96P8.Setup
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00000
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00001
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00002
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00003
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00004
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00005
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00006
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00007
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00008
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00009
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00010
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00011
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00012
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00013
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00014
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00015
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00016
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00017
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00018
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00019
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00020
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00021
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00022
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00023
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00024
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00025
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00026
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00027
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00028
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00029
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00030
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00031
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00032
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00033
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00034
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00035
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00036
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00037
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00038
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00039
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00040
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00041
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00042
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00043
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00044
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00045
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00046
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00047
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00048
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00049
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00050
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00051
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00052
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00053
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00054
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00055
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00056
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00057
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00058
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00059
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00060
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00061
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00062
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00063
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00064
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00065
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00066
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00067
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00068
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00069
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00070
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00071
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00072
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00073
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00074
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00075
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00076
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00077
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00078
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00079
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00080
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00081
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00082
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00083
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00084
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00085
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00086
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00087
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00088
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00089
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00090
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00091
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00092
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00093
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00094
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00095
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00096
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00097
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00098
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00099
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00100
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00101
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00102
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00103
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00104
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00105
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00106
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00107
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00108
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00109
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00110
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00111
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00112
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00113
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00114
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00115
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00116
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00117
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00118
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00119
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00120
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00121
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00122
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00123
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00124
+public import NOTT.KProof.Paged.R04572.L96P8.Pages00125
+
+@[expose] public section
+
 namespace NOTTKernel.R04572
 open Insertion.Gate Insertion.Tree Insertion.Rows.Graph
 set_option autoImplicit false

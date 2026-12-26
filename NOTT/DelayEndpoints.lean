@@ -1,4 +1,9 @@
-import NOTT.DelayGap
+module
+
+public import NOTT.DelayGap
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- An affine comparison reduces to two integer endpoint tests.

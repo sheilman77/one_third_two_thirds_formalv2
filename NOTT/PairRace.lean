@@ -1,4 +1,9 @@
-import NOTT.Survival
+module
+
+public import NOTT.Survival
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- The number of residual listings in which x comes before y.
    Reverse page coordinates are larger for earlier labels. -/

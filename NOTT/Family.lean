@@ -1,5 +1,9 @@
-import NOTT.Earn
-import NOTT.Finite
+module
+
+public import NOTT.Earn
+public import NOTT.Finite
+
+@[expose] public section
 
 /- Enumerate every fiber by two slot indices and an orientation. -/
 namespace Insertion.Rank

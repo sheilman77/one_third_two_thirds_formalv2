@@ -1,5 +1,10 @@
-import NOTT.Earlier
-import NOTT.LeafRule
+module
+
+public import NOTT.Earlier
+public import NOTT.LeafRule
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- The bit test used in the two earlier-label rows counts exactly the

@@ -1,5 +1,9 @@
-import NOTT.Extensions
-import NOTT.IntegerPoly
+module
+
+public import NOTT.Extensions
+public import NOTT.IntegerPoly
+
+@[expose] public section
 
 /- Explicit distance prices in the units of the companion. In an atom
    adjustment (h,t), h is the premium on V ≤ -j and t the subtraction

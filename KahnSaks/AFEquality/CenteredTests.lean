@@ -1,10 +1,16 @@
+module
+
+-- Modified for the Lean 4.37 module system and Palomar in December 2026.
+
 /-
 Copyright (c) 2026 XTT. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import AFEquality.Auxiliary
-import AFEquality.Translations
-import Mathlib.Analysis.Normed.Affine.Convex
+public import AFEquality.Auxiliary
+public import AFEquality.Translations
+public import Mathlib.Analysis.Normed.Affine.Convex
+
+@[expose] public section
 
 /-! Removing the origin-interior restriction on the test body in the polytopal area formula. -/
 

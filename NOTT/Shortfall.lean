@@ -1,5 +1,9 @@
-import NOTT.DistanceTwo
-import NOTT.Curve
+module
+
+public import NOTT.DistanceTwo
+public import NOTT.Curve
+
+@[expose] public section
 
 /- The correction in up compensates exactly for any slack in the
    negative moment estimate. It lets the positive geometric bound

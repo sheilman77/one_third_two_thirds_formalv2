@@ -1,4 +1,8 @@
-import NOTT.SpanResults
+module
+
+public import NOTT.SpanResults
+
+@[expose] public section
 
 /- The only distributional assumptions used in the incomparable
    case are the two-sided bias, Kahn--Saks and the right derivative

@@ -1,4 +1,8 @@
-import NOTT.UniversalSlope
+module
+
+public import NOTT.UniversalSlope
+
+@[expose] public section
 
 /- A second application of the polynomial majorant. Taking
    j=floor(ell), we prove E (j-V)_+ ≤ 0.908 j for ell ≥ 42. -/

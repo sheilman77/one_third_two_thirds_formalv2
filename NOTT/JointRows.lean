@@ -1,5 +1,9 @@
-import NOTT.SlotTables
-import NOTT.Joint
+module
+
+public import NOTT.SlotTables
+public import NOTT.Joint
+
+@[expose] public section
 
 /- Generated witnesses for the 33 simultaneous waits. The kernel checks
    every sample, both tails and all scalar inequalities in Joint.check. -/

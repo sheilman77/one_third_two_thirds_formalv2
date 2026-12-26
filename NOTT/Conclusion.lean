@@ -1,7 +1,11 @@
-import NOTT.InitialRange
-import NOTT.LocalPrices
-import NOTT.Mix
-import NOTT.Bound
+module
+
+public import NOTT.InitialRange
+public import NOTT.LocalPrices
+public import NOTT.Mix
+public import NOTT.Bound
+
+@[expose] public section
 
 /- Conditional theorem for the displacement calculation. Local inputs
    are formulated before shifting scores or selecting any table.

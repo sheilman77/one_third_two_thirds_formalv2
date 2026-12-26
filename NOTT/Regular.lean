@@ -1,4 +1,8 @@
-import NOTT.Cubic
+module
+
+public import NOTT.Cubic
+
+@[expose] public section
 
 /- On an endpoint chamber every length is a sum of some of the gaps.
    Increasing any free gap can only push an argument farther into a tail. -/

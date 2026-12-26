@@ -1,12 +1,18 @@
+module
+
+-- Modified for the Lean 4.37 module system and Palomar in December 2026.
+
 /-
 Copyright (c) 2026 XTT. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import AFEquality.PolytopalInequality
-import AFEquality.FacetChart
-import AFEquality.SimpleSupportFan
-import AFEquality.CenteredTests
-import AFEquality.PolytopeReduction
+public import AFEquality.PolytopalInequality
+public import AFEquality.FacetChart
+public import AFEquality.SimpleSupportFan
+public import AFEquality.CenteredTests
+public import AFEquality.PolytopeReduction
+
+@[expose] public section
 
 /-! The geometric induction on a common support chart, with the signed test
 slot realized by shifting along a distinguished polytope. -/

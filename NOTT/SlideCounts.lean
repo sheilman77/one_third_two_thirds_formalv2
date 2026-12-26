@@ -1,4 +1,9 @@
-import NOTT.LeftMove
+module
+
+public import NOTT.LeftMove
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Use integer slots with an exclusive upper endpoint. Every admissible
    displacement of an adjacent label gives a distinct extension. -/

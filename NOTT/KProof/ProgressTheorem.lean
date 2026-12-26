@@ -1,5 +1,9 @@
-import NOTT.KProof.Reduction
-import NOTT.KProof.Progress
+module
+
+public import NOTT.KProof.Reduction
+public import NOTT.KProof.Progress
+
+@[expose] public section
 
 namespace Conjecture_1_3_to_2_3
 set_option linter.unusedVariables false in

@@ -1,6 +1,10 @@
-import NOTT.Atom
-import NOTT.Offer
-import NOTT.Single
+module
+
+public import NOTT.Atom
+public import NOTT.Offer
+public import NOTT.Single
+
+@[expose] public section
 
 /- The original 358 single-interval rows applied to an actual uniformly
    enumerated extension space, in exactly the price format for the pairs. -/

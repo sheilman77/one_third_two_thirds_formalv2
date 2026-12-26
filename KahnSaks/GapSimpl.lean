@@ -1,5 +1,10 @@
-import SimplexVolume
-import GapTest
+module
+
+public import SimplexVolume
+public import GapTest
+
+@[expose] public section
+
 open MeasureTheory Matrix Set
 noncomputable section
 namespace Gap

@@ -1,4 +1,9 @@
-import NOTT.PilotLift
+module
+
+public import NOTT.PilotLift
+
+@[expose] public section
+
 namespace Insertion.Pilot
 open Transfer Score.Check
 set_option autoImplicit false

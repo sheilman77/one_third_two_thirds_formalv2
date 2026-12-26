@@ -1,5 +1,10 @@
-import NOTT.CodeKeys
-import NOTT.SlotDP
+module
+
+public import NOTT.CodeKeys
+public import NOTT.SlotDP
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Evaluate cardinalities and sums directly on zero-based bit indices. -/
 namespace Insertion.Tree

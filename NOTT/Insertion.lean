@@ -1,4 +1,8 @@
-import Lean
+module
+
+public import Lean
+
+@[expose] public section
 
 /- Appendix A. A two-insertion test, in the integer units of the row.
    The sum is over half-open intervals, including the empty case.

@@ -1,4 +1,9 @@
-import NOTT.TriadCounts
+module
+
+public import NOTT.TriadCounts
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Opening
 open Rank Rank.One Ideals Classical Finite

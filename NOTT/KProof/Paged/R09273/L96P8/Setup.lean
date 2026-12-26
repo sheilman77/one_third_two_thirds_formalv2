@@ -1,6 +1,11 @@
-import NOTT.KProof.Paged.R09273.L96P8.Data
-import NOTT.KProof.IndexedBoard
-import NOTT.KProof.Prices
+module
+
+public import NOTT.KProof.Paged.R09273.L96P8.Data
+public import NOTT.KProof.IndexedBoard
+public import NOTT.KProof.Prices
+
+@[expose] public section
+
 namespace NOTTKernel.R09273
 open Insertion.Gate Insertion.Tree Insertion.Rows.Graph
 set_option autoImplicit false

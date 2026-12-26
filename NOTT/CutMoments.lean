@@ -1,4 +1,9 @@
-import NOTT.CutTally
+module
+
+public import NOTT.CutTally
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Identification of the four moments. Positions of labels start at zero,
    and bottom already denotes a one-based last predecessor rank. -/

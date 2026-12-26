@@ -1,4 +1,8 @@
-import NOTT.FiniteMean
+module
+
+public import NOTT.FiniteMean
+
+@[expose] public section
 
 /- Section 3. Sparse transition matrices in count and total-score
    coordinates. 'ways' and 'pay' are the strict entries of the free

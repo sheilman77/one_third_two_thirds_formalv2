@@ -1,4 +1,8 @@
-import NOTT.Middle
+module
+
+public import NOTT.Middle
+
+@[expose] public section
 
 namespace Insertion.Rank
 open One

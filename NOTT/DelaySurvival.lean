@@ -1,4 +1,9 @@
-import NOTT.PageRecursion
+module
+
+public import NOTT.PageRecursion
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- The ratio monotonicity argument for expected waiting times also
    works one step at a time for a fixed rank tail. -/

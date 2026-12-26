@@ -1,4 +1,8 @@
-import NOTT.DistanceCost
+module
+
+public import NOTT.DistanceCost
+
+@[expose] public section
 
 /- The common grid is in thousandths. The new boundaries are
    rounded down from the python suggestions. Each interval and all

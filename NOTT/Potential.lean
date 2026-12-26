@@ -1,4 +1,8 @@
-import NOTT.Degree
+module
+
+public import NOTT.Degree
+
+@[expose] public section
 
 /- The suffix-cost shortcut. A lower bound for each possible remaining
    named path is sufficient, even if some paths have negative cost. -/

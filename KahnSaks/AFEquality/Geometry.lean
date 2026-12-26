@@ -1,13 +1,19 @@
+module
+
+-- Modified for the Lean 4.37 module system and Palomar in December 2026.
+
 /-
 Copyright (c) 2026 XTT. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import AFEquality.Support
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.InnerProductSpace.Orthogonal
-import Mathlib.Analysis.Convex.Extreme
-import Mathlib.Analysis.Convex.TotallyBounded
-import Mathlib.Topology.Order.Compact
+public import AFEquality.Support
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.InnerProductSpace.Orthogonal
+public import Mathlib.Analysis.Convex.Extreme
+public import Mathlib.Analysis.Convex.TotallyBounded
+public import Mathlib.Topology.Order.Compact
+
+@[expose] public section
 
 /-! Euclidean support functions, exposed faces and touching cones. -/
 

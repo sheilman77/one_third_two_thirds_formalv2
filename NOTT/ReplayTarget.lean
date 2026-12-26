@@ -1,4 +1,9 @@
-import NOTT.ReplaySheet
+module
+
+public import NOTT.ReplaySheet
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Key order is part of the run. A successful batch must return the exact
    terminal list of the proved reduction, including its modes. -/

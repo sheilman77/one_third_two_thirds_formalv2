@@ -1,4 +1,9 @@
-import NOTT.SideRows
+module
+
+public import NOTT.SideRows
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- The assumed lower bound on h_x tightens the adjacency bound

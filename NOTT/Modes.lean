@@ -1,4 +1,9 @@
-import NOTT.WordIdeals
+module
+
+public import NOTT.WordIdeals
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Executable tree, with semantic promises for each of the eight modes. -/
 namespace Insertion.Tree

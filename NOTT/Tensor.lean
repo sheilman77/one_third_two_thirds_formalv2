@@ -1,4 +1,8 @@
-import NOTT.Regular
+module
+
+public import NOTT.Regular
+
+@[expose] public section
 
 /- Tensor products of the one-dimensional test. No assumption on the
    signs of derivatives in a mixed direction is made outside a leaf.

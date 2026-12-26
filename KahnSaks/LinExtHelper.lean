@@ -1,4 +1,12 @@
-import Mathlib
+module
+
+public import Mathlib.Order.Extension.Linear
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Tactic.Linarith
+
+@[expose] public section
+
 open Classical
 noncomputable section
 namespace KahnSaks

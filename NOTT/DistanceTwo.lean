@@ -1,4 +1,8 @@
-import NOTT.Tails
+module
+
+public import NOTT.Tails
+
+@[expose] public section
 
 /- The only rectangle where distance 2 occurs more often than 1
    and 3 together is a pair of singleton intervals one slot apart.

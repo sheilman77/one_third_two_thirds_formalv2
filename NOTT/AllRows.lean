@@ -1,121 +1,125 @@
-import NOTT.JointRows
-import NOTT.ComparableRows
-import NOTT.Rectangle033
-import NOTT.Rectangle034
-import NOTT.Rectangle035
-import NOTT.Rectangle036
-import NOTT.Rectangle037
-import NOTT.Rectangle038
-import NOTT.Rectangle039
-import NOTT.Rectangle040
-import NOTT.Rectangle041
-import NOTT.Rectangle042
-import NOTT.Rectangle043
-import NOTT.Rectangle044
-import NOTT.Rectangle045
-import NOTT.Rectangle046
-import NOTT.Rectangle047
-import NOTT.Rectangle048
-import NOTT.Rectangle049
-import NOTT.Rectangle050
-import NOTT.Rectangle051
-import NOTT.Rectangle052
-import NOTT.Rectangle053
-import NOTT.Rectangle054
-import NOTT.Rectangle055
-import NOTT.Rectangle056
-import NOTT.Rectangle057
-import NOTT.Rectangle058
-import NOTT.Rectangle059
-import NOTT.Rectangle060
-import NOTT.Rectangle061
-import NOTT.Rectangle062
-import NOTT.Rectangle063
-import NOTT.Rectangle064
-import NOTT.Rectangle069
-import NOTT.Rectangle070
-import NOTT.Rectangle071
-import NOTT.Rectangle072
-import NOTT.Rectangle073
-import NOTT.Rectangle074
-import NOTT.Rectangle075
-import NOTT.Rectangle076
-import NOTT.Rectangle077
-import NOTT.Rectangle078
-import NOTT.Rectangle079
-import NOTT.Rectangle080
-import NOTT.Rectangle081
-import NOTT.Rectangle082
-import NOTT.Rectangle083
-import NOTT.Rectangle084
-import NOTT.Rectangle085
-import NOTT.Rectangle086
-import NOTT.Rectangle087
-import NOTT.Rectangle088
-import NOTT.Rectangle089
-import NOTT.Rectangle090
-import NOTT.Rectangle091
-import NOTT.Rectangle092
-import NOTT.Rectangle093
-import NOTT.Rectangle094
-import NOTT.Rectangle095
-import NOTT.Rectangle096
-import NOTT.Rectangle097
-import NOTT.Rectangle098
-import NOTT.Rectangle099
-import NOTT.Rectangle100
-import NOTT.Rectangle101
-import NOTT.Rectangle102
-import NOTT.Rectangle103
-import NOTT.Rectangle104
-import NOTT.Rectangle105
-import NOTT.Rectangle106
-import NOTT.Rectangle107
-import NOTT.Rectangle108
-import NOTT.Rectangle109
-import NOTT.Rectangle110
-import NOTT.Rectangle111
-import NOTT.Rectangle112
-import NOTT.Rectangle113
-import NOTT.Rectangle114
-import NOTT.Rectangle115
-import NOTT.Rectangle116
-import NOTT.Rectangle117
-import NOTT.Rectangle118
-import NOTT.Rectangle119
-import NOTT.Rectangle120
-import NOTT.Rectangle121
-import NOTT.Rectangle122
-import NOTT.Rectangle123
-import NOTT.Rectangle124
-import NOTT.Rectangle125
-import NOTT.Rectangle126
-import NOTT.Rectangle127
-import NOTT.Rectangle128
-import NOTT.Rectangle129
-import NOTT.Rectangle130
-import NOTT.Rectangle131
-import NOTT.Rectangle132
-import NOTT.Rectangle133
-import NOTT.Rectangle134
-import NOTT.Rectangle135
-import NOTT.Rectangle136
-import NOTT.Rectangle137
-import NOTT.Rectangle138
-import NOTT.Rectangle139
-import NOTT.Rectangle140
-import NOTT.Rectangle141
-import NOTT.Rectangle142
-import NOTT.Rectangle143
-import NOTT.Rectangle144
-import NOTT.Rectangle145
-import NOTT.Rectangle146
-import NOTT.Rectangle147
-import NOTT.Rectangle148
-import NOTT.Rectangle149
-import NOTT.Rectangle150
-import NOTT.Rectangle151
-import NOTT.Rectangle152
+module
+
+public import NOTT.JointRows
+public import NOTT.ComparableRows
+public import NOTT.Rectangle033
+public import NOTT.Rectangle034
+public import NOTT.Rectangle035
+public import NOTT.Rectangle036
+public import NOTT.Rectangle037
+public import NOTT.Rectangle038
+public import NOTT.Rectangle039
+public import NOTT.Rectangle040
+public import NOTT.Rectangle041
+public import NOTT.Rectangle042
+public import NOTT.Rectangle043
+public import NOTT.Rectangle044
+public import NOTT.Rectangle045
+public import NOTT.Rectangle046
+public import NOTT.Rectangle047
+public import NOTT.Rectangle048
+public import NOTT.Rectangle049
+public import NOTT.Rectangle050
+public import NOTT.Rectangle051
+public import NOTT.Rectangle052
+public import NOTT.Rectangle053
+public import NOTT.Rectangle054
+public import NOTT.Rectangle055
+public import NOTT.Rectangle056
+public import NOTT.Rectangle057
+public import NOTT.Rectangle058
+public import NOTT.Rectangle059
+public import NOTT.Rectangle060
+public import NOTT.Rectangle061
+public import NOTT.Rectangle062
+public import NOTT.Rectangle063
+public import NOTT.Rectangle064
+public import NOTT.Rectangle069
+public import NOTT.Rectangle070
+public import NOTT.Rectangle071
+public import NOTT.Rectangle072
+public import NOTT.Rectangle073
+public import NOTT.Rectangle074
+public import NOTT.Rectangle075
+public import NOTT.Rectangle076
+public import NOTT.Rectangle077
+public import NOTT.Rectangle078
+public import NOTT.Rectangle079
+public import NOTT.Rectangle080
+public import NOTT.Rectangle081
+public import NOTT.Rectangle082
+public import NOTT.Rectangle083
+public import NOTT.Rectangle084
+public import NOTT.Rectangle085
+public import NOTT.Rectangle086
+public import NOTT.Rectangle087
+public import NOTT.Rectangle088
+public import NOTT.Rectangle089
+public import NOTT.Rectangle090
+public import NOTT.Rectangle091
+public import NOTT.Rectangle092
+public import NOTT.Rectangle093
+public import NOTT.Rectangle094
+public import NOTT.Rectangle095
+public import NOTT.Rectangle096
+public import NOTT.Rectangle097
+public import NOTT.Rectangle098
+public import NOTT.Rectangle099
+public import NOTT.Rectangle100
+public import NOTT.Rectangle101
+public import NOTT.Rectangle102
+public import NOTT.Rectangle103
+public import NOTT.Rectangle104
+public import NOTT.Rectangle105
+public import NOTT.Rectangle106
+public import NOTT.Rectangle107
+public import NOTT.Rectangle108
+public import NOTT.Rectangle109
+public import NOTT.Rectangle110
+public import NOTT.Rectangle111
+public import NOTT.Rectangle112
+public import NOTT.Rectangle113
+public import NOTT.Rectangle114
+public import NOTT.Rectangle115
+public import NOTT.Rectangle116
+public import NOTT.Rectangle117
+public import NOTT.Rectangle118
+public import NOTT.Rectangle119
+public import NOTT.Rectangle120
+public import NOTT.Rectangle121
+public import NOTT.Rectangle122
+public import NOTT.Rectangle123
+public import NOTT.Rectangle124
+public import NOTT.Rectangle125
+public import NOTT.Rectangle126
+public import NOTT.Rectangle127
+public import NOTT.Rectangle128
+public import NOTT.Rectangle129
+public import NOTT.Rectangle130
+public import NOTT.Rectangle131
+public import NOTT.Rectangle132
+public import NOTT.Rectangle133
+public import NOTT.Rectangle134
+public import NOTT.Rectangle135
+public import NOTT.Rectangle136
+public import NOTT.Rectangle137
+public import NOTT.Rectangle138
+public import NOTT.Rectangle139
+public import NOTT.Rectangle140
+public import NOTT.Rectangle141
+public import NOTT.Rectangle142
+public import NOTT.Rectangle143
+public import NOTT.Rectangle144
+public import NOTT.Rectangle145
+public import NOTT.Rectangle146
+public import NOTT.Rectangle147
+public import NOTT.Rectangle148
+public import NOTT.Rectangle149
+public import NOTT.Rectangle150
+public import NOTT.Rectangle151
+public import NOTT.Rectangle152
+
+@[expose] public section
 
 namespace Insertion.Tables
 set_option autoImplicit false

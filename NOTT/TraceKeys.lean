@@ -1,5 +1,9 @@
-import NOTT.IdealEnum
-import NOTT.Saturate
+module
+
+public import NOTT.IdealEnum
+public import NOTT.Saturate
+
+@[expose] public section
 
 /- Keys of the transfer are exactly the named ideals. A word lists the
    latest entry first. The large enumeration here provides a semantic

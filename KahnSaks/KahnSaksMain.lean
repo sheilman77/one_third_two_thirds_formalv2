@@ -1,6 +1,11 @@
-import Mathlib
-import MixedVolumeBridge
-import KahnSaksAF
+module
+
+public import Mathlib.Data.Nat.Choose.Basic
+public import MixedVolumeBridge
+public import KahnSaksAF
+
+@[expose] public section
+
 open MeasureTheory Set Classical
 open scoped Pointwise
 noncomputable section

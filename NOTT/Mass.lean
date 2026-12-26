@@ -1,4 +1,8 @@
-import NOTT.SingleSum
+module
+
+public import NOTT.SingleSum
+
+@[expose] public section
 
 /- Equation (insert), in integer counts. J counts allowed slots, W counts
    the sum of waits, and M counts the earliest-position event. -/

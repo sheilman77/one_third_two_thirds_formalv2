@@ -1,4 +1,8 @@
-import NOTT.IdealMonotone
+module
+
+public import NOTT.IdealMonotone
+
+@[expose] public section
 
 /- Exposure from the top. T(U) is the sum, over the extensions of U,
    of one plus the number of labels after the last strict predecessor

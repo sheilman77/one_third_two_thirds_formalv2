@@ -1,6 +1,10 @@
-import NOTT.TraceRank
-import NOTT.TraceMatrix
-import NOTT.Certificate
+module
+
+public import NOTT.TraceRank
+public import NOTT.TraceMatrix
+public import NOTT.Certificate
+
+@[expose] public section
 
 /- Bridge the path model to the genuine uniform measure by a bijection
    on each fiber of the exterior ordering. -/

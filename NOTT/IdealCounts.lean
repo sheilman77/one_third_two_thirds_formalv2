@@ -1,4 +1,8 @@
-import NOTT.Enumerate
+module
+
+public import NOTT.Enumerate
+
+@[expose] public section
 
 /- Elementary calculus of ideals. All quantities are integer sums. -/
 namespace Insertion.Ideals

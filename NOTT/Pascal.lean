@@ -1,4 +1,8 @@
-import NOTT.Newton
+module
+
+public import NOTT.Newton
+
+@[expose] public section
 
 /- A finite proof tree for nonnegativity in arbitrarily many variables.
    Branches choose their own splitting coordinate. -/

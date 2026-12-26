@@ -1,5 +1,10 @@
-import NOTT.SlideCounts
-import NOTT.ShiftTail
+module
+
+public import NOTT.SlideCounts
+public import NOTT.ShiftTail
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Count predecessors whose own predecessors include those of y.
    In an adjacent reversed list these all occupy available positions

@@ -1,5 +1,10 @@
-import NOTT.GateTable
-import NOTT.GraphBranch
+module
+
+public import NOTT.GateTable
+public import NOTT.GraphBranch
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Rows.Graph
 open Finite Ideals Tree Transfer Score.Check Replay

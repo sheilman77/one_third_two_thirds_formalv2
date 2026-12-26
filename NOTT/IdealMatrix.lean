@@ -1,5 +1,9 @@
-import NOTT.IdealUniform
-import NOTT.PrefixConclusion
+module
+
+public import NOTT.IdealUniform
+public import NOTT.PrefixConclusion
+
+@[expose] public section
 
 namespace Insertion.Ideals
 open Rank Finite Classical

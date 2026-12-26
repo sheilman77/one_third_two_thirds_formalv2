@@ -1,5 +1,9 @@
-import NOTT.Rename
-import NOTT.Enumerate
+module
+
+public import NOTT.Rename
+public import NOTT.Enumerate
+
+@[expose] public section
 
 /- Derive log-concavity of the survival counts of the wait directly
    from an instance of Kahn--Saks on a poset with one extra point. -/

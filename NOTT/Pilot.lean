@@ -1,4 +1,8 @@
-import NOTT.TableReject
+module
+
+public import NOTT.TableReject
+
+@[expose] public section
 
 /- Score 3_0_0_2. Nonzero coefficients are the constant, three ranks
    and the indicator of 2 before 1. The names of states give their

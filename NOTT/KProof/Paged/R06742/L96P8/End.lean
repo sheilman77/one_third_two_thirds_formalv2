@@ -1,17 +1,22 @@
-import NOTT.KProof.Paged.R06742.L96P8.Setup
-import NOTT.KProof.Paged.R06742.L96P8.Pages00000
-import NOTT.KProof.Paged.R06742.L96P8.Pages00001
-import NOTT.KProof.Paged.R06742.L96P8.Pages00002
-import NOTT.KProof.Paged.R06742.L96P8.Pages00003
-import NOTT.KProof.Paged.R06742.L96P8.Pages00004
-import NOTT.KProof.Paged.R06742.L96P8.Pages00005
-import NOTT.KProof.Paged.R06742.L96P8.Pages00006
-import NOTT.KProof.Paged.R06742.L96P8.Pages00007
-import NOTT.KProof.Paged.R06742.L96P8.Pages00008
-import NOTT.KProof.Paged.R06742.L96P8.Pages00009
-import NOTT.KProof.Paged.R06742.L96P8.Pages00010
-import NOTT.KProof.Paged.R06742.L96P8.Pages00011
-import NOTT.KProof.Paged.R06742.L96P8.Pages00012
+module
+
+public import NOTT.KProof.Paged.R06742.L96P8.Setup
+public import NOTT.KProof.Paged.R06742.L96P8.Pages00000
+public import NOTT.KProof.Paged.R06742.L96P8.Pages00001
+public import NOTT.KProof.Paged.R06742.L96P8.Pages00002
+public import NOTT.KProof.Paged.R06742.L96P8.Pages00003
+public import NOTT.KProof.Paged.R06742.L96P8.Pages00004
+public import NOTT.KProof.Paged.R06742.L96P8.Pages00005
+public import NOTT.KProof.Paged.R06742.L96P8.Pages00006
+public import NOTT.KProof.Paged.R06742.L96P8.Pages00007
+public import NOTT.KProof.Paged.R06742.L96P8.Pages00008
+public import NOTT.KProof.Paged.R06742.L96P8.Pages00009
+public import NOTT.KProof.Paged.R06742.L96P8.Pages00010
+public import NOTT.KProof.Paged.R06742.L96P8.Pages00011
+public import NOTT.KProof.Paged.R06742.L96P8.Pages00012
+
+@[expose] public section
+
 namespace NOTTKernel.R06742
 open Insertion.Gate Insertion.Tree Insertion.Rows.Graph
 set_option autoImplicit false

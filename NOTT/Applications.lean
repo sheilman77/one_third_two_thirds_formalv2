@@ -1,5 +1,9 @@
-import NOTT.GapResults
-import NOTT.ComparableRows
+module
+
+public import NOTT.GapResults
+public import NOTT.ComparableRows
+
+@[expose] public section
 
 namespace Insertion
 open Finite Rank Rank.One Tables

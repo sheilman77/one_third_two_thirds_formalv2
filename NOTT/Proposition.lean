@@ -1,4 +1,8 @@
-import NOTT.Displacement
+module
+
+public import NOTT.Displacement
+
+@[expose] public section
 
 /- The full estimates in the rank proposition, before any numerical
    truncation. The outside-point span is valid for every length. -/

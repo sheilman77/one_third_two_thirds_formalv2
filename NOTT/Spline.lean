@@ -1,5 +1,9 @@
-import NOTT.SlotInput
-import NOTT.Bands
+module
+
+public import NOTT.SlotInput
+public import NOTT.Bands
+
+@[expose] public section
 
 /- On each side of zero the second primitive is a table followed by
    one ordinary cubic. A lower cost is sufficient. In particular, the

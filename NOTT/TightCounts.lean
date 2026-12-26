@@ -1,4 +1,9 @@
-import NOTT.ThirdCounts
+module
+
+public import NOTT.ThirdCounts
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Exact one-third versus two-thirds counts for every incomparable pair
    of an exceptional ordinal sum, even with arbitrarily many blocks. -/

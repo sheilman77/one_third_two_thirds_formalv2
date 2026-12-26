@@ -1,4 +1,9 @@
-import NOTT.TwinTrade
+module
+
+public import NOTT.TwinTrade
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Twins
 set_option autoImplicit false

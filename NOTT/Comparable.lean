@@ -1,4 +1,8 @@
-import NOTT.Insertion
+module
+
+public import NOTT.Insertion
+
+@[expose] public section
 
 /- The four comparable rows. The unbounded part follows from a
    triangle and two rectangles. Only small side lengths need a check. -/

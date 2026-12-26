@@ -1,4 +1,8 @@
-import NOTT.PositivePoly
+module
+
+public import NOTT.PositivePoly
+
+@[expose] public section
 
 /- A degree-eight majorant for the geometric progression. At
    t=439*x/g, F/N is q times the Taylor polynomial through degree

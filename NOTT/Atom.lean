@@ -1,4 +1,8 @@
-import NOTT.Mass
+module
+
+public import NOTT.Mass
+
+@[expose] public section
 
 /- Erasing either endpoint makes the collapsed signed distance range
    over a consecutive interval, in one direction or the other. -/

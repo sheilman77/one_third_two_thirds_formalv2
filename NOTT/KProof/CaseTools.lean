@@ -1,5 +1,9 @@
-import NOTT.Direct
-import NOTT.KProof.Codec
+module
+
+public import NOTT.Direct
+public import NOTT.KProof.Codec
+
+@[expose] public section
 
 namespace NOTTKernel
 open Insertion Insertion.Tree Insertion.Rows Insertion.Rows.Graph

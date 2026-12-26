@@ -1,5 +1,9 @@
-import NOTT.Period
-import NOTT.WideStep
+module
+
+public import NOTT.Period
+public import NOTT.WideStep
+
+@[expose] public section
 
 /- A proof for the infinite range. Choose the last integer mesh
    point below 439/400 and use the degree-eight polynomial to

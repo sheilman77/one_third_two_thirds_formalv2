@@ -1,4 +1,8 @@
-import NOTT.Exposure
+module
+
+public import NOTT.Exposure
+
+@[expose] public section
 
 namespace Insertion.Ideals
 open Rank Finite Classical

@@ -1,5 +1,10 @@
-import NOTT.PrefixSplit
-import NOTT.LabelWord
+module
+
+public import NOTT.PrefixSplit
+public import NOTT.LabelWord
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Counts on a residual order. Two specified legal choices have disjoint

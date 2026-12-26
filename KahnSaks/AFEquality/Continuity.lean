@@ -1,10 +1,16 @@
+module
+
+-- Modified for the Lean 4.37 module system and Palomar in December 2026.
+
 /-
 Copyright (c) 2026 XTT. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import AFEquality.MixedVolume
-import Mathlib.Analysis.Convex.Measure
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import AFEquality.MixedVolume
+public import Mathlib.Analysis.Convex.Measure
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+
+@[expose] public section
 
 /-! Hausdorff continuity of Euclidean volume and its polarization, including at flat bodies. -/
 

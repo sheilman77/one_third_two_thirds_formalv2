@@ -1,4 +1,8 @@
-import NOTT.Tails
+module
+
+public import NOTT.Tails
+
+@[expose] public section
 
 /- Endpoint certificates for real interpolation, using only integer
    arithmetic. u and v are the barycentric weights before division.

@@ -1,7 +1,12 @@
-import NOTT.CloseRows
-import NOTT.SharpRows
-import NOTT.SixRows
-import NOTT.ModeFiveRows
+module
+
+public import NOTT.CloseRows
+public import NOTT.SharpRows
+public import NOTT.SixRows
+public import NOTT.ModeFiveRows
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- All general arguments. A sheet consists only of numbers and fields

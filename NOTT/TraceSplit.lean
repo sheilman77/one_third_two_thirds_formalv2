@@ -1,4 +1,8 @@
-import NOTT.TraceKeys
+module
+
+public import NOTT.TraceKeys
+
+@[expose] public section
 
 /- Split at the latest exterior entry. The cumulative requirement is
    a union of predecessor ideals, including that of the new entry. -/

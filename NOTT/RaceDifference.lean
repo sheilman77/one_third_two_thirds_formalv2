@@ -1,5 +1,10 @@
-import NOTT.RaceFlow
-import NOTT.PairRace
+module
+
+public import NOTT.RaceFlow
+public import NOTT.PairRace
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- D(m) counts the event that y precedes x by more than m places.

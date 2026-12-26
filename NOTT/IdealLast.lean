@@ -1,4 +1,8 @@
-import NOTT.IdealEnum
+module
+
+public import NOTT.IdealEnum
+
+@[expose] public section
 
 namespace Insertion.Ideals
 open Rank Finite Classical

@@ -1,4 +1,8 @@
-import NOTT.KProof.Coverage
+module
+
+public import NOTT.KProof.Coverage
+
+@[expose] public section
 
 namespace NOTTKernel
 open Insertion.Tree

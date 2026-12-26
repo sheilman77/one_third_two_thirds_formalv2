@@ -1,4 +1,8 @@
-import NOTT.KProof.Search
+module
+
+public import NOTT.KProof.Search
+
+@[expose] public section
 
 /- The certified roots at each level are kept in order. The following lemmas
    allow the kernel to check small pieces of the expansion independently. -/

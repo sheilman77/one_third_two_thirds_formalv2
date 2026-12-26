@@ -1,4 +1,8 @@
-import NOTT.PilotSigns
+module
+
+public import NOTT.PilotSigns
+
+@[expose] public section
 
 /- Actual four multipliers for 3_0_0_2. Error 11/30000 is included
    in the reversal coefficient 3337/10000 before subtracting 10^-9.

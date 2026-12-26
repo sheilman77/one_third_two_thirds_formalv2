@@ -1,9 +1,15 @@
+module
+
+-- Modified for the Lean 4.37 module system and Palomar in December 2026.
+
 /-
 Copyright (c) 2026 XTT. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import AFEquality.MeasureUniqueness
-import Mathlib.Topology.UniformSpace.HeineCantor
+public import AFEquality.MeasureUniqueness
+public import Mathlib.Topology.UniformSpace.HeineCantor
+
+@[expose] public section
 
 /-! On the unit sphere, support functions minus constants are uniformly dense.
 The approximating body is the closed convex hull of a radial perturbation of a large ball. -/

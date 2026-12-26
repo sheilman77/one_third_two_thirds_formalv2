@@ -1,4 +1,9 @@
-import NOTT.WingTail
+module
+
+public import NOTT.WingTail
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Rows
 open Rank Rank.One Finite Ideals Classical Tree Certificate

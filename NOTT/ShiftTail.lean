@@ -1,4 +1,9 @@
-import NOTT.Concavity
+module
+
+public import NOTT.Concavity
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- The reversed-distance moment, with a prescribed initial block of

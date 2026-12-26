@@ -1,4 +1,8 @@
-import NOTT.Sparse
+module
+
+public import NOTT.Sparse
+
+@[expose] public section
 
 /- Common rows of convert, with individual denominators cleared.
    Labels i,j are zero-based. Form.valid allows any further positive

@@ -1,4 +1,9 @@
-import NOTT.ComparisonScale
+module
+
+public import NOTT.ComparisonScale
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- A and B count starts 1 and 2. U,V,W count 12,13,14. P counts

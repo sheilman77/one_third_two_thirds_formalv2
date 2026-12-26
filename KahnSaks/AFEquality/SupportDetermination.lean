@@ -1,9 +1,15 @@
+module
+
+-- Modified for the Lean 4.37 module system and Palomar in December 2026.
+
 /-
 Copyright (c) 2026 XTT. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import AFEquality.SimpleSupportFan
-import AFEquality.Auxiliary
+public import AFEquality.SimpleSupportFan
+public import AFEquality.Auxiliary
+
+@[expose] public section
 
 /-! Determining a body on a coarser fan from the tight support heights of a simple presentation. -/
 

@@ -1,9 +1,15 @@
+module
+
+-- Modified for the Lean 4.37 module system and Palomar in December 2026.
+
 /-
 Copyright (c) 2026 XTT. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import AFEquality.PolytopeFormula
-import Mathlib.MeasureTheory.Measure.OpenPos
+public import AFEquality.PolytopeFormula
+public import Mathlib.MeasureTheory.Measure.OpenPos
+
+@[expose] public section
 
 /-! Polyhedral support parametrizations by a fixed finite list of normals. -/
 

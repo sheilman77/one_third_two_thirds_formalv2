@@ -1,4 +1,9 @@
-import NOTT.Atom
+module
+
+public import NOTT.Atom
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Adjacent placements of an incomparable pair exist. Moving the

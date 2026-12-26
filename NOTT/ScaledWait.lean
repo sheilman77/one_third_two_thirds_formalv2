@@ -1,5 +1,9 @@
-import NOTT.MeanOrder
-import NOTT.LocalPrices
+module
+
+public import NOTT.MeanOrder
+public import NOTT.LocalPrices
+
+@[expose] public section
 
 namespace Insertion.ToLedger
 open Rank Rank.One

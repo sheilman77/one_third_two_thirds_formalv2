@@ -1,5 +1,9 @@
-import NOTT.BlockConclusion
-import NOTT.TinyMass
+module
+
+public import NOTT.BlockConclusion
+public import NOTT.TinyMass
+
+@[expose] public section
 
 namespace Insertion.Rank.Hyp
 open One

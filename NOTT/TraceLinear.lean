@@ -1,4 +1,8 @@
-import NOTT.TraceIndicators
+module
+
+public import NOTT.TraceIndicators
+
+@[expose] public section
 
 /- Additive extension of local edge prices to arbitrary signed
    integer coefficients. No sign condition is used here. -/

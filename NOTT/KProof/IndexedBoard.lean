@@ -1,4 +1,8 @@
-import NOTT.KProof.BoardLink
+module
+
+public import NOTT.KProof.BoardLink
+
+@[expose] public section
 
 /- Route coefficients by a few bits of their variable names. Every bucket
    still uses exact equality, so collisions cannot affect a coefficient. -/

@@ -1,4 +1,9 @@
-import NOTT.GraphFill
+module
+
+public import NOTT.GraphFill
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- The net's one-letter operator is exactly a fill of the retained

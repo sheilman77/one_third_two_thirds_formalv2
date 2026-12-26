@@ -1,4 +1,9 @@
-import NOTT.ReplayTarget
+module
+
+public import NOTT.ReplayTarget
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Geometry of the graph used by the independent computations.

@@ -1,4 +1,8 @@
-import NOTT.Skips3
+module
+
+public import NOTT.Skips3
+
+@[expose] public section
 
 /- Appendix E.1, including the second outside point. The finite array of
    lower bounds is used only on the indices for which it was verified.

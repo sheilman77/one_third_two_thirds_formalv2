@@ -1,4 +1,8 @@
-import NOTT.KProof.AuditProgress
+module
+
+public import NOTT.KProof.AuditProgress
+
+@[expose] public section
 
 /-! Downstream checks only. Nothing in the proof imports this module. -/
 

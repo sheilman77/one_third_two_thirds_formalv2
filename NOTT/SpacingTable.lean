@@ -1,4 +1,8 @@
-import NOTT.Spacing
+module
+
+public import NOTT.Spacing
+
+@[expose] public section
 
 /- The labels point to the original interval rows. The equality of
    the entire source list is checked in Lean. -/

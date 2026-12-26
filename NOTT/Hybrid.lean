@@ -1,4 +1,9 @@
-import NOTT.GateClose
+module
+
+public import NOTT.GateClose
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- A single Boolean with only numerical inputs. The list of terminal
    words is computed from the proved stopping rule. No graph, prior

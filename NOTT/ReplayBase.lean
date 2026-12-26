@@ -1,4 +1,9 @@
-import NOTT.StageOne
+module
+
+public import NOTT.StageOne
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Each successful decoder returns a row with its rule derivation.
    The parser is free to reject a malformed certificate. -/

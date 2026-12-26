@@ -1,6 +1,11 @@
-import NOTT.Advance
-import NOTT.PadTop
-import NOTT.Proposition
+module
+
+public import NOTT.Advance
+public import NOTT.PadTop
+public import NOTT.Proposition
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- From a sorted profile to the actual word of predecessor masks. -/
 namespace Insertion.Tree

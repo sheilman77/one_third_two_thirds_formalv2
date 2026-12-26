@@ -1,5 +1,10 @@
-import NOTT.PrefixSample
-import NOTT.Integrated
+module
+
+public import NOTT.PrefixSample
+public import NOTT.Integrated
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 namespace Insertion.Prefix

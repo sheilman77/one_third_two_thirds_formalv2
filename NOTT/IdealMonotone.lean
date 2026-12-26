@@ -1,4 +1,9 @@
-import NOTT.IdealLeaf
+module
+
+public import NOTT.IdealLeaf
+
+@[expose] public section
+
 namespace Insertion.Ideals
 open Rank Finite Classical
 set_option autoImplicit false

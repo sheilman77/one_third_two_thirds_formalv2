@@ -1,5 +1,9 @@
-import NOTT.Shortfall
-import NOTT.Coverage
+module
+
+public import NOTT.Shortfall
+public import NOTT.Coverage
+
+@[expose] public section
 
 namespace Insertion.Grid
 open Law

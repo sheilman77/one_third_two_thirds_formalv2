@@ -1,4 +1,9 @@
-import NOTT.FirstTime
+module
+
+public import NOTT.FirstTime
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Opening
 open Rank Rank.One Ideals Classical Finite

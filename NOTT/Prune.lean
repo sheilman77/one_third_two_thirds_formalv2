@@ -1,4 +1,8 @@
-import NOTT.Potential
+module
+
+public import NOTT.Potential
+
+@[expose] public section
 
 /- Proper requirements suffice. This also handles a first full
    requirement and the absence of any later exterior point. -/

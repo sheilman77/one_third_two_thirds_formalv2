@@ -1,4 +1,9 @@
-import NOTT.GraphPaths
+module
+
+public import NOTT.GraphPaths
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- The unrestricted incoming-edge recursion agrees with the slot table:
    edges that remove an element of the source carry no paths from it. -/

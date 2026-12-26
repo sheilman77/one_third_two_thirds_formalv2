@@ -1,5 +1,10 @@
-import NOTT.RankSurvival
-import NOTT.RunMask
+module
+
+public import NOTT.RankSurvival
+public import NOTT.RunMask
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Cuts
 open Rank Finite Ideals Classical

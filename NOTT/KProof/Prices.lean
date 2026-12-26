@@ -1,4 +1,9 @@
-import NOTT.KProof.Freeze
+module
+
+public import NOTT.KProof.Freeze
+
+@[expose] public section
+
 namespace NOTTKernel.Prices
 open Insertion.Gate
 set_option autoImplicit false

@@ -1,4 +1,8 @@
-import NOTT.WideWait
+module
+
+public import NOTT.WideWait
+
+@[expose] public section
 
 /- Discrete replacement for the large-wait argument. The price is a
    check loss translated by an integer j. Its value on each interval

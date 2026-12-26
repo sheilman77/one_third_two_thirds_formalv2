@@ -1,4 +1,9 @@
-import NOTT.CutPages
+module
+
+public import NOTT.CutPages
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Change variables in a sum over full linear extensions. -/

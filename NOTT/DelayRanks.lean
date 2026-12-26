@@ -1,6 +1,11 @@
-import NOTT.DelayCap
-import NOTT.SpanRows
-import NOTT.TwoMinima
+module
+
+public import NOTT.DelayCap
+public import NOTT.SpanRows
+public import NOTT.TwoMinima
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- A terminal line can use any verified waiting-time threshold.

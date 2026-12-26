@@ -1,4 +1,8 @@
-import NOTT.Persistence
+module
+
+public import NOTT.Persistence
+
+@[expose] public section
 
 /- A single soundness interface for proposed prefix certificates.
    Each premise is explicit, including the error budgets, coverage

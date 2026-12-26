@@ -1,4 +1,8 @@
-import NOTT.SingleSum
+module
+
+public import NOTT.SingleSum
+
+@[expose] public section
 
 /- An arbitrary finite strict order admits a nonempty enumeration of
    the linear extensions. Finiteness is witnessed by a list of labels

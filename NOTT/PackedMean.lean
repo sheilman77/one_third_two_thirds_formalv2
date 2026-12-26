@@ -1,4 +1,9 @@
-import NOTT.SlideCounts
+module
+
+public import NOTT.SlideCounts
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- If each positive integer occurs at most a times in a finite sample of

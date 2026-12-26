@@ -1,4 +1,8 @@
-import NOTT.PrefixHit
+module
+
+public import NOTT.PrefixHit
+
+@[expose] public section
 
 /- Identify the actual random ideal before the first exterior entry.
    The event includes all named entries when no exterior exists. -/

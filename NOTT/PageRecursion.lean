@@ -1,4 +1,9 @@
-import NOTT.FirstTime
+module
+
+public import NOTT.FirstTime
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- First-letter recursion for any additive statistic. The pages are
    stored in reverse order, so removing this letter leaves all other

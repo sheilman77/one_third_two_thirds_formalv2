@@ -1,4 +1,9 @@
-import NOTT.TwinThreshold
+module
+
+public import NOTT.TwinThreshold
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Assemble the two disjoint-event estimates and the rank bound.

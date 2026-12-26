@@ -1,4 +1,8 @@
-import NOTT.KProof.SiteCache
+module
+
+public import NOTT.KProof.SiteCache
+
+@[expose] public section
 
 /- A finite subtree can be checked in isolation and replayed at any cursor offset
    with any remaining siblings, provided it consumes no whole-step hints.

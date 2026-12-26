@@ -1,10 +1,16 @@
+module
+
+-- Modified for the Lean 4.37 module system and Palomar in December 2026.
+
 /-
 Copyright (c) 2026 XTT. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import AFEquality.MixedVolume
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.Analysis.Convex.PathConnected
+public import AFEquality.MixedVolume
+public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.Analysis.Convex.PathConnected
+
+@[expose] public section
 
 /-! The segment projection formula for mixed volume. -/
 
@@ -103,7 +109,7 @@ private theorem split_volume (i : Fin (n+1)) (T : Set (Space (n+1))) :
   rw [MeasurableEquiv.image_eq_preimage_symm]
   exact hp.symm.measure_preimage_equiv T
 
-private def axis (i : Fin (n+1)) : ℝ →ₗ[ℝ] Space (n+1) :=
+def axis (i : Fin (n+1)) : ℝ →ₗ[ℝ] Space (n+1) :=
   LinearMap.toSpanSingleton ℝ _ (PiLp.single (β := fun _ : Fin (n+1) => ℝ) 2 i (1 : ℝ))
 
 private theorem split_axis (i : Fin (n+1)) (t : ℝ) : split i (axis i t) = (t,0) := by

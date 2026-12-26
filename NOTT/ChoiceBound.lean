@@ -1,4 +1,9 @@
-import NOTT.TwoExits
+module
+
+public import NOTT.TwoExits
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- A residual choice bound using the unconditional wait. In particular,
    a sole predecessor of label two gives more than 1/50. -/

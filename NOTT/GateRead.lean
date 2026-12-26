@@ -1,4 +1,9 @@
-import NOTT.GateCore
+module
+
+public import NOTT.GateCore
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Codec for a transfer image and proposed branching choices.
    Serious checks are on the resulting mathematical data. -/

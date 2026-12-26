@@ -1,4 +1,9 @@
-import NOTT.DelayRanks
+module
+
+public import NOTT.DelayRanks
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Delay test for an exterior minimum. Each possible later label
    requires just one threshold and one endpoint certificate. -/

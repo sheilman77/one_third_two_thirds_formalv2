@@ -1,5 +1,10 @@
-import NOTT.ComparisonScale
-import NOTT.LabelWord
+module
+
+public import NOTT.ComparisonScale
+public import NOTT.LabelWord
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- The two rounded inequalities used for a later label with fewer

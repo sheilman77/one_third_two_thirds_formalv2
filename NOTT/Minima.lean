@@ -1,4 +1,9 @@
-import NOTT.LeadBound
+module
+
+public import NOTT.LeadBound
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Cuts
 open Rank Finite Ideals Classical

@@ -1,4 +1,8 @@
-import NOTT.Frames
+module
+
+public import NOTT.Frames
+
+@[expose] public section
 
 /- The four tests at t=0 are the first four Newton coefficients.
    Every nonnegative integer is covered. -/

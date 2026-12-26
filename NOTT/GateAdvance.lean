@@ -1,4 +1,9 @@
-import NOTT.GateStep
+module
+
+public import NOTT.GateStep
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Rows.Graph
 open Finite Ideals Tree Transfer Score.Check Replay

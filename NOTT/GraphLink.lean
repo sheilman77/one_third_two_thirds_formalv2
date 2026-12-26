@@ -1,5 +1,10 @@
-import NOTT.GraphView
-import NOTT.GateRead
+module
+
+public import NOTT.GraphView
+public import NOTT.GateRead
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Recheck the image actually consumed by the standalone verifier.
    In particular certify array indexing, order, neighborhoods, and

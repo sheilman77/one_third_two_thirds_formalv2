@@ -1,4 +1,9 @@
-import NOTT.KProof.Sparse
+module
+
+public import NOTT.KProof.Sparse
+
+@[expose] public section
+
 namespace NOTTKernel.Sparse
 open Insertion.Gate
 set_option autoImplicit false

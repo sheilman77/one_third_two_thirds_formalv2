@@ -1,4 +1,8 @@
-import NOTT.BlockEvidence
+module
+
+public import NOTT.BlockEvidence
+
+@[expose] public section
 
 namespace Insertion.Tree
 open Rank Rank.One Finite

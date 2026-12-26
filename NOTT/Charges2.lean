@@ -1,4 +1,9 @@
-import Lean
+module
+
+public import Lean
+
+@[expose] public section
+
 /- Finite checks of the charge step by rectangles in (wait,span).
    All numbers are natural. A strip specifies its upper wait and one
    sequence of tests on adjacent span intervals. A test uses a single

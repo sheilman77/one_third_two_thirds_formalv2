@@ -1,5 +1,9 @@
-import NOTT.Enumerate
-import NOTT.Atom
+module
+
+public import NOTT.Enumerate
+public import NOTT.Atom
+
+@[expose] public section
 
 /- A direct finite proof of the antichain mass inequality.
    Count the early positions in a down-set, and charge each except

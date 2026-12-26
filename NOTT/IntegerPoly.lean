@@ -1,4 +1,8 @@
-import Lean
+module
+
+public import Lean
+
+@[expose] public section
 
 /- A small equality tactic for polynomials over Int. A reflected polynomial
    is evaluated formally. Its list of terms is accumulated by coefficient,
@@ -155,10 +159,12 @@ theorem sound (a b : Term) (h : collect [] (nf (.sub a b)) = []) :
 
 end IZ
 
+meta section
+
 namespace IZ.Tactic
 open Lean Meta Elab Tactic
 
-private partial def reify (t : Expr) : StateT (Array Expr) MetaM Expr := do
+partial def reify (t : Expr) : StateT (Array Expr) MetaM Expr := do
   let t := t.consumeMData
   for (op,con) in [(``HAdd.hAdd,``IZ.Term.add),(``HSub.hSub,``IZ.Term.sub),(``HMul.hMul,``IZ.Term.mul)] do
     if t.isAppOfArity op 6 then

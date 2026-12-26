@@ -1,5 +1,9 @@
-import NOTT.Remove
-import NOTT.FiniteMean
+module
+
+public import NOTT.Remove
+public import NOTT.FiniteMean
+
+@[expose] public section
 
 namespace Insertion.Rank.One
 open Finite

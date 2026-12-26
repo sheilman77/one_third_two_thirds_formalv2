@@ -1,4 +1,8 @@
-import Lean
+module
+
+public import Lean
+
+@[expose] public section
 
 /- A finite upper estimate for the initial range. Replaces an integral
    of 1/t by the minimum of 28 affine functions. Points are in millionths.

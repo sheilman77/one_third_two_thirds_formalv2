@@ -1,4 +1,9 @@
-import NOTT.CutMoments
+module
+
+public import NOTT.CutMoments
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Slide a point towards the beginning without changing the order of any

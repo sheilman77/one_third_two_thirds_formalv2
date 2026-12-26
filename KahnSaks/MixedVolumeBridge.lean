@@ -1,6 +1,11 @@
-import Mathlib
-import AFEquality.OrdinaryInequality
-import SliceMinkowski
+module
+
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import AFEquality.OrdinaryInequality
+public import SliceMinkowski
+
+@[expose] public section
+
 open MeasureTheory Set Classical
 open scoped Pointwise
 noncomputable section

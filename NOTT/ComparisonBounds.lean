@@ -1,4 +1,9 @@
-import NOTT.ComparisonEvents
+module
+
+public import NOTT.ComparisonEvents
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Both raw moment bounds without a tail correction. All terms have

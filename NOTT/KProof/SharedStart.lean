@@ -1,4 +1,8 @@
-import NOTT.KProof.Compact
+module
+
+public import NOTT.KProof.Compact
+
+@[expose] public section
 
 /- Compute the initial cells once per board. Neither the source of the proposed
    cells nor the program that generated them enters the proof of their equality. -/

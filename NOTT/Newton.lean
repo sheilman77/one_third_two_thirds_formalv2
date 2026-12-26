@@ -1,4 +1,8 @@
-import NOTT.FiniteMean
+module
+
+public import NOTT.FiniteMean
+
+@[expose] public section
 
 /- Exact evaluation in the binomial basis, including z=0 and degree
    zero. All sums are finite, and coefficients can have either sign. -/

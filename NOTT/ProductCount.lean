@@ -1,4 +1,9 @@
-import NOTT.FiniteCut
+module
+
+public import NOTT.FiniteCut
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Exact finite sums under bijections and disjoint unions of fibres. -/

@@ -1,4 +1,8 @@
-import NOTT.Spline
+module
+
+public import NOTT.Spline
+
+@[expose] public section
 
 /- Six orders of the endpoints. On each order we evaluate an integer
    difference of two natural numbers. The last theorem relates the result

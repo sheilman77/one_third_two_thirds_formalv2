@@ -1,6 +1,10 @@
-import NOTT.Incident
-import NOTT.ToLedger
-import NOTT.Overlap
+module
+
+public import NOTT.Incident
+public import NOTT.ToLedger
+public import NOTT.Overlap
+
+@[expose] public section
 
 /- Indices 0,...,K-1 are in increasing mean order. The ideal ends
    at a.last. Its ledger entries go backwards from there. The extra

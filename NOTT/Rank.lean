@@ -1,4 +1,8 @@
-import Lean
+module
+
+public import Lean
+
+@[expose] public section
 
 /- We number positions from zero. A list with N entries occupies [0,N).
    Inserting a point into slot j places it after exactly j old entries.

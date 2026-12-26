@@ -1,8 +1,14 @@
+module
+
+-- Modified for the Lean 4.37 module system and Palomar in December 2026.
+
 /-
 Copyright (c) 2026 XTT. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import AFEquality.Statements
+public import AFEquality.Statements
+
+@[expose] public section
 
 namespace AFEquality
 

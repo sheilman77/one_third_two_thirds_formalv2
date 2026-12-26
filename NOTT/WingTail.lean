@@ -1,4 +1,9 @@
-import NOTT.WingRace
+module
+
+public import NOTT.WingRace
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Cuts
 open Rank Finite Ideals Classical

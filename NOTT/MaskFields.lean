@@ -1,4 +1,9 @@
-import NOTT.MaskTransfer
+module
+
+public import NOTT.MaskTransfer
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Numeric coordinate names used by the certificate. A bit set denotes
    precisely the indicated named points, with no unnamed members. -/

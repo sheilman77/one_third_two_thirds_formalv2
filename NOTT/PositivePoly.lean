@@ -1,4 +1,8 @@
-import NOTT.IntegerPoly
+module
+
+public import NOTT.IntegerPoly
+
+@[expose] public section
 
 /- A sign checker for integer polynomials in nonnegative arguments.
    The proof obligation for the arguments is left to the caller.
@@ -41,11 +45,13 @@ theorem order (e : Env) (a b : Term)
   omega
 end IZ
 
+meta section
+
 namespace IZ.Sign
 
 open Lean Meta Elab Tactic
 
-private partial def readTerm (t : Expr) : StateT (Array Expr) MetaM Expr := do
+partial def readTerm (t : Expr) : StateT (Array Expr) MetaM Expr := do
   let t := t.consumeMData
   for (op,con) in [(``HAdd.hAdd,``IZ.Term.add),(``HSub.hSub,``IZ.Term.sub),(``HMul.hMul,``IZ.Term.mul)] do
     if t.isAppOfArity op 6 then

@@ -1,5 +1,9 @@
-import NOTT.Shortfall
-import NOTT.Mix
+module
+
+public import NOTT.Shortfall
+public import NOTT.Mix
+
+@[expose] public section
 
 /- Forward shifts from the integer distribution. S is the unit
    10^6*N of the ledger. E/S=P/b. -/

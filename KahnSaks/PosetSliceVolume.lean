@@ -1,6 +1,12 @@
-import Mathlib
-import GapSimpl
-import LinExtHelper
+module
+
+public import Mathlib.Data.Fintype.Perm
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import GapSimpl
+public import LinExtHelper
+
+@[expose] public section
+
 open MeasureTheory Set Classical
 noncomputable section
 

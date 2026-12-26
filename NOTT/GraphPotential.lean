@@ -1,4 +1,9 @@
-import NOTT.GraphDifference
+module
+
+public import NOTT.GraphDifference
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- A local suffix bound is enough. In particular the bound itself

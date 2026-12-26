@@ -1,4 +1,9 @@
-import NOTT.KProof.Compact
+module
+
+public import NOTT.KProof.Compact
+
+@[expose] public section
+
 namespace NOTTKernel.Sparse
 open Insertion Insertion.Tree Insertion.Rows Insertion.Rows.Graph
 set_option autoImplicit false

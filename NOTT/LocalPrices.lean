@@ -1,5 +1,9 @@
-import NOTT.Penalty
-import NOTT.Overlap
+module
+
+public import NOTT.Penalty
+public import NOTT.Overlap
+
+@[expose] public section
 
 /- Appendix D. The uncapped and three capped inequalities at the true
    distances. The switch in K at ell=4 is represented by a minimum.

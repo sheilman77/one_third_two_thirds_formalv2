@@ -1,5 +1,10 @@
-import NOTT.AppendixE
-import NOTT.Link2
+module
+
+public import NOTT.AppendixE
+public import NOTT.Link2
+
+@[expose] public section
+
 /- A conditional bound for every history satisfying the analytic estimates
    of Appendix E. N clears denominators. Waits and spans have scale 10^6,
    scores 10^5, and the multiplier L is N*lambda/10. The hypotheses about

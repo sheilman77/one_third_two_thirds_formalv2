@@ -1,4 +1,8 @@
-import NOTT.IdealMatrix
+module
+
+public import NOTT.IdealMatrix
+
+@[expose] public section
 
 /- Clearing all denominators. A common factor S! suffices because
    both every ideal-extension count and every atom are at most S. -/

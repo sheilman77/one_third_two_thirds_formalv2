@@ -1,4 +1,8 @@
-import NOTT.ScaledWait
+module
+
+public import NOTT.ScaledWait
+
+@[expose] public section
 
 /- Transfer to the actual input type of the old Appendix E proof.
    n is the common denominator. p is its multiplicity over the

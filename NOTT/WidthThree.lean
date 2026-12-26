@@ -1,4 +1,9 @@
-import NOTT.MainGap
+module
+
+public import NOTT.MainGap
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Removing the initial block of a tight sum preserves any antichain
    of size three. A single block cannot contain such an antichain. -/

@@ -1,5 +1,9 @@
-import NOTT.IntegerPoly
-import NOTT.Insertion
+module
+
+public import NOTT.IntegerPoly
+public import NOTT.Insertion
+
+@[expose] public section
 
 /- A homogeneous inequality for a smoothed hinge. The lengths and
    the shift may have any integral scale. -/

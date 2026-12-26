@@ -1,5 +1,9 @@
-import NOTT.Offer
-import NOTT.SlotTables
+module
+
+public import NOTT.Offer
+public import NOTT.SlotTables
+
+@[expose] public section
 
 /- Signed prices given in units of 1/60000000000. Endpoints and
    the reversal slope are in thousandths. All labels are zero-based. -/
@@ -442,7 +446,16 @@ theorem panels37_ok : panels37.all (panelOK false) = true := by decide +kernel
 def panels : List Panel :=
   panels00 ++ panels01 ++ panels02 ++ panels03 ++ panels04 ++ panels05 ++ panels06 ++ panels07 ++ panels08 ++ panels09 ++ panels10 ++ panels11 ++ panels12 ++ panels13 ++ panels14 ++ panels15 ++ panels16 ++ panels17 ++ panels18 ++ panels19 ++ panels20 ++ panels21 ++ panels22 ++ panels23 ++ panels24 ++ panels25 ++ panels26 ++ panels27 ++ panels28 ++ panels29 ++ panels30 ++ panels31 ++ panels32 ++ panels33 ++ panels34 ++ panels35 ++ panels36 ++ panels37
 theorem panels_ok : panels.all (panelOK false) = true := by
-  decide +kernel
+  -- Combine the 38 kernel-checked batches without evaluating the entire list again.
+  simp only [panels, List.all_append, Bool.true_and,
+    panels00_ok, panels01_ok, panels02_ok, panels03_ok, panels04_ok,
+    panels05_ok, panels06_ok, panels07_ok, panels08_ok, panels09_ok,
+    panels10_ok, panels11_ok, panels12_ok, panels13_ok, panels14_ok,
+    panels15_ok, panels16_ok, panels17_ok, panels18_ok, panels19_ok,
+    panels20_ok, panels21_ok, panels22_ok, panels23_ok, panels24_ok,
+    panels25_ok, panels26_ok, panels27_ok, panels28_ok, panels29_ok,
+    panels30_ok, panels31_ok, panels32_ok, panels33_ok, panels34_ok,
+    panels35_ok, panels36_ok, panels37_ok]
 theorem panels_source : panels.map Panel.row = unordered := by rfl
 
 

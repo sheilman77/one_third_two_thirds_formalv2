@@ -1,4 +1,8 @@
-import NOTT.NegativeSide
+module
+
+public import NOTT.NegativeSide
+
+@[expose] public section
 
 /- Reverse both the partial order and the rankings. The backward
    wait in the dual is the forward wait in the original order. -/

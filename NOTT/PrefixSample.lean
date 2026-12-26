@@ -1,5 +1,9 @@
-import NOTT.PrefixPay
-import NOTT.Overlap
+module
+
+public import NOTT.PrefixPay
+public import NOTT.Overlap
+
+@[expose] public section
 
 /- Flatten the full product of the extensions and the prefix lengths
    into the exact matrix used by the displacement argument. -/

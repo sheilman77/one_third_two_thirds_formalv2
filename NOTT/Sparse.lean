@@ -1,4 +1,8 @@
-import NOTT.Features
+module
+
+public import NOTT.Features
+
+@[expose] public section
 
 /- Convert sparse row formulas to the coordinate representation used
    by the rounding theorem. Repeated features are added exactly. -/

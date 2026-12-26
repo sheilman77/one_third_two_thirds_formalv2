@@ -1,5 +1,10 @@
-import NOTT.PrefixRecord
-import NOTT.ShiftPower
+module
+
+public import NOTT.PrefixRecord
+public import NOTT.ShiftPower
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 namespace Insertion.Prefix

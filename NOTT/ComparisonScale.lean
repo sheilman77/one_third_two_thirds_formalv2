@@ -1,4 +1,9 @@
-import NOTT.LocalComparison
+module
+
+public import NOTT.LocalComparison
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Keep the exact correction through the substitution of an upper

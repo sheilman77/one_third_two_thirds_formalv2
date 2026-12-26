@@ -1,6 +1,11 @@
-import NOTT.KProof.Paged.R00091.L96P1.Data
-import NOTT.KProof.BoardLink
-import NOTT.KProof.Prices
+module
+
+public import NOTT.KProof.Paged.R00091.L96P1.Data
+public import NOTT.KProof.BoardLink
+public import NOTT.KProof.Prices
+
+@[expose] public section
+
 namespace NOTTKernel.R00091
 open Insertion.Gate Insertion.Tree Insertion.Rows.Graph
 set_option autoImplicit false

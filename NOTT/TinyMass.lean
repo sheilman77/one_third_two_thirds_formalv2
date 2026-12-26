@@ -1,4 +1,8 @@
-import NOTT.DistanceCost
+module
+
+public import NOTT.DistanceCost
+
+@[expose] public section
 
 /- Distance test at width 28 after the second pass. -/
 namespace Insertion.Tiny

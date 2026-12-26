@@ -1,4 +1,9 @@
-import NOTT.GraphOrder
+module
+
+public import NOTT.GraphOrder
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Common wire format. For each destination, record all incoming
    sources and the direct charge of the last addition. -/

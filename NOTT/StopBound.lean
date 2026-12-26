@@ -1,5 +1,10 @@
-import NOTT.CutTimes
-import NOTT.TwoExits
+module
+
+public import NOTT.CutTimes
+public import NOTT.TwoExits
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Charge one unit of time now, and use the time bound again only

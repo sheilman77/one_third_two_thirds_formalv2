@@ -1,4 +1,9 @@
-import NOTT.CoveredPair
+module
+
+public import NOTT.CoveredPair
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Two additional mode-5 inequalities, proved entirely by recursion
    on residual listings. No insertion moments are required. -/

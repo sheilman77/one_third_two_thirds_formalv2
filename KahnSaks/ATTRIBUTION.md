@@ -12,3 +12,14 @@
   https://github.com/Verified-zkEVM/ArkLib (Apache License 2.0; copyright ArkLib
   contributors; author Quang Dao), in particular the standard-simplex volume
   computation (`MeasureTheory.volume_real_standardSimplex`).
+
+## Changes for Palomar
+
+The Lean 4.37.0 port uses Lean's module system with public imports and
+exposed definitions. The Kahn–Saks files and `SimplexVolume.lean` now import
+specific Mathlib modules. In `GapTest.lean`, the change-of-variables proof
+uses `Matrix.mulVecLin`.
+
+In `AFEquality`, the port makes `axis` and `pole` public because they occur
+in exposed definitions. `PolytopeFormula.lean` and `FacetChart.lean` now
+share one copy of the orthonormal coordinate maps and their basic lemmas.

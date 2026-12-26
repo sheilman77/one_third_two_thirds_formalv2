@@ -1,4 +1,8 @@
-import NOTT.Placement
+module
+
+public import NOTT.Placement
+
+@[expose] public section
 
 namespace Insertion.Placement
 set_option autoImplicit false

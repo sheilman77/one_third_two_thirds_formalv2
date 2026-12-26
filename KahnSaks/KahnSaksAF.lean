@@ -1,5 +1,9 @@
-import AFEquality.OrdinaryInequality
-import Mathlib.Data.List.Count
+module
+
+public import AFEquality.OrdinaryInequality
+public import Mathlib.Data.List.Count
+
+@[expose] public section
 
 noncomputable section
 

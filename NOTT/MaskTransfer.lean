@@ -1,5 +1,10 @@
-import NOTT.MaskSlots
-import NOTT.TableReject
+module
+
+public import NOTT.MaskSlots
+public import NOTT.TableReject
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Finite sign evidence refers only to the predecessor word, mode and

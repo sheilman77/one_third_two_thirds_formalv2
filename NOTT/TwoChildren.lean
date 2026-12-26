@@ -1,6 +1,11 @@
-import NOTT.Alternatives
-import NOTT.TwinAlgebra
-import NOTT.Erasure
+module
+
+public import NOTT.Alternatives
+public import NOTT.TwinAlgebra
+public import NOTT.Erasure
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Opening
 open Rank Rank.One Ideals Classical Finite

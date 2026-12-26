@@ -1,4 +1,9 @@
-import NOTT.OrdinaryRows
+module
+
+public import NOTT.OrdinaryRows
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Relate the forward recursion for suffix counts to the binary masks. -/

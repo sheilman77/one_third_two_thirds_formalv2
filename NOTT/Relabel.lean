@@ -1,8 +1,12 @@
-import NOTT.Residual
-import NOTT.SpanTable
-import NOTT.Stopping
-import NOTT.DistanceTable
-import NOTT.Uniform
+module
+
+public import NOTT.Residual
+public import NOTT.SpanTable
+public import NOTT.Stopping
+public import NOTT.DistanceTable
+public import NOTT.Uniform
+
+@[expose] public section
 
 /- Full rankings over arbitrary label types. N is the full size.
    The special name Point is used only inside the two-erasure proof. -/

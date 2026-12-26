@@ -1,5 +1,9 @@
-import NOTT.Clone
-import NOTT.Shortfall
+module
+
+public import NOTT.Clone
+public import NOTT.Shortfall
+
+@[expose] public section
 
 /- Adjoin a greatest element. It gives a single extra position at
    the top and leaves every pre-existing rank unchanged. -/

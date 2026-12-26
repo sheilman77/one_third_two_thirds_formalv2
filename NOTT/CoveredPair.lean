@@ -1,5 +1,10 @@
-import NOTT.RaceExcess
-import NOTT.DuoRanks
+module
+
+public import NOTT.RaceExcess
+public import NOTT.DuoRanks
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Mode 5. All remaining points require one of the children. -/

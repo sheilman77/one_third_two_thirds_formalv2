@@ -1,5 +1,9 @@
-import NOTT.Balance
-import NOTT.Concavity
+module
+
+public import NOTT.Balance
+public import NOTT.Concavity
+
+@[expose] public section
 
 /- Change of labels. The images of two chosen distinct points may
    be named x and y without changing extension counts or any costs. -/

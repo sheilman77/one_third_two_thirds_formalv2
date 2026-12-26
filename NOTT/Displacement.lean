@@ -1,4 +1,8 @@
-import NOTT.DualSide
+module
+
+public import NOTT.DualSide
+
+@[expose] public section
 
 /- Displacement on arbitrary finite strict orders under the usual
    counterexample bias. Kahn--Saks is the only external theorem.

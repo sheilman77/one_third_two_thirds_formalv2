@@ -1,5 +1,9 @@
-import NOTT.BlockVector
-import NOTT.Edges
+module
+
+public import NOTT.BlockVector
+public import NOTT.Edges
+
+@[expose] public section
 
 /- Soundness of every nonrecursive row of the Appendix C.3 checker.
    The comparison path is only used to identify pairs. -/

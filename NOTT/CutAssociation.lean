@@ -1,4 +1,9 @@
-import NOTT.CutLaw
+module
+
+public import NOTT.CutLaw
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Positive association of a left-hand waiting time with taking y

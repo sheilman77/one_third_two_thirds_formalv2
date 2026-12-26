@@ -1,5 +1,10 @@
-import NOTT.LatticeCount
-import NOTT.PrefixSplit
+module
+
+public import NOTT.LatticeCount
+public import NOTT.PrefixSplit
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- Split a listing at x, with y strictly later. An extra set D can be

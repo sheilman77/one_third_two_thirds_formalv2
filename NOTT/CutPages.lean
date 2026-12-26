@@ -1,5 +1,10 @@
-import NOTT.CutTimes
-import NOTT.ProductCount
+module
+
+public import NOTT.CutTimes
+public import NOTT.ProductCount
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- A cut fixes the rank of the pivot. Choosing a page of the lower ideal

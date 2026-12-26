@@ -1,4 +1,8 @@
-import NOTT.KProof.CaseTools
+module
+
+public import NOTT.KProof.CaseTools
+
+@[expose] public section
 
 namespace NOTTKernel.R00721
 open Insertion.Tree Insertion.Rows.Graph

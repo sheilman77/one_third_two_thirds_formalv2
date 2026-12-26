@@ -1,4 +1,8 @@
-import NOTT.Reject
+module
+
+public import NOTT.Reject
+
+@[expose] public section
 
 /- Transport from a concrete finite table (for example, ideal masks)
    to the semantic state. Only the finite key sums, edge entries,

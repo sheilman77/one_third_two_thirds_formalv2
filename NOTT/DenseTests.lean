@@ -1,4 +1,9 @@
-import NOTT.DenseStep
+module
+
+public import NOTT.DenseStep
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Rows
 open Rank Rank.One Finite Ideals Classical Tree Certificate

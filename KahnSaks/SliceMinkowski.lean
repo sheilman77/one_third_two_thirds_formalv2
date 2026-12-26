@@ -1,5 +1,10 @@
-import Mathlib
-import PosetSliceVolume
+module
+
+public import Mathlib.Analysis.Convex.Body
+public import PosetSliceVolume
+
+@[expose] public section
+
 open MeasureTheory Set Classical
 open scoped Pointwise
 noncomputable section

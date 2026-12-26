@@ -1,4 +1,8 @@
-import NOTT.Spread
+module
+
+public import NOTT.Spread
+
+@[expose] public section
 
 /- Both outside-point rules follow from the time bound on a positive
    charge and the antichain inequality on the actual extensions. -/

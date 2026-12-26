@@ -1,4 +1,8 @@
-import NOTT.Transport
+module
+
+public import NOTT.Transport
+
+@[expose] public section
 
 /- Concrete table version. The table's input is the state after the
    initial free slot with the first-run bonus added. A single map

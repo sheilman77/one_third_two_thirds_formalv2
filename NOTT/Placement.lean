@@ -1,5 +1,9 @@
-import NOTT.SlotInput
-import NOTT.Bands
+module
+
+public import NOTT.SlotInput
+public import NOTT.Bands
+
+@[expose] public section
 
 /- From the double sum (26) to individual placements. Relative slots
    have integer coordinates, translated so x starts at zero. A true

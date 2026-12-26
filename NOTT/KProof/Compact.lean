@@ -1,4 +1,9 @@
-import NOTT.KProof.Chunks
+module
+
+public import NOTT.KProof.Chunks
+
+@[expose] public section
+
 namespace NOTTKernel.Sparse
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import NOTT.Adjacent
-import NOTT.Offer
+module
+
+public import NOTT.Adjacent
+public import NOTT.Offer
+
+@[expose] public section
 
 /- The list is the signed-distance multiset, with one entry per
    extension. All probabilities have the common denominator S. -/

@@ -1,4 +1,8 @@
-import NOTT.Tensor
+module
+
+public import NOTT.Tensor
+
+@[expose] public section
 
 /- A plan is only a proposed partition. The checker covers a finite
    strip and the entire remaining infinite ray at every split. -/

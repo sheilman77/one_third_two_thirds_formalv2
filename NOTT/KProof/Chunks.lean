@@ -1,4 +1,8 @@
-import NOTT.KProof.Freeze
+module
+
+public import NOTT.KProof.Freeze
+
+@[expose] public section
 
 /- A checkpoint is the remaining depth-first traversal. A frame holds the
    shared parent state, child fuel and not-yet-visited siblings. -/

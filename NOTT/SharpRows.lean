@@ -1,5 +1,10 @@
-import NOTT.SharpShape
-import NOTT.CoreRows
+module
+
+public import NOTT.SharpShape
+public import NOTT.CoreRows
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Rows
 open Rank Rank.One Finite Ideals Classical Tree Certificate

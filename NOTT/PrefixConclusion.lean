@@ -1,4 +1,8 @@
-import NOTT.PrefixStop
+module
+
+public import NOTT.PrefixStop
+
+@[expose] public section
 
 /- No stopping, shift, or ledger hypothesis in Record.displacement. -/
 namespace Insertion.Prefix

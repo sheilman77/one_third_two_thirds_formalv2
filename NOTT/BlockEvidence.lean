@@ -1,4 +1,8 @@
-import NOTT.BlockInputs
+module
+
+public import NOTT.BlockInputs
+
+@[expose] public section
 
 namespace Insertion.Tree
 open Rank Rank.One Finite

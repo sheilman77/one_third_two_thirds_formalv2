@@ -1,5 +1,9 @@
-import NOTT.Outside
-import NOTT.Conclusion
+module
+
+public import NOTT.Outside
+public import NOTT.Conclusion
+
+@[expose] public section
 
 /- The generic Appendix E ledger instantiated with actual local data.
    The prefix assumptions, including shifts and stopping, are addressed

@@ -1,6 +1,10 @@
-import NOTT.KProof.BoardLink
-import NOTT.KProof.Compact
-import NOTT.KProof.Prices
+module
+
+public import NOTT.KProof.BoardLink
+public import NOTT.KProof.Compact
+public import NOTT.KProof.Prices
+
+@[expose] public section
 
 namespace NOTTKernel.R10856
 open Insertion.Gate Insertion.Tree Insertion.Rows.Graph

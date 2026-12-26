@@ -1,4 +1,8 @@
-import NOTT.TracePaths
+module
+
+public import NOTT.TracePaths
+
+@[expose] public section
 
 /- Uniqueness matters because probabilities are uniform on listings. -/
 namespace Insertion.Trace

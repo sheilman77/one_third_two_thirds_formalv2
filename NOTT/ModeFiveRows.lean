@@ -1,5 +1,10 @@
-import NOTT.SixRows
-import NOTT.CoveredBounds
+module
+
+public import NOTT.SixRows
+public import NOTT.CoveredBounds
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Rows
 open Rank Rank.One Finite Ideals Classical Tree Certificate

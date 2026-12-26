@@ -1,4 +1,9 @@
-import NOTT.GatePrune
+module
+
+public import NOTT.GatePrune
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- A successful fold visited each required child. The cursor is free

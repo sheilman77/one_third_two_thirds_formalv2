@@ -1,4 +1,8 @@
-import NOTT.Padding
+module
+
+public import NOTT.Padding
+
+@[expose] public section
 
 /- An extra point above y turns the event f(y)-f(x) < j into a
    rank difference exactly j, provided there is room at the top. -/

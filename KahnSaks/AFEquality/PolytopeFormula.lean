@@ -1,17 +1,23 @@
+module
+
+-- Modified for the Lean 4.37 module system and Palomar in December 2026.
+
 /-
 Copyright (c) 2026 XTT. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import AFEquality.Approximation
-import Mathlib.Analysis.Convex.Join
-import Mathlib.Analysis.Convex.KreinMilman
-import Mathlib.Analysis.Convex.Gauge
-import Mathlib.Analysis.InnerProductSpace.Dual
-import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
-import Mathlib.Algebra.Group.Pointwise.Set.Finite
-import Mathlib.Data.Set.Finite.Powerset
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.MeasureTheory.Integral.Prod
+public import AFEquality.Approximation
+public import Mathlib.Analysis.Convex.Join
+public import Mathlib.Analysis.Convex.KreinMilman
+public import Mathlib.Analysis.Convex.Gauge
+public import Mathlib.Analysis.InnerProductSpace.Dual
+public import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
+public import Mathlib.Algebra.Group.Pointwise.Set.Finite
+public import Mathlib.Data.Set.Finite.Powerset
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.MeasureTheory.Integral.Prod
+
+@[expose] public section
 
 noncomputable section
 namespace AFEquality
@@ -325,23 +331,30 @@ theorem volume_normalPyramid {H : ℝ} (hH : 0 < H) {B : Set (Space m)} (hB : Is
   simp only [zero_pow (Nat.succ_ne_zero _), sub_zero, pow_succ]
   field_simp [hH.ne']
 
-private def rotateNormal (u : Sphere (m+1)) : Space (m+1) ≃ₗᵢ[ℝ] Space (m+1) :=
+/-- The Householder reflection sending the unit normal to the first coordinate. -/
+def rotateNormal (u : Sphere (m+1)) : Space (m+1) ≃ₗᵢ[ℝ] Space (m+1) :=
   Submodule.reflection (ℝ ∙ (u.val - EuclideanSpace.single 0 (1 : ℝ)))ᗮ
 
-private theorem rotateNormal_self (u : Sphere (m+1)) :
+theorem rotateNormal_self (u : Sphere (m+1)) :
     rotateNormal u u.val = EuclideanSpace.single 0 (1 : ℝ) := by
   apply Submodule.reflection_sub
   simp
 
-private def normalCoordinates (u : Sphere (m+1)) : Space (m+1) →ₗ[ℝ] (ℝ × Space m) where
-  toFun x := ((rotateNormal u x) 0, WithLp.toLp 2 (fun j ↦ (rotateNormal u x) ((0 : Fin (m+1)).succAbove j)))
+/-- The first coordinate measures height in the chosen normal and the remaining
+coordinates form an orthonormal chart on its orthogonal complement. -/
+def normalCoordinates (u : Sphere (m+1)) : Space (m+1) →ₗ[ℝ] (ℝ × Space m) where
+  toFun x := ((rotateNormal u x) 0,
+    WithLp.toLp 2 (fun j ↦ (rotateNormal u x) ((0 : Fin (m+1)).succAbove j)))
   map_add' x y := by rw [map_add]; rfl
   map_smul' c x := by rw [map_smul]; rfl
 
-private theorem normalCoordinates_fst (u : Sphere (m+1)) (x : Space (m+1)) :
+theorem normalCoordinates_fst (u : Sphere (m+1)) (x : Space (m+1)) :
     (normalCoordinates u x).1 = ⟪u.val,x⟫ := by
   rw [← (rotateNormal u).inner_map_map u.val x, rotateNormal_self, EuclideanSpace.inner_single_left]
   simp [normalCoordinates]
+
+def tangentCoordinates (u : Sphere (m+1)) : Space (m+1) →ₗ[ℝ] Space m :=
+  (LinearMap.snd ℝ ℝ (Space m)).comp (normalCoordinates u)
 
 private theorem normalCoordinates_volume (u : Sphere (m+1)) (T : Set (Space (m+1))) :
     volume (normalCoordinates u '' T) = volume T := by
@@ -363,9 +376,6 @@ private theorem normalCoordinates_volume (u : Sphere (m+1)) (T : Set (Space (m+1
 tangential chart. It vanishes on exposed faces of dimension less than m. -/
 def exposedFaceArea (K : Body (m+1)) (u : Sphere (m+1)) : ℝ :=
   volume.real ((fun x ↦ (normalCoordinates u x).2) '' exposedFace K u)
-
-private def tangentCoordinates (u : Sphere (m+1)) : Space (m+1) →ₗ[ℝ] Space m :=
-  (LinearMap.snd ℝ ℝ (Space m)).comp (normalCoordinates u)
 
 /-- The exposed face, translated into its orthogonal tangential coordinates,
 is an ordinary convex body in dimension m. -/

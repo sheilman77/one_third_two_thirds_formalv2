@@ -1,4 +1,9 @@
-import NOTT.PilotData
+module
+
+public import NOTT.PilotData
+
+@[expose] public section
+
 namespace Insertion.Pilot
 open Transfer Score.Check
 set_option autoImplicit false

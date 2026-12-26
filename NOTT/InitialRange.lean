@@ -1,6 +1,10 @@
-import NOTT.Geometry
-import NOTT.Overlap
-import NOTT.Slope
+module
+
+public import NOTT.Geometry
+public import NOTT.Overlap
+public import NOTT.Slope
+
+@[expose] public section
 
 /- The starting bounds need only the local gap estimates and Lemma 8.
    No numerical input on the size of the displacement is required. -/

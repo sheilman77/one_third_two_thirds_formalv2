@@ -1,4 +1,9 @@
-import NOTT.CutIndicator
+module
+
+public import NOTT.CutIndicator
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Cuts
 open Rank Finite Ideals Classical

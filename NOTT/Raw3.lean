@@ -1,4 +1,8 @@
-import NOTT.Bridge3
+module
+
+public import NOTT.Bridge3
+
+@[expose] public section
 
 /- Derivation of the rectangle estimates from inequalities at the true
    values. Price quantities are scaled by 10^6 N. Gamma and F are scaled

@@ -1,4 +1,8 @@
-import NOTT.UniversalSlope
+module
+
+public import NOTT.UniversalSlope
+
+@[expose] public section
 
 /- The capped integer distance from Appendix A. Repeatedly subtract
    one endpoint mass from the next positive tail. -/

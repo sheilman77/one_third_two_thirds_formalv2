@@ -1,5 +1,9 @@
-import NOTT.Pack
-import NOTT.OrderedSlots
+module
+
+public import NOTT.Pack
+public import NOTT.OrderedSlots
+
+@[expose] public section
 
 /- Evaluate the actual wait, mass indicator and loss on a full
    extension after reinsertion. There is no conditioning hypothesis. -/

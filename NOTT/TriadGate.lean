@@ -1,6 +1,11 @@
-import NOTT.SingletonRace
-import NOTT.CoveredBounds
-import NOTT.TriadRows
+module
+
+public import NOTT.SingletonRace
+public import NOTT.CoveredBounds
+public import NOTT.TriadRows
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Opening
 open Rank Rank.One Ideals Classical Finite

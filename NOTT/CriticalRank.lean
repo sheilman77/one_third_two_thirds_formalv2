@@ -1,5 +1,10 @@
-import NOTT.TenthRank
-import NOTT.ExactTests
+module
+
+public import NOTT.TenthRank
+public import NOTT.ExactTests
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Rows
 open Rank Rank.One Finite Ideals Classical Tree Certificate

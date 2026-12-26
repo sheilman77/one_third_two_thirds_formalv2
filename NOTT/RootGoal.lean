@@ -1,5 +1,10 @@
-import NOTT.StopList
-import NOTT.FirstLeaf
+module
+
+public import NOTT.StopList
+public import NOTT.FirstLeaf
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- Interface to the existing terminal proof and the outstanding obligations. -/
 namespace Insertion.Tree

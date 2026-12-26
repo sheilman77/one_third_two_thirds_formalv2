@@ -1,4 +1,8 @@
-import Lean
+module
+
+public import Lean
+
+@[expose] public section
 
 /- 
 Kernel-checked certificates for the single-erasure interval inequality

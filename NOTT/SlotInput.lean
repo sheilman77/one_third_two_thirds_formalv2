@@ -1,5 +1,9 @@
-import NOTT.IntegerPoly
-import NOTT.Insertion
+module
+
+public import NOTT.IntegerPoly
+public import NOTT.Insertion
+
+@[expose] public section
 
 /- File format of the two-slot tests. Every entry is integral. The
    sample list has indices -k-1 through k+1, including BOTH observations

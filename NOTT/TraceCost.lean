@@ -1,4 +1,8 @@
-import NOTT.TraceUnique
+module
+
+public import NOTT.TraceUnique
+
+@[expose] public section
 
 /- Local score rule. A constant at the root, a charge for each named
    edge, an exterior price, and a bonus only at the first exterior. -/

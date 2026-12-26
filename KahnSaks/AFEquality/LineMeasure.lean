@@ -1,8 +1,14 @@
+module
+
+-- Modified for the Lean 4.37 module system and Palomar in December 2026.
+
 /-
 Copyright (c) 2026 XTT. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import AFEquality.MeasureUniqueness
+public import AFEquality.MeasureUniqueness
+
+@[expose] public section
 
 /-! In dimension one the mixed area measure has a unit atom at each unit direction. -/
 
@@ -13,7 +19,7 @@ namespace AFEquality
 open Set MeasureTheory
 open scoped RealInnerProductSpace
 
-private def pole (s : ℝ) (hs : |s| = 1) : Sphere 1 :=
+def pole (s : ℝ) (hs : |s| = 1) : Sphere 1 :=
   ⟨EuclideanSpace.single 0 s, mem_sphere_zero_iff_norm.mpr (by simpa using hs)⟩
 
 def positivePole : Sphere 1 := pole 1 (by norm_num)

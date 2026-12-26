@@ -1,5 +1,10 @@
-import NOTT.DuoRanks
-import NOTT.SharpRows
+module
+
+public import NOTT.DuoRanks
+public import NOTT.SharpRows
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 namespace Insertion.Rows
 open Rank Rank.One Finite Ideals Classical Tree Certificate

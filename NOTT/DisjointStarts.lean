@@ -1,4 +1,9 @@
-import NOTT.Alternatives
+module
+
+public import NOTT.Alternatives
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 
 /- After both alternatives have been taken, the two groups of points

@@ -1,5 +1,9 @@
-import NOTT.Ledger
-import NOTT.Raw1
+module
+
+public import NOTT.Ledger
+public import NOTT.Raw1
+
+@[expose] public section
 
 /- Construct the history for pass 1 from the original sequences.
    No choice of indices or row widths is assumed. -/

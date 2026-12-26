@@ -1,4 +1,8 @@
-import NOTT.FiniteMean
+module
+
+public import NOTT.FiniteMean
+
+@[expose] public section
 
 /- Section 3, the integer certificate criterion. Coefficients are
    numerators in common units. A unit of slack can be made exactly

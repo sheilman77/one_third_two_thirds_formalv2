@@ -1,10 +1,16 @@
+module
+
+-- Modified for the Lean 4.37 module system and Palomar in December 2026.
+
 /-
 Copyright (c) 2026 XTT. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import AFEquality.MixedVolume
-import Mathlib.MeasureTheory.Measure.Support
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import AFEquality.MixedVolume
+public import Mathlib.MeasureTheory.Measure.Support
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+
+@[expose] public section
 
 /-! Statements of Theorems 1 and 2 and the Corollary.
 The mixed area measure is specified by its defining integral against every support function.

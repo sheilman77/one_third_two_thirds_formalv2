@@ -1,4 +1,8 @@
-import NOTT.Forward
+module
+
+public import NOTT.Forward
+
+@[expose] public section
 
 /- Apply the shift estimates for the two consecutive integers bracketing
    .621 ell + .225. Here X = Gamma*N - d*L and A = 100000*N^2 + E*L.

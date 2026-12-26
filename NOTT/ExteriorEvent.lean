@@ -1,4 +1,9 @@
-import NOTT.DuoRows
+module
+
+public import NOTT.DuoRows
+
+@[expose] public section
+
 set_option backward.isDefEq.respectTransparency false
 /- The sum over initial-run coordinates whose mask omits label two
    counts every listing that uses an exterior point before that label. -/

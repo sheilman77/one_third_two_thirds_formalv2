@@ -1,5 +1,9 @@
-import NOTT.PrefixRows
-import NOTT.RankRows
+module
+
+public import NOTT.PrefixRows
+public import NOTT.RankRows
+
+@[expose] public section
 
 /- Mode 0. An exterior minimum stays available and has first
    probability strictly larger than 1/28 at every named prefix. -/

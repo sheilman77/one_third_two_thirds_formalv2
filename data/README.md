@@ -16,7 +16,10 @@ same module. The largest individual computations also import subproofs.
   [evidence.sha256](evidence.sha256) applies to its decompressed contents.
   The root manifest covers the compressed bytes.
 
-These files help with inspection and cross-checking. The declaration
-[NOTTKernel.Progress.recover](../NOTT/KProof/Progress.lean) uses the Lean
-proofs themselves. Its soundness does not depend on reading any of the
-JSON, CSV, XZ, text or log files.
+- [formalv2-SHA256SUMS](formalv2-SHA256SUMS) is the original SHA-256 manifest
+  from commit `7ad40d624cd6099c8e2c67ffa5289fa49489b111`. The inspection
+  tool uses it to compare the reconstructed commands with the original files.
+
+The material under `data/` is for inspection. The separate `.lean.xz` files
+under `NOTT/KProof/` are part of the source and required for the compact build.
+See the [certificate guide](../docs/Certificates.md).

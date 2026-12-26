@@ -1,5 +1,9 @@
-import NOTT.IdealScale
-import NOTT.PrefixFiber
+module
+
+public import NOTT.IdealScale
+public import NOTT.PrefixFiber
+
+@[expose] public section
 
 /- Gluing any extension of the initial ideal to the observed suffix
    gives exactly one full extension, and every completion arises so. -/

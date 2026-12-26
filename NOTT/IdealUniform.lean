@@ -1,4 +1,8 @@
-import NOTT.IdealGlue
+module
+
+public import NOTT.IdealGlue
+
+@[expose] public section
 
 namespace Insertion.Ideals
 open Rank Finite Classical

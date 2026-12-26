@@ -1,10 +1,16 @@
+module
+
+-- Modified for the Lean 4.37 module system and Palomar in December 2026.
+
 /-
 Copyright (c) 2026 XTT. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import AFEquality.Sufficiency
-import Mathlib.Data.Finset.Piecewise
-import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+public import AFEquality.Sufficiency
+public import Mathlib.Data.Finset.Piecewise
+public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+
+@[expose] public section
 
 /-! Comparison of mixed area measures under replacement of slots by
 Minkowski summands, as used in the upper support bound. -/
