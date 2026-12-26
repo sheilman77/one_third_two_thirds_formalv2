@@ -1,0 +1,5 @@
+Passed NOTTKernel.KeyAudit.certifiedRows with axioms [propext, Classical.choice, Quot.sound]
+Passed NOTTKernel.KeyAudit.pending with axioms []
+Passed NOTTKernel.KeyAudit.supply with axioms [propext, Classical.choice, Quot.sound]
+NOTTKernel.KeyAudit.pending : pendingKeys.length = 0
+NOTTKernel.KeyAudit.supply : Excluded target

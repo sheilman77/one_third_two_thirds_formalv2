@@ -1,0 +1,8 @@
+Passed NOTTKernel.Window.transition with axioms [propext, Classical.choice, Quot.sound]
+Passed NOTTKernel.Window.closed with axioms [propext, Classical.choice, Quot.sound]
+Passed NOTTKernel.Window.counts with axioms [propext, Classical.choice, Quot.sound]
+Passed NOTTKernel.Window.prior_excluded with axioms [propext, Classical.choice, Quot.sound]
+NOTTKernel.Window.transition : Refinement Before.pendingKeys KeyAudit.pendingKeys solved
+NOTTKernel.Window.closed : Excluded solved
+NOTTKernel.Window.counts : Before.pendingKeys.length = 2033 ∧ KeyAudit.pendingKeys.length = 0 ∧ solved.length = 2033
+NOTTKernel.Window.prior_excluded : Excluded Before.pendingKeys

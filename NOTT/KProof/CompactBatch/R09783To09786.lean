@@ -1,0 +1,89 @@
+import NOTT.KProof.CaseTools
+
+namespace NOTTKernel.R09783
+open Insertion.Tree Insertion.Rows.Graph
+set_option autoImplicit false
+set_option Elab.async false
+set_option maxHeartbeats 0
+set_option maxRecDepth 64000
+
+noncomputable section
+def key : Node := ([0,0,1,3,15,7],7)
+def packet : Insertion.Rows.Replay.Packet := ⟨4680000000000,46813579060959360,[1,1,1,2,1,3,2,5,5,3,8,13],[[1762161100196328000000,0,4,5],[905893909626732000000,15],[20038348860613200000000,1,5],[22631768265600000000,1,0],[22631768265600000000,1,1],[22631768265600000000,1,2],[22631768265600000000,1,3],[22631768265600000000,1,4],[1,33,5,0,27176817288801960000000000],[1,34,5,1,27176817288801960000000000],[1,33,7,0,27176817288801960000000000],[1,34,7,1,9058939096267320000000000],[1,33,15,0,27176817288801960000000000],[1,34,15,1,5435363457760392000000000],[1,33,31,0,27176817288801960000000000],[1,34,31,1,5435363457760392000000000],[1,33,39,0,27176817288801960000000000],[1,34,39,1,9058939096267320000000000],[1,33,47,0,54353634577603920000000000],[1,34,47,1,6794204322200490000000000],[1,33,63,0,81530451866405880000000000],[1,34,63,1,6271573220492760000000000]]⟩
+def row : Evidence := ⟨key, packet, [⟨3,5,[]⟩,⟨5,61,[1,2,3,14,15,17,23,24,29,30,32,38,39,44,45,47,53,54,59,60]⟩,⟨7,7,[6]⟩,⟨11,4,[3]⟩,⟨15,3,[2]⟩,⟨31,2,[1]⟩,⟨39,0,[]⟩,⟨47,0,[]⟩]⟩
+theorem checked : Direct.single row = true := by decide +kernel
+
+theorem excluded : Impossible ([0,0,1,3,15,7],7) := by
+  intro α R A L g
+  exact Direct.impossible row checked
+
+#print axioms checked
+#print axioms excluded
+end
+end NOTTKernel.R09783
+
+namespace NOTTKernel.R09784
+open Insertion.Tree Insertion.Rows.Graph
+set_option autoImplicit false
+set_option Elab.async false
+set_option maxHeartbeats 0
+set_option maxRecDepth 64000
+
+noncomputable section
+def key : Node := ([0,0,1,3,15,11],7)
+def packet : Insertion.Rows.Replay.Packet := ⟨1260000000000,12605940380064780,[1,1,1,2,1,3,2,5,5,2,7,12],[[385895166999300000000,15],[7406213909812200000000,1,4],[2845037257272000000000,1,5],[9900633443400000000,1,0],[9900633443400000000,1,1],[9900633443400000000,1,2],[9900633443400000000,1,3],[1,33,5,0,11576855009979000000000000],[1,34,5,1,11576855009979000000000000],[1,33,7,0,11576855009979000000000000],[1,34,7,1,3858951669993000000000000],[1,33,15,0,11576855009979000000000000],[1,34,15,1,2315371001995800000000000],[1,33,31,0,11576855009979000000000000],[1,34,31,1,2315371001995800000000000],[1,33,47,0,11576855009979000000000000],[1,34,47,1,1653836429997000000000000],[1,33,63,0,23153710019958000000000000],[1,34,63,1,1929475834996500000000000]]⟩
+def row : Evidence := ⟨key, packet, [⟨3,0,[]⟩,⟨5,8,[]⟩,⟨7,1,[]⟩,⟨11,0,[]⟩,⟨15,0,[]⟩,⟨31,0,[]⟩,⟨43,0,[]⟩,⟨47,0,[]⟩]⟩
+theorem checked : Direct.single row = true := by decide +kernel
+
+theorem excluded : Impossible ([0,0,1,3,15,11],7) := by
+  intro α R A L g
+  exact Direct.impossible row checked
+
+#print axioms checked
+#print axioms excluded
+end
+end NOTTKernel.R09784
+
+namespace NOTTKernel.R09785
+open Insertion.Tree Insertion.Rows.Graph
+set_option autoImplicit false
+set_option Elab.async false
+set_option maxHeartbeats 0
+set_option maxRecDepth 64000
+
+noncomputable section
+def key : Node := ([0,0,1,3,15,15],7)
+def packet : Insertion.Rows.Replay.Packet := ⟨90000000000,900267189537060,[1,1,1,2,1,3,2,5,5,5,10],[[27258327299058000000,15],[766194772810500000000,1,4],[57197669262300000000,1,5],[445315895100000000,1,0],[445315895100000000,1,1],[445315895100000000,1,2],[445315895100000000,1,3],[1,33,5,0,817749818971740000000000],[1,34,5,1,817749818971740000000000],[1,33,7,0,817749818971740000000000],[1,34,7,1,272583272990580000000000],[1,33,15,0,817749818971740000000000],[1,34,15,1,163549963794348000000000],[1,33,31,0,817749818971740000000000],[1,34,31,1,163549963794348000000000],[1,33,47,0,817749818971740000000000],[1,34,47,1,163549963794348000000000],[1,33,63,0,1635499637943480000000000],[1,34,63,1,163549963794348000000000]]⟩
+def row : Evidence := ⟨key, packet, [⟨3,0,[]⟩,⟨5,14,[1,5,6,7,11,12,13]⟩,⟨7,1,[]⟩,⟨11,0,[]⟩,⟨15,0,[]⟩,⟨31,0,[]⟩,⟨47,0,[]⟩]⟩
+theorem checked : Direct.single row = true := by decide +kernel
+
+theorem excluded : Impossible ([0,0,1,3,15,15],7) := by
+  intro α R A L g
+  exact Direct.impossible row checked
+
+#print axioms checked
+#print axioms excluded
+end
+end NOTTKernel.R09785
+
+namespace NOTTKernel.R09786
+open Insertion.Tree Insertion.Rows.Graph
+set_option autoImplicit false
+set_option Elab.async false
+set_option maxHeartbeats 0
+set_option maxRecDepth 64000
+
+noncomputable section
+def key : Node := ([0,0,1,3,15,31],7)
+def packet : Insertion.Rows.Replay.Packet := ⟨90000000000,900270342685080,[1,1,1,2,1,3,2,5,5,5],[[27922437673131000000,15],[623719269202500000000,1,5],[450571141800000000,1,0],[450571141800000000,1,1],[450571141800000000,1,2],[450571141800000000,1,3],[450571141800000000,1,4],[1,33,5,0,837673130193930000000000],[1,34,5,1,837673130193930000000000],[1,33,7,0,837673130193930000000000],[1,34,7,1,279224376731310000000000],[1,33,15,0,837673130193930000000000],[1,34,15,1,167534626038786000000000],[1,33,31,0,837673130193930000000000],[1,34,31,1,167534626038786000000000],[1,33,63,0,837673130193930000000000],[1,34,63,1,167534626038786000000000]]⟩
+def row : Evidence := ⟨key, packet, [⟨3,0,[]⟩,⟨5,6,[]⟩,⟨7,1,[]⟩,⟨11,0,[]⟩,⟨15,0,[]⟩,⟨31,0,[]⟩]⟩
+theorem checked : Direct.single row = true := by decide +kernel
+
+theorem excluded : Impossible ([0,0,1,3,15,31],7) := by
+  intro α R A L g
+  exact Direct.impossible row checked
+
+#print axioms checked
+#print axioms excluded
+end
+end NOTTKernel.R09786

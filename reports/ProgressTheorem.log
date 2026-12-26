@@ -1,0 +1,6 @@
+conjecture_1_3_to_2_3 : ∀ (P : Type) [Finite P] [inst : PartialOrder P],
+  (¬Std.Total fun x1 x2 => x1 ≤ x2) →
+    ∀ (total_ext : Set (P →o ℕ)),
+      (∀ (σ : P →o ℕ), σ ∈ total_ext ↔ Set.range ⇑σ = Set.Icc 1 (Nat.card P)) →
+        ∃ x y, ↑{σ | σ ∈ total_ext ∧ σ x < σ y}.ncard / ↑total_ext.ncard ∈ Set.Icc (1 / 3) (2 / 3)
+'Conjecture_1_3_to_2_3.conjecture_1_3_to_2_3' depends on axioms: [propext, Classical.choice, Quot.sound]
