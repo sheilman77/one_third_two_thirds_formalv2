@@ -2,6 +2,8 @@ module
 
 public import NOTT.GraphView
 public import NOTT.GateRead
+meta import NOTT.GraphView
+meta import NOTT.GateRead
 
 @[expose] public section
 

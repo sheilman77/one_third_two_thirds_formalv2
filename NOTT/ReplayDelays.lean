@@ -1,6 +1,7 @@
 module
 
 public import NOTT.ReplayBase
+meta import NOTT.ReplayBase
 
 @[expose] public section
 

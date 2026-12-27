@@ -1,6 +1,7 @@
 module
 
 public import NOTT.StageOne
+meta import NOTT.StageOne
 
 @[expose] public section
 

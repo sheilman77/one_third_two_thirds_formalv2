@@ -1,6 +1,7 @@
 module
 
 public import NOTT.GraphOrder
+meta import NOTT.GraphOrder
 
 @[expose] public section
 
