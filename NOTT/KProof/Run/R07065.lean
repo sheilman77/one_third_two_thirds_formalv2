@@ -1,31 +1,15 @@
 module
 
 public import NOTT.KProof.SharedStart
-public import NOTT.KProof.BoardLink
-public import NOTT.KProof.Compact
+public import NOTT.KProof.Replay2
+public import NOTT.KProof.Codec
 public import NOTT.KProof.Prices
+public import NOTT.KProof.FastBoard
+public import NOTT.KProof.NaturalStart
 public import NOTT.Certificates
 
 @[expose] public section
 
--- Lossless generated Lean commands. See docs/Certificates.md for inspection.
--- XZ SHA-256 dbdbf7a6afc21d0b0cb2043b1548f0bb858529753e0ab8306c76f4db25b27e57
+-- Lossless certificate commands. See inspect_certificates.py for plain Lean.
+-- XZ SHA-256 c07243ac2eb8f317b69e4ede4a40f22d8b71c4e0eb009c2704485e737875288c
 nott_certificates "NOTT/KProof/Run/R07065.lean.xz"
-namespace NOTTKernel.R07065
-open Insertion.Gate Insertion.Tree Insertion.Rows.Graph
-set_option autoImplicit false
-set_option Elab.async false
-set_option maxHeartbeats 0
-set_option maxRecDepth 64000
-set_option synthInstance.maxSize 4096
-noncomputable section
-theorem checked : Direct.single row = true := fromWire row wire passBoard passSigns
-
-theorem excluded : Impossible ([0,0,1,3,5,11,31,63,21],1) := by
-  intro α R A L g
-  exact Direct.impossible row checked
-
-#print axioms checked
-#print axioms excluded
-end
-end NOTTKernel.R07065

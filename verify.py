@@ -105,7 +105,7 @@ def check_files():
         graph[m] = names & paths.keys()
     graphlib.TopologicalSorter(graph).prepare()
     core = closure(graph, [TARGET])
-    require(len(core) == 19973 + len(IMPORT_GROUPS) + 1 and
+    require(len(core) == 10919 + len(IMPORT_GROUPS) + 1 and
             set(graph) - core == {"KeyAudit", "WindowProof", "Verify", "Challenge", "Solution"},
             "Unexpected local import graph")
     require(graph["NOTT.KProof.Progress"] == IMPORT_GROUPS,
@@ -139,7 +139,7 @@ def check_cases(core):
             and state["closed_groups"] == GROUPS and sorted(map(int, state["modules"])) == ids,
             "Checkpoint inventory")
     require(sum(r[2] for r in records) == state["gates"] == 292912 and
-            sum(r[3] for r in records) == state["visits"] == 55655658, "Totals")
+            sum(r[3] for r in records) == state["visits"] == 4344796, "Totals")
     body = Path("NOTT/KProof/Progress.lean").read_bytes()
     used = sorted(map(int, re.findall(rb"\bR(\d{5})\.excluded\b", body)))
     require(used == ids, "Case applications in Progress.lean")
@@ -155,7 +155,7 @@ def check_cases(core):
         require(module in core and module == row["module"] and case_groups.get(i) == row["group"]
                 and (i, gates, visits) ==
                 tuple(int(row[k]) for k in ("id", "gates", "visits")), f"Mismatch for row {i}")
-    print("Verified the inventory of 11,102 cases, 791 groups and 55,655,658 child visits. Zero outstanding.")
+    print("Verified the inventory of 11,102 cases, 791 groups and 4,344,796 child visits. Zero outstanding.")
 
 
 def main():

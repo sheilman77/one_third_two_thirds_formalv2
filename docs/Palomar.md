@@ -1,36 +1,35 @@
 # Publishing the candidate with GitHub Desktop
 
 Use the [formalv2 repository](https://github.com/sheilman77/one_third_two_thirds_formalv2).
-The candidate was prepared from commit
-`7ad40d624cd6099c8e2c67ffa5289fa49489b111`. That commit identifies the
-starting point. Palomar needs the new commit created below.
+This package is based on commit
+`11616d850bd04990e8e49d26002b87e9e7a03103`. It contains the entire project.
 
-1. In [GitHub Desktop](https://desktop.github.com/), use **File → Clone repository → URL**
-   and paste the repository URL. If you have it already, select it and update
-   `main` with **Fetch origin** and **Pull origin** if offered. Start with
-   a clean Changes tab. If the repository has advanced since the starting
-   commit, reconcile newer work before replacing files.
-2. Use **Current Branch → New Branch**, name it `palomar`, and base it on `main`.
-   Use **Repository → Show in Explorer** or **Show in Finder**.
-3. Extract the ZIP separately. Copy its contents into the clone's top level.
-   Merge matching folders and replace matching files. Leave `.git` alone.
-   The new `Challenge.lean` should be beside the existing `Verify.lean`.
-   Include hidden files, particularly `.github/workflows/palomar-preflight.yml`,
-   `.gitattributes` and `.gitignore`. In Finder, Command–Shift–period toggles
-   hidden files. Keep every `.lean.xz` file compressed.
-4. In **Changes**, expect many thousands of files. Check that the new files are
-   at the top level and that no build products, extracted second copy or ZIP
-   are included. The compact snapshot preserves the original paths. You
-   should see no deletions when starting from the specified commit.
-5. Enter a summary such as “Prepare the 1/3–2/3 conjecture for Palomar”.
-   Click **Commit to palomar**, then **Publish branch** or **Push origin**.
-   There is no need to merge the branch to test it.
-6. Open [Actions](https://github.com/sheilman77/one_third_two_thirds_formalv2/actions).
-   The workflow first checks the release and reconstructs the generated files.
-   A separate job requests a full mechanical check from the pinned
-   [Palomar verifier](https://github.com/PalomarRegistry/PalomarSubmission/tree/e6254aed82dfc3bace3b4a7109c2c29a1cca56e8).
-   Only the second job attempts the proof build and independent checks.
-   A green source job alone is insufficient.
+1. Unpack into an empty directory. Check that `Solution.lean`, the `NOTT`
+   folder and the hidden `.github` directory sit together at the top level.
+   Keep every `.lean.xz` file compressed.
+2. Open a terminal in the extracted directory and run the commands below.
+   These commands check the source files and inventory. A complete proof check
+   still requires a build and replay. See the main README.
+
+   ```sh
+   python3 verify.py
+   python3 inspect_certificates.py --jobs 2
+   ```
+
+3. In GitHub Desktop start a new branch, e.g. `palomar-optimized`, from the
+   specified commit in a clean checkout. Reconcile any newer work first.
+   In that branch move `NOTT/KProof/Run` and `NOTT/KProof/Paged` **out of the
+   checkout** so old page modules cannot remain. Copy all files from the
+   extracted directory into the checkout, replacing matching files. Include
+   hidden files and keep the checkout's `.git` folder intact.
+4. Run both source checks again in the checkout. Expect thousands of changed
+   and removed files. Confirm that no build products or ZIP files are staged.
+   Commit the changes and publish the new branch when ready. The supplied
+   workflow triggers automatically only on pushes to `palomar`.
+5. After a successful local build, and when capacity and cooldown allow,
+   select the new branch under **Actions → Palomar mechanical preflight → Run
+   workflow**. A green source job confirms file consistency. The second job
+   performs the actual preflight. Preserve the report for the new commit.
 
 A standard preflight has 19,800 seconds of execution time. This proof may
 take longer. If a run times out or exhausts memory, keep the run URL and

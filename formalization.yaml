@@ -78,7 +78,10 @@ automation:
       tool_setup: >-
         Ported the formalv2 project to Lean 4.37.0, adapted the Kahn–Saks
         dependencies, grouped imports and prepared the Palomar interface.
-        The generated Lean commands use lossless XZ compression. Python's
+        Reweighted ordinary inequalities, optimized the branch choices and
+        added Lean proofs for the faster arithmetic, charge accumulation
+        and direct board checks. The generated Lean commands use lossless
+        XZ compression. Python's
         standard library decompresses the commands, which Lean parses and
         elaborates. See NOTT/Certificates.lean and docs/Certificates.md.
   notes: >-

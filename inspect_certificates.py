@@ -1,7 +1,7 @@
-"""Recover and authenticate the generated certificate commands from formalv2.
+"""Recover and authenticate the generated certificate commands for the reduced traversal.
 
 Run with no arguments to check all Run and Paged modules. Supply one path
-ending in .lean to print its original source or use --expand DIR to create
+ending in .lean to print its uncompressed source or use --expand DIR to create
 a standalone Lean 4.37 project without the compressed command reader.
 """
 from __future__ import annotations
@@ -16,8 +16,8 @@ import shutil
 import sys
 
 ROOT = Path(__file__).resolve().parent
-BASE = "7ad40d624cd6099c8e2c67ffa5289fa49489b111"
-INVENTORY = "4ef2f4bddfafe89df11b44ca79617d5626d729ca51c2bce863744fd7975901f3"
+BASE = "the optimized inventory"
+INVENTORY = "d38ad68f62295d1728f1915caea304eaa3c701089ebf7687d7838ad0781c8a48"
 PREFIXES = ("NOTT/KProof/Run/", "NOTT/KProof/Paged/")
 SEPARATOR = b"\n@[expose] public section\n\n"
 LOADER = b"public import NOTT.Certificates\n"
@@ -29,15 +29,15 @@ def digest(data: bytes) -> str:
 
 
 def listing():
-    data = (ROOT / "data/formalv2-SHA256SUMS").read_bytes()
+    data = (ROOT / "data/optimized-SHA256SUMS").read_bytes()
     if digest(data) != INVENTORY:
-        raise ValueError("The source inventory differs from the formalv2 release.")
+        raise ValueError("The source inventory differs from the optimized release.")
     records = {}
     for line in data.decode().splitlines():
         checksum, name = line.split("  ", 1)
         if name.startswith(PREFIXES) and name.endswith(".lean"):
             records[name] = checksum
-    if len(records) != 18982:
+    if len(records) != 9925:
         raise ValueError("Unexpected number of generated source files")
     return records
 
@@ -132,14 +132,14 @@ def main():
         parser.error("Use at least one worker.")
     local = {f.relative_to(ROOT).as_posix() for d in PREFIXES for f in (ROOT/d).rglob("*.lean")}
     if local != set(records):
-        raise ValueError("Generated module inventory differs from formalv2.")
+        raise ValueError("Generated module inventory differs from the optimized inventory.")
     destination = args.expand.resolve() if args.expand else None
     if destination is not None:
         export_project(destination)
     with ProcessPoolExecutor(args.jobs) as pool:
         tasks = ((item, destination) for item in records.items())
         total, compressed, decisions = map(sum, zip(*pool.map(check, tasks, chunksize=32)))
-    print(f"Matched {len(records):,} generated Lean sources, {total:,} bytes, to commit {BASE}.")
+    print(f"Matched {len(records):,} generated Lean sources, {total:,} bytes, to {BASE}.")
     print(f"Read {compressed:,} XZ payloads. Recovered {decisions:,} occurrences of decide +kernel.")
     print("Source comparison only. Run Lean for proof verification.")
     if destination is not None:
