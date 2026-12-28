@@ -154,6 +154,206 @@ inductive AllCharges (p : Stage) : Nat → List Table → Prop where
   | next {j : Nat} {s t : Table} {ts : List Table} :
       RangeOK p s t j 0 s.total → AllCharges p (j+1) (t::ts) → AllCharges p j (s::t::ts)
 
+namespace Check
+noncomputable section
+def high (x y : Nat) := bif Nat.ble x y then y else x
+def small (x y : Nat) := bif Nat.ble x y then x else y
+
+theorem high_eq (x y : Nat) : high x y = max x y := by
+  simp only [high,Bool.cond_eq_ite,Nat.ble_eq]
+  split <;> omega
+theorem small_eq (x y : Nat) : small x y = min x y := by
+  simp only [small,Bool.cond_eq_ite,Nat.ble_eq]
+  split <;> omega
+
+def item : List Nat → Nat → Nat :=
+  List.rec (motive := fun _ => Nat → Nat) (fun _ => 0)
+    (fun x _ rest i => bif Nat.beq i 0 then x else rest (Nat.sub i 1))
+
+theorem item_eq (xs : List Nat) (i : Nat) : item xs i = xs[i]?.getD 0 := by
+  induction xs generalizing i with
+  | nil => cases i <;> rfl
+  | cons x xs ih =>
+    cases i with
+    | zero => rfl
+    | succ i =>
+      change (bif Nat.beq (Nat.succ i) 0 then x else item xs (Nat.sub (Nat.succ i) 1)) = _
+      simp only [Bool.cond_eq_ite,Nat.beq_eq,Nat.succ_ne_zero,ite_false,Nat.sub_eq,
+        Nat.add_one_sub_one,List.getElem?_cons_succ]
+      exact ih _
+
+def load (t : Table) (i : Nat) : Row :=
+  let b := item t.blocks (Nat.div i 40)
+  let v := Nat.mod (Nat.div b (Nat.pow 10 (Nat.mul 24 (Nat.mod i 40)))) 1000000000000000000000000
+  ⟨Nat.div v 1000000000000000, Nat.mod (Nat.div v 1000000) 1000000000, Nat.mod v 1000000⟩
+
+def readB (t : Table) (j : Nat) : Row :=
+  Nat.casesOn (motive := fun _ => Row) (Nat.add j 1) (load t 0) (load t)
+
+theorem readB_eq (t : Table) (j : Nat) : readB t j = read t j := by
+  change load t j = _
+  unfold load
+  rw [item_eq]
+  rfl
+
+def gapB (x y : Nat) :=
+  let v := high x y
+  let r := bif Nat.ble (Nat.succ v) 4000000 then 441600 else
+    bif Nat.ble (Nat.succ v) 5000000 then 452300 else
+    bif Nat.ble (Nat.succ v) 6000000 then 458800 else
+    bif Nat.ble (Nat.succ v) 7000000 then 463500 else
+    bif Nat.ble (Nat.succ v) 8000000 then 466800 else
+    bif Nat.ble (Nat.succ v) 10000000 then 468900 else
+    bif Nat.ble (Nat.succ v) 14000000 then 472300 else
+    bif Nat.ble (Nat.succ v) 19000000 then 475500 else 477300
+  high (high 664650 (Nat.div (Nat.mul 9 v) 100)) (small 4593800
+    (high (Nat.add r (Nat.div (Nat.mul 93 v) 1000))
+      (Nat.add 388900 (Nat.div (Nat.mul 728 (Nat.add x y)) 10000))))
+
+theorem gapB_eq (x y : Nat) : gapB x y = gap x y := by
+  simp only [gapB,high_eq,small_eq,Bool.cond_eq_ite,Nat.ble_eq,Nat.succ_le_iff]
+  rfl
+
+def tailB (P X R U : Nat) : Bool :=
+  Nat.ble (Nat.mul 100000 P) (Nat.mul U (Nat.add P X)) ||
+    Nat.ble (Nat.mul 62100 P) (Nat.mul U (Nat.add (Nat.add P R) 225000))
+
+def cancelB (P X R U pos neg : Nat) : Bool :=
+  bif Nat.ble pos neg then
+    Nat.ble (Nat.mul 33370 P) (Nat.mul U (Nat.add P (Nat.sub neg pos)))
+  else
+    let a := Nat.sub pos neg
+    Nat.ble (Nat.add (Nat.mul 33370 X) (Nat.mul 100000 a)) (Nat.mul U (Nat.add X a)) ||
+      Nat.ble (Nat.add (Nat.mul 33370 (Nat.add R 225000)) (Nat.mul 62100 a))
+        (Nat.mul U (Nat.add (Nat.add R 225000) a))
+
+def chargeB (kind u w d P X R U : Nat) : Bool :=
+  bif Nat.beq kind 0 then tailB P X R U
+  else bif Nat.beq kind 1 then cancelB P X R U
+    (Nat.div (Nat.add (Nat.mul 3337 (Nat.sub d 498800)) 974) 975) R
+  else bif Nat.beq kind 2 then Nat.ble d 1288550 &&
+    cancelB P X R U (Nat.mul 4 d) (Nat.add (Nat.add R (c1 u)) 700000)
+  else bif Nat.beq kind 3 then Nat.ble d 1288550 &&
+    cancelB P X R U (Nat.mul 5 d) (Nat.add (Nat.add (Nat.add R (c2 u)) (extra w)) 1430000)
+  else bif Nat.beq kind 4 then
+    let K := min 1170000 (1310000 - (14*(d-498800)+38)/39)
+    Nat.ble d 1473800 && cancelB P X R U
+      (Nat.div (Nat.add (Nat.mul 13 d) 4) 5) (Nat.add (Nat.add R (c3 u)) K)
+  else false
+
+theorem tailB_eq (P X R U : Nat) : tailB P X R U = tail P X R U := by
+  rw [Bool.eq_iff_iff]
+  simp only [tailB,tail,Bool.or_eq_true,Nat.ble_eq,Nat.mul_eq,Nat.add_eq,decide_eq_true_eq]
+
+theorem cancelB_eq (P X R U pos neg : Nat) : cancelB P X R U pos neg = cancel P X R U pos neg := by
+  simp only [cancelB,cancel,Bool.cond_eq_ite,Nat.ble_eq,Nat.sub_eq,Nat.add_eq,Nat.mul_eq]
+  split <;> rw [Bool.eq_iff_iff] <;> simp only [Nat.ble_eq,Bool.or_eq_true,decide_eq_true_eq]
+
+theorem lte (x y : Nat) : Nat.ble x y = decide (x ≤ y) := by
+  rw [Bool.eq_iff_iff,Nat.ble_eq,decide_eq_true_eq]
+
+theorem chargeB_eq (kind u w d P X R U : Nat) :
+    chargeB kind u w d P X R U = charge kind u w d P X R U := by
+  simp only [chargeB,charge,Bool.cond_eq_ite,Nat.beq_eq,beq_iff_eq,lte,
+    tailB_eq,cancelB_eq,Nat.add_eq,Nat.mul_eq,Nat.sub_eq]
+  <;> rfl
+
+def checkB (dest : Table) (u y s w v T : Nat) : Nat → Nat → Nat → Bool :=
+  Nat.rec (motive := fun _ => Nat → Nat → Bool) (fun _ _ => false) fun _ next z code =>
+    let field := Nat.mod code 100000000000000
+    let k := Nat.mod (Nat.div field 10) 10000
+    let q := Nat.div field 100000
+    let r := readB dest k
+    let X := Nat.add z tau
+    let d := Nat.sub q y
+    Nat.ble (Nat.succ k) dest.kept && Nat.ble r.u w && Nat.ble r.y z &&
+      Nat.ble s r.s && Nat.ble z q && Nat.ble q T && Nat.ble (Nat.succ X) v &&
+      Nat.ble 664650 d &&
+    chargeB (Nat.mod field 10) u w d (Nat.sub v X) X (Nat.add y tau) (Nat.sub r.s s) &&
+    (bif Nat.beq q T then Nat.beq (Nat.div code 100000000000000) 0
+     else next q (Nat.div code 100000000000000))
+
+theorem checkB_eq (dest : Table) (u y s w v T fuel z code : Nat) :
+    checkB dest u y s w v T fuel z code = stream dest u y s w v T fuel z code := by
+  induction fuel generalizing z code with
+  | zero => rfl
+  | succ n ih =>
+    let field := code % 100000000000000
+    let k := field / 10 % 10000
+    let q := field / 100000
+    let r := readB dest k
+    let X := z+tau
+    let d := q-y
+    change ((Nat.ble (Nat.succ k) dest.kept && Nat.ble r.u w && Nat.ble r.y z &&
+      Nat.ble s r.s && Nat.ble z q && Nat.ble q T && Nat.ble (Nat.succ X) v &&
+      Nat.ble 664650 d) &&
+      chargeB (field%10) u w d (v-X) X (y+tau) (r.s-s) &&
+      (bif Nat.beq q T then Nat.beq (code / 100000000000000) 0
+       else checkB dest u y s w v T n q (code / 100000000000000))) = _
+    dsimp only [r]
+    rw [ih,chargeB_eq,stream,readB_eq]
+    rw [Bool.eq_iff_iff]
+    simp only [Bool.and_eq_true,Nat.ble_eq,Nat.succ_le,decide_eq_true_eq,Bool.cond_eq_ite,
+      Nat.beq_eq,beq_iff_eq, and_assoc]
+    <;> rfl
+
+def stripsB (dest : Table) (top j low u y s : Nat) : Plan → Nat → Bool :=
+  List.rec (motive := fun _ => Nat → Bool) (fun w => Nat.beq w top) fun t _ next w =>
+    let v := t.1
+    let code := t.2
+    let z := high low (Nat.add y (gapB u w))
+    let T := small (small (Nat.mul j H) (Nat.sub (Nat.mul (Nat.succ j) H) (gapB w H))) (Nat.sub v tau)
+    Nat.ble (Nat.succ w) v && Nat.ble v top &&
+    (bif Nat.ble (Nat.succ T) z || Nat.ble v (Nat.add z tau) then Nat.beq code 0
+     else checkB dest u y s w v T 250 z code) &&
+    next v
+
+theorem stripsB_eq (dest : Table) (top j low u y s w : Nat) (xs : Plan) :
+    stripsB dest top j low u y s xs w = strips dest top j low u y s w xs := by
+  induction xs generalizing w with
+  | nil => rfl
+  | cons t xs ih =>
+    rcases t with ⟨v,code⟩
+    let z := high low (Nat.add y (gapB u w))
+    let T := small (small (Nat.mul j H) (Nat.sub (Nat.mul (Nat.succ j) H) (gapB w H))) (Nat.sub v tau)
+    change ((Nat.ble (Nat.succ w) v && Nat.ble v top) &&
+      (bif Nat.ble (Nat.succ T) z || Nat.ble v (Nat.add z tau) then Nat.beq code 0
+       else checkB dest u y s w v T 250 z code) &&
+      stripsB dest top j low u y s xs v) = _
+    rw [ih,checkB_eq,strips,Bool.eq_iff_iff]
+    dsimp only [z,T]
+    simp only [high_eq,small_eq,gapB_eq,Nat.mul_eq,Nat.sub_eq]
+    simp only [Bool.and_eq_true, Bool.or_eq_true,Nat.ble_eq,Nat.succ_le,decide_eq_true_eq,
+      Bool.cond_eq_ite,Nat.beq_eq,beq_iff_eq, Nat.add_eq]
+    <;> rfl
+
+def rowB (p : Stage) (dest : Table) (j : Nat) (r : Row) (pl : Plan) : Bool :=
+  let low := max (weak j) (j*H-p.twiceD)
+  let b := if p.late then hard[j-1]?.getD 0 else weak (j-1)
+  stripsB dest p.top j low r.u (max r.y b) r.s pl H
+
+theorem rowB_eq (p : Stage) (dest : Table) (j : Nat) (r : Row) (pl : Plan) :
+    rowB p dest j r pl = checkRow p dest j r pl := by
+  exact stripsB_eq .. 
+
+def batchB (p : Stage) (source dest : Table) (j stop : Nat) : List Plan → Nat → Bool :=
+  List.rec (motive := fun _ => Nat → Bool) (fun i => Nat.beq i stop) fun pl _ next i =>
+    Nat.ble (Nat.succ i) source.total && rowB p dest j (read source i) pl && next (Nat.succ i)
+
+theorem batchB_eq (p : Stage) (source dest : Table) (j stop i : Nat) (xs : List Plan) :
+    batchB p source dest j stop xs i = segment p source dest j stop i xs := by
+  induction xs generalizing i with
+  | nil => rfl
+  | cons pl ps ih =>
+    change (Nat.ble (Nat.succ i) source.total && rowB p dest j (read source i) pl &&
+      batchB p source dest j stop ps (Nat.succ i)) = _
+    rw [rowB_eq,ih,segment,Bool.eq_iff_iff]
+    simp only [Bool.and_eq_true,Nat.ble_eq,Nat.succ_le,decide_eq_true_eq]
+    <;> rfl
+
+end
+end Check
+
 def phase : Stage := ⟨250000000,40000000,false⟩
 def table0 : Table := ⟨9,9,[20802462000000000155303005306583000000000052475004157848000000000044675003591707000000000041835003257785000000000040097002814199000000000038161002431012000000000035764002000000000000000032498001000000000000000028383]⟩
 def table1 : Table := ⟨17,18,[1000000000650000062237003102653000900000085463002680190000950000087271002680190000800000078943002552562000850000081726002431012000900000084147002431012000800000077503002431012000750000074596002205000000900000083125002100000000750000073319002100000000700000069353001900000000850000079819001900000000700000068414001800000000800000075628001800000000700000066994001600000000750000070903001600000000650000064015001200000000650000062678]⟩
@@ -456,7 +656,7 @@ def j1r0 : List Plan := [
   [(1500000,0),(1600000,100000000000),(1800000,100000000020),(2000000,1000000000400009872890004200098381400042),(2205000,100000000062),(3257785,10000000009200099977200092),(250000000,0)],
   [(250000000,0)]]
 
-theorem ok_j1r0 : segment phase table0 table1 1 9 0 j1r0 = true := by decide +kernel
+theorem ok_j1r0 : segment phase table0 table1 1 9 0 j1r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level1 : RangeOK phase table0 table1 1 0 table0.total :=
   (batch ok_j1r0)
 def j2r0 : List Plan := [
@@ -477,12 +677,12 @@ def j2r0 : List Plan := [
   [(2000000,0),(2431012,18810120001000164102800014),(2954908,20000000005000162918000034),(3257785,2000000001600017153530015400161744100113),(3591707,2000000002000017191750009400166011400154),(4365740,2000000003000018928980029400184048700284001765936002040017009230025400165919500273),(7840236,200000000364001957509003540018617780038400175020600373),(250000000,0)],
   [(2100000,0),(2315250,176525000010),(2552562,200000000030),(2814199,200000000050001840024000540018386780005400183638300054001832908000540018276470005400181968100054001807620000540017893580005400176170800054),(3102653,20000000010000179137400094),(3420674,20000000017000186350600104),(3771292,200000000210001965687002140018991430017400180741700103),(4584027,2000000003340019246720030400185488200293),(5850507,2000000003640019532180033400191209100353),(41187444,199710300403),(250000000,0)]]
 
-theorem ok_j2r0 : segment phase table1 table2 2 16 0 j2r0 = true := by decide +kernel
+theorem ok_j2r0 : segment phase table1 table2 2 16 0 j2r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 def j2r16 : List Plan := [
   [(2100000,0),(2315250,176525000010),(2680190,2000000000300017879110003400175006000032),(3257785,20000000010000175760600092),(3771292,2000000002100018989300017400180746000104),(4584027,200000000334001934194003040018694900029400180801300283),(6772692,200000000364001962670003340019097900035300185094800393),(250000000,0)],
   [(1800000,0),(2680190,2000000000000014523180000400142687900004),(3420674,2000000000400015083520007400141137900064),(4813228,200000000200001720540002340015854140019400145369700134),(250000000,20000000037400174359300264)]]
 
-theorem ok_j2r16 : segment phase table1 table2 2 18 16 j2r16 = true := by decide +kernel
+theorem ok_j2r16 : segment phase table1 table2 2 18 16 j2r16 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level2 : RangeOK phase table1 table2 2 0 table1.total :=
   (join (batch ok_j2r0) (batch ok_j2r16))
 def j3r0 : List Plan := [
@@ -501,7 +701,7 @@ def j3r0 : List Plan := [
   [(2680190,0),(3420674,28706740000000233639500004),(3959856,3000000000900023071630003400226658600084),(4584027,3000000002300024214950021400234878300204002250132001930022499970019300224904300193),(5053889,300000000380002560490003540024228090030400231987700203),(6143032,300000000380002558029004040024145510031300236293800303),(12770911,296519900451002823800005140026594570053400245640800403),(250000000,0)],
   [(2680190,0),(3257785,27077850000000234192900004),(3591707,3000000000400023494700003400225018000023002249918000230022491790002300224709000023),(3959856,3000000001100024261670009400233437400174),(4365740,300000000240002475549002240023915510021400233107000203),(5053889,30000000026000255005800244002469480002340024150410031400236289100303),(5571912,300000000390002649427003740025122590040400240091900313),(7111326,300000000520002713680004940025792930053400245558400403),(20802462,2871847005240027136800049400255706500483),(250000000,0)]]
 
-theorem ok_j3r0 : segment phase table2 table3 3 14 0 j3r0 = true := by decide +kernel
+theorem ok_j3r0 : segment phase table2 table3 3 14 0 j3r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 def j3r14 : List Plan := [
   [(2680190,0),(3102653,2552653000000024390410000400234533800004),(3591707,30000000005000242065500044),(3959856,3000000001300025217980011400243194500104),(4365740,300000000260002598061002440024991860023400241181500223),(4584027,300000000270002621843002540025218430024400247184300233),(5053889,300000000320002693068003840025646830036400246492100353),(5850507,30000000043000271253900394002634696003840025684160037300250853300363),(7111326,29971030055000289366800524002722145005040026196770049300255740800483),(24081449,2871847004540028384900051400265796700563),(250000000,0)],
   [(2814199,0),(3420674,2870674000100025551820001400247938000014),(3959856,30000000014000255542600124),(4365740,3000000002700026465080025400252942400243),(4813228,300000000280002724475002740026309170026400256177500253),(5306583,300000000330002764145003240026885850039400261545500383),(5850507,300000000450002806340005140026943530050300261494500493),(6772692,299710300550002944101005440027531760051300266081800503),(9076051,2906640005440027946780052300270662000513),(250000000,0)],
@@ -517,7 +717,7 @@ def j3r14 : List Plan := [
   [(2954908,0),(3591707,30000000006000267920200064),(3959856,3000000001500027349250014400259289600133),(4584027,3000000002800027094520027400261816900263),(5053889,300000000330002797757002840027383840032400267600400393),(5850507,3000000004600029405160045400284719800444002792067004340027008930042300269708400423),(7111326,2997103005540028576400054400276688600523),(9529853,28718470055400285042700453),(250000000,0)],
   [(2814199,0),(3420674,2870674000100025669600001400249488900012),(3771292,30000000013000250035000112),(4157848,3000000001400025711320013400250224600123),(4813228,30000000028000270315100274002614798002640025529190025300254682400253),(5306583,30000000033000278929700284002743978003240026728040039400261137300383),(5850507,30000000034000286925200444002788401005140026893110050300261313100493),(6772692,29971030055000293767100454002826071005240027494360051300266051500503),(9076051,2906640005440027978100052300271266600513),(250000000,0)]]
 
-theorem ok_j3r14 : segment phase table2 table3 3 27 14 j3r14 = true := by decide +kernel
+theorem ok_j3r14 : segment phase table2 table3 3 27 14 j3r14 = true := by rw [← Check.batchB_eq]; decide +kernel
 def j3r27 : List Plan := [
   [(2814199,0),(3257785,27077850001000260649600014),(3420674,28706740006000258754300054),(3959856,3000000001400025967670013400251484300123),(4584027,300000000280002716784002740026162350026400255581900253),(5053889,30000000033000279788500284002746068003240026734800039300261326200383),(5306583,300000000450002818299004340027182990042400266829900393),(5850507,30000000046000293344700454002849077004440027546690051300267284200503),(7111326,299710300554002881060005440027762170052300270690400513),(11031995,2871847005540028544380045300283364100543),(250000000,0)],
   [(2954908,0),(3420674,287067400060),(3959856,30000000015000267539500142),(4365740,3000000002900029071570028400273318100273),(5053889,3000000003400028687360033400275517600283),(5850507,300000000464002925234003440028964410045400281064500443),(6450183,29971030055400288394000453),(8643859,29366330055300293423300553),(250000000,0)],
@@ -536,7 +736,7 @@ def j3r27 : List Plan := [
   [(2680190,0),(3771292,300000000000),(4584027,3000000001000023660870017400225462600084),(5306583,3000000003100023741700020400225133000194),(6450183,3000000003600024591980030400231160200204),(250000000,2936633004510028031000049400255254500474)],
   [(2680190,0),(3257785,27077850000000236671400004),(3420674,28706740004000234457400024),(3771292,3000000000900023034520003400228841600034),(3959856,3000000001100024423300009400234233000174),(4584027,3000000002400024683430022400236765400214),(5306583,3000000003700025281790035400241171600314),(7840236,300000000460002921678005140026658350048400251350300364),(250000000,280405900514)]]
 
-theorem ok_j3r27 : segment phase table2 table3 3 43 27 j3r27 = true := by decide +kernel
+theorem ok_j3r27 : segment phase table2 table3 3 43 27 j3r27 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level3 : RangeOK phase table2 table3 3 0 table2.total :=
   (join (batch ok_j3r0) (join (batch ok_j3r14) (batch ok_j3r27)))
 def j4r0 : List Plan := [
@@ -557,7 +757,7 @@ def j4r0 : List Plan := [
   [(3771292,0),(3959856,0),(4584027,40000000006000367124800054),(5053889,40000000012000361938100063),(5571912,4000000002600038217440024400364328300233),(6143032,4000000003100038113020036400366525500353),(6772692,396519900490003910941004340037692190046300368052600413),(7840236,390664000584003835953005730037893920056300371197300553),(11583594,3804059006530038004690067300379863100673),(250000000,0)],
   [(3771292,0),(3959856,0),(4813228,4000000000600038156220006400377205900064003735220000640037040680006400367772500064003655448000640036366100006300361174000063),(5306583,4000000001500038277220013400365332400123),(5850507,4000000002700039451380030400376163000293),(6450183,3997103004440038906450043400379599500423),(7466892,3936633005940039017080058300380235200573),(9076051,383878000653),(250000000,0)]]
 
-theorem ok_j4r0 : segment phase table3 table4 4 16 0 j4r0 = true := by decide +kernel
+theorem ok_j4r0 : segment phase table3 table4 4 16 0 j4r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 def j4r16 : List Plan := [
   [(3959856,0),(4365740,381574000060),(5053889,4000000001400039015360013400380856800134),(5571912,400000000270003974866002640038014690025300378907500253),(5850507,4000000003800039435600031400384356000303),(6143032,39971030044400386384100433),(6772692,39651990049400395143800483003850213004730038497570047300384739500473),(7466892,390664000593),(250000000,0)],
   [(3420674,0),(3771292,322129200010),(4157848,36078480003000325949600024),(4813228,40000000009000329593800034),(5306583,4000000001900035206140017400332691500093),(5850507,400000000190003533166002140033965870017300331736600203),(6450183,399710300410003616713004040034429390021300338278800323),(7840236,39366330056000372380000544003632037005140034954190040300342409900503),(12770911,380405900671003723800005340035515150052400353855000603),(250000000,0)],
@@ -574,7 +774,7 @@ def j4r16 : List Plan := [
   [(3959856,0),(4365740,381574000060),(5053889,4000000001400038573730013400378359000133),(5306583,40000000026000384510000254),(5850507,4000000002740039153080031400381605600303),(6143032,3997103003900039530940044400385309400433),(6450183,39651990048400387439000473),(7111326,3936633005930039281220059300386306700583),(250000000,0)],
   [(4157848,0),(4813228,4000000001300039645140013400385394000133),(5053889,40000000014000392758000154),(5306583,40000000027000394510000264),(5571912,40000000027400391349600313),(5850507,40000000038400393281200373),(6143032,399710300383),(6450183,396519900493),(250000000,0)]]
 
-theorem ok_j4r16 : segment phase table3 table4 4 30 16 j4r16 = true := by decide +kernel
+theorem ok_j4r16 : segment phase table3 table4 4 30 16 j4r16 = true := by rw [← Check.batchB_eq]; decide +kernel
 def j4r30 : List Plan := [
   [(3591707,0),(3771292,0),(4365740,38157400003000339016400032),(4813228,40000000005000343137300042),(5306583,40000000019000354940700184003400102001730033977820017300338916100173),(5571912,400000000230003593045002240034930450018300344304500213),(6143032,400000000350003625291003440035007310033300348976600333),(6450183,396519900420003703938003540035539380034300350393800403),(7466892,39366330057000377380000554003692712005340035885500052300352505800513),(8232247,3838780006400037738000061400362521100534),(63895238,37655020066400366393500684),(250000000,0)],
   [(3591707,0),(3771292,0),(4365740,381574000030003509391000340034687950003200343421500032003403603000320033765030003200335251300032),(5053889,4000000001100035537430005400343412800102),(5571912,4000000002300035883990022400347796500183),(5850507,4000000003600036623610034400351236100333),(6143032,399710300420003732642003540035826420034300353264200403),(6772692,396519900470003823800004640036503850035400355204900343),(7840236,3906640005800038238000058400380640100554003682696005440036385500053300358568900523),(10506662,38040590066400367060500614),(250000000,0)],
@@ -595,7 +795,7 @@ def j4r30 : List Plan := [
   [(4365740,0),(4813228,400000000142),(250000000,0)],
   [(3771292,0),(4157848,360784800030),(5053889,40000000011000355291400052),(5850507,400000000240003666055002340035759450019200352111600222),(6772692,399710300430003823800004240037404210041400363855000353),(7466892,3906640005800038111430055400368520900544),(7840236,38387800065000381880800624),(17114239,38040590067400371773400664),(250000000,0)]]
 
-theorem ok_j4r30 : segment phase table3 table4 4 48 30 j4r30 = true := by decide +kernel
+theorem ok_j4r30 : segment phase table3 table4 4 48 30 j4r30 = true := by rw [← Check.batchB_eq]; decide +kernel
 def j4r48 : List Plan := [
   [(3959856,0),(4813228,40000000006000371143400062),(5306583,4000000001500038481490013400369376300122),(6143032,4000000002700039533780031400385406700304003753247002520037446810025200370610600293),(6772692,396519900490003916984004740038176310043400376655200423),(7111326,39066400058400381827100574),(8232247,3871847005940038547540064400384854700644),(250000000,0)],
   [(3959856,0),(4813228,40000000006000381046000062003772687000620037281200006200367553700062),(5571912,4000000001400038816120015400375203400132003749504001320037427160013200372450000132),(5850507,4000000003700038808540030400378085400363),(6450183,3997103004440038663820043400384445400434),(7466892,393663300594003857468005840038002510057300379965300573),(250000000,0)],
@@ -614,7 +814,7 @@ def j4r48 : List Plan := [
   [(3591707,0),(3771292,0),(4157848,360784800030),(4813228,4000000001100035861430010400339382900044),(5053889,40000000018000344993000174),(5571912,4000000002400036173640022400346491100184),(5850507,4000000003600036769870034400352698700334),(6450183,3997103004200037350610035400357812300344),(8232247,393663300584003812750005540036720910054400360982700534),(132833598,376550200674),(250000000,0)],
   [(3771292,0),(3959856,0),(4584027,40000000006000355680200054),(5053889,400000000130003686673001140035599070006400354645300064),(5306583,40000000024000367881100234),(5850507,4000000003100038148280029400366807900244),(6143032,39971030043000375289700364),(6772692,396519900480003876064004340037670050042400370913500464),(7466892,3906640005840038262800057400375740100564),(9529853,383878000654),(250000000,0)]]
 
-theorem ok_j4r48 : segment phase table3 table4 4 64 48 j4r48 = true := by decide +kernel
+theorem ok_j4r48 : segment phase table3 table4 4 64 48 j4r48 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level4 : RangeOK phase table3 table4 4 0 table3.total :=
   (join (join (batch ok_j4r0) (batch ok_j4r16)) (join (batch ok_j4r30) (batch ok_j4r48)))
 def j5r0 : List Plan := [
@@ -641,7 +841,7 @@ def j5r0 : List Plan := [
   [(4584027,0),(5053889,450388900060),(5850507,50000000012000451923900082),(6772692,4997103001300047136410017400455132500164),(7466892,49066400022000471013800324),(8232247,48387800037000472380000364),(8643859,47655020047000470613000464),(9076051,47272220048100468609600464),(19811869,468702800484),(250000000,0)],
   [(4813228,0),(5571912,50000000008000468837400084004618947000820045774900008200454613000082004522408000820045044640008200449089000082004480622000830044723830008300446459200083),(6143032,50000000013000464250600164),(6772692,49651990022000476318300214),(7466892,490664000260004823800002240047489690024400461369400213),(7840236,4838780003900048004120037400470041200334),(9529853,4804059003840047998970045400473984800444),(250000000,0)]]
 
-theorem ok_j5r0 : segment phase table4 table5 5 22 0 j5r0 = true := by decide +kernel
+theorem ok_j5r0 : segment phase table4 table5 5 22 0 j5r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 def j5r22 : List Plan := [
   [(4813228,0),(5306583,47565830008000472575200082),(5850507,50000000014000478456200124),(6450183,49971030018000485907000134),(7466892,4936633001900049053250025400475252900224004749778002240047422290022400472151400243),(9076051,483878000384),(250000000,0)],
   [(4813228,0),(5053889,0),(5571912,500000000120),(6450183,50000000014400478020200133),(7466892,49366330026400483855000253),(250000000,0)],
@@ -689,7 +889,7 @@ def j5r22 : List Plan := [
   [(5306583,0),(250000000,0)],
   [(5306583,0),(5571912,500000000150),(250000000,0)]]
 
-theorem ok_j5r22 : segment phase table4 table5 5 67 22 j5r22 = true := by decide +kernel
+theorem ok_j5r22 : segment phase table4 table5 5 67 22 j5r22 = true := by rw [← Check.batchB_eq]; decide +kernel
 def j5r67 : List Plan := [
   [(5306583,0),(250000000,0)],
   [(5306583,0),(5571912,500000000150),(6143032,500000000194),(250000000,0)],
@@ -710,7 +910,7 @@ def j5r67 : List Plan := [
   [(4813228,0),(5053889,0),(5571912,5000000001200049190560012400471223100124),(6143032,50000000015000483030600134),(6772692,4965199002300048355610022400479787600224),(7111326,49066400026400484336000254),(7466892,487184700354),(250000000,0)],
   [(4813228,0),(5053889,0),(5306583,475658300120),(6143032,50000000015000491006000144),(6772692,496519900234),(7111326,490664000264),(250000000,0)]]
 
-theorem ok_j5r67 : segment phase table4 table5 5 85 67 j5r67 = true := by decide +kernel
+theorem ok_j5r67 : segment phase table4 table5 5 85 67 j5r67 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level5 : RangeOK phase table4 table5 5 0 table4.total :=
   (join (batch ok_j5r0) (join (batch ok_j5r22) (batch ok_j5r67)))
 def j6r0 : List Plan := [
@@ -760,7 +960,7 @@ def j6r0 : List Plan := [
   [(6143032,0),(250000000,0)],
   [(6143032,0),(250000000,0)]]
 
-theorem ok_j6r0 : segment phase table5 table6 6 45 0 j6r0 = true := by decide +kernel
+theorem ok_j6r0 : segment phase table5 table6 6 45 0 j6r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 def j6r45 : List Plan := [
   [(6143032,0),(250000000,0)],
   [(6143032,0),(250000000,0)],
@@ -787,7 +987,7 @@ def j6r45 : List Plan := [
   [(5850507,0),(6143032,0),(6772692,596519900130),(7111326,590664000134),(250000000,0)],
   [(5850507,0),(6450183,0),(250000000,0)]]
 
-theorem ok_j6r45 : segment phase table5 table6 6 69 45 j6r45 = true := by decide +kernel
+theorem ok_j6r45 : segment phase table5 table6 6 69 45 j6r45 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level6 : RangeOK phase table5 table6 6 0 table5.total :=
   (join (batch ok_j6r0) (batch ok_j6r45))
 def j7r0 : List Plan := [
@@ -830,7 +1030,7 @@ def j7r0 : List Plan := [
   [(6450183,0),(7111326,0),(8232247,68718470007400679881500074006734563000740066875920007400665325500074),(8643859,676550200104),(250000000,0)],
   [(6772692,0),(7111326,0),(250000000,0)]]
 
-theorem ok_j7r0 : segment phase table6 table7 7 38 0 j7r0 = true := by decide +kernel
+theorem ok_j7r0 : segment phase table6 table7 7 38 0 j7r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level7 : RangeOK phase table6 table7 7 0 table6.total :=
   (batch ok_j7r0)
 def j8r0 : List Plan := [
@@ -869,7 +1069,7 @@ def j8r0 : List Plan := [
   [(7466892,0),(7840236,0),(8232247,768224700064),(9076051,77655020007400775288500074),(250000000,0)],
   [(7466892,0),(8232247,0),(250000000,0)]]
 
-theorem ok_j8r0 : segment phase table7 table8 8 34 0 j8r0 = true := by decide +kernel
+theorem ok_j8r0 : segment phase table7 table8 8 34 0 j8r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level8 : RangeOK phase table7 table8 8 0 table7.total :=
   (batch ok_j8r0)
 def j9r0 : List Plan := [
@@ -907,7 +1107,7 @@ def j9r0 : List Plan := [
   [(8232247,0),(8643859,0),(9529853,872722200040),(10006345,86448240004400860517600044),(250000000,0)],
   [(8643859,0),(250000000,0)]]
 
-theorem ok_j9r0 : segment phase table8 table9 9 33 0 j9r0 = true := by decide +kernel
+theorem ok_j9r0 : segment phase table8 table9 9 33 0 j9r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level9 : RangeOK phase table8 table9 9 0 table8.total :=
   (batch ok_j9r0)
 def j10r0 : List Plan := [
@@ -931,7 +1131,7 @@ def j10r0 : List Plan := [
   [(9076051,0),(10006345,945634500030),(10506662,959711000040),(11031995,95505810005100954941900051),(250000000,0)],
   [(9529853,0),(250000000,0)]]
 
-theorem ok_j10r0 : segment phase table9 table10 10 19 0 j10r0 = true := by decide +kernel
+theorem ok_j10r0 : segment phase table9 table10 10 19 0 j10r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level10 : RangeOK phase table9 table10 10 0 table9.total :=
   (batch ok_j10r0)
 def j11r0 : List Plan := [
@@ -958,7 +1158,7 @@ def j11r0 : List Plan := [
   [(9529853,0),(10506662,0),(11583594,1055058100040),(12162773,1045042600051),(12770911,1039656300061),(250000000,0)],
   [(10006345,0),(250000000,0)]]
 
-theorem ok_j11r0 : segment phase table10 table11 11 22 0 j11r0 = true := by decide +kernel
+theorem ok_j11r0 : segment phase table10 table11 11 22 0 j11r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level11 : RangeOK phase table10 table11 11 0 table10.total :=
   (batch ok_j11r0)
 def j12r0 : List Plan := [
@@ -985,7 +1185,7 @@ def j12r0 : List Plan := [
   [(10506662,0),(11031995,0),(12770911,1150172500020011290699000210111658730002101108251500021011026849000210109896760002101096485200021),(13409456,1134000600041),(14079928,11280621000610112693790006101121937900061),(250000000,0)],
   [(11031995,0),(250000000,0)]]
 
-theorem ok_j12r0 : segment phase table11 table12 12 22 0 j12r0 = true := by decide +kernel
+theorem ok_j12r0 : segment phase table11 table12 12 22 0 j12r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level12 : RangeOK phase table11 table12 12 0 table11.total :=
   (batch ok_j12r0)
 def j13r0 : List Plan := [
@@ -1007,7 +1207,7 @@ def j13r0 : List Plan := [
   [(11031995,0),(12162773,0),(14079928,123965630003001236193000031),(14783924,12215067000410121849330004101213493300041),(250000000,0)],
   [(11583594,0),(12770911,0),(250000000,0)]]
 
-theorem ok_j13r0 : segment phase table12 table13 13 17 0 j13r0 = true := by decide +kernel
+theorem ok_j13r0 : segment phase table12 table13 13 17 0 j13r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level13 : RangeOK phase table12 table13 13 0 table12.total :=
   (batch ok_j13r0)
 def j14r0 : List Plan := [
@@ -1030,7 +1230,7 @@ def j14r0 : List Plan := [
   [(12162773,0),(13409456,0),(14079928,1328062100030),(14783924,1321506700031),(250000000,0)],
   [(12770911,0),(13409456,0),(250000000,0)]]
 
-theorem ok_j14r0 : segment phase table13 table14 14 18 0 j14r0 = true := by decide +kernel
+theorem ok_j14r0 : segment phase table13 table14 14 18 0 j14r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level14 : RangeOK phase table13 table14 14 0 table13.total :=
   (batch ok_j14r0)
 def j15r0 : List Plan := [
@@ -1055,7 +1255,7 @@ def j15r0 : List Plan := [
   [(13409456,0),(14079928,0),(14783924,142150670003001413493300031),(250000000,0)],
   [(14079928,0),(250000000,0)]]
 
-theorem ok_j15r0 : segment phase table14 table15 15 20 0 j15r0 = true := by decide +kernel
+theorem ok_j15r0 : segment phase table14 table15 15 20 0 j15r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level15 : RangeOK phase table14 table15 15 0 table14.total :=
   (batch ok_j15r0)
 def j16r0 : List Plan := [
@@ -1078,7 +1278,7 @@ def j16r0 : List Plan := [
   [(14079928,0),(16299276,152150670002001513009600021),(17114239,150086680003101499133200031),(250000000,0)],
   [(14079928,0),(15523120,0),(250000000,0)]]
 
-theorem ok_j16r0 : segment phase table15 table16 16 18 0 j16r0 = true := by decide +kernel
+theorem ok_j16r0 : segment phase table15 table16 16 18 0 j16r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level16 : RangeOK phase table15 table16 16 0 table15.total :=
   (batch ok_j16r0)
 def j17r0 : List Plan := [
@@ -1097,7 +1297,7 @@ def j17r0 : List Plan := [
   [(14783924,0),(16299276,0),(17114239,160086680003101594133200031),(250000000,0)],
   [(15523120,0),(250000000,0)]]
 
-theorem ok_j17r0 : segment phase table16 table17 17 14 0 j17r0 = true := by decide +kernel
+theorem ok_j17r0 : segment phase table16 table17 17 14 0 j17r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level17 : RangeOK phase table16 table17 17 0 table16.total :=
   (batch ok_j17r0)
 def j18r0 : List Plan := [
@@ -1115,7 +1315,7 @@ def j18r0 : List Plan := [
   [(15523120,0),(17114239,1656423900020),(17969950,169328760003001666712400021),(18868447,1685329500030),(250000000,0)],
   [(16299276,0),(250000000,0)]]
 
-theorem ok_j18r0 : segment phase table17 table18 18 13 0 j18r0 = true := by decide +kernel
+theorem ok_j18r0 : segment phase table17 table18 18 13 0 j18r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level18 : RangeOK phase table17 table18 18 0 table17.total :=
   (batch ok_j18r0)
 def j19r0 : List Plan := [
@@ -1135,7 +1335,7 @@ def j19r0 : List Plan := [
   [(16299276,0),(17114239,0),(18868447,1793287600030),(19811869,17769735000410177302650004101768026500041),(250000000,0)],
   [(17114239,0),(250000000,0)]]
 
-theorem ok_j19r0 : segment phase table18 table19 19 15 0 j19r0 = true := by decide +kernel
+theorem ok_j19r0 : segment phase table18 table19 19 15 0 j19r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level19 : RangeOK phase table18 table19 19 0 table18.total :=
   (batch ok_j19r0)
 def j20r0 : List Plan := [
@@ -1154,7 +1354,7 @@ def j20r0 : List Plan := [
   [(17114239,0),(18868447,1831844700020),(21842585,187697350003101874682800031018709188000310186742270003101864175400031018611593000310185835780003101855755700031018533388000310185109390003101849008800031018470721000310184527320003101843602400031018420505000310184060900003101839270100031),(250000000,0)],
   [(17114239,0),(18868447,0),(250000000,0)]]
 
-theorem ok_j20r0 : segment phase table19 table20 20 14 0 j20r0 = true := by decide +kernel
+theorem ok_j20r0 : segment phase table19 table20 20 14 0 j20r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level20 : RangeOK phase table19 table20 20 0 table19.total :=
   (batch ok_j20r0)
 def j21r0 : List Plan := [
@@ -1172,7 +1372,7 @@ def j21r0 : List Plan := [
   [(17969950,0),(20802462,1985329500020),(21842585,195880720002101946192800021019361928000210193119280002101926192800021),(22934714,194913400003101940866000031),(250000000,0)],
   [(17969950,0),(19811869,0),(250000000,0)]]
 
-theorem ok_j21r0 : segment phase table20 table21 21 13 0 j21r0 = true := by decide +kernel
+theorem ok_j21r0 : segment phase table20 table21 21 13 0 j21r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level21 : RangeOK phase table20 table21 21 0 table20.total :=
   (batch ok_j21r0)
 def j22r0 : List Plan := [
@@ -1189,7 +1389,7 @@ def j22r0 : List Plan := [
   [(17969950,0),(19811869,0),(20802462,2025246200010),(21842585,2058807200020),(24081449,204913400003102047294400031020429427000310203833380003102033452400031020282825000310202280700003102017007900031),(250000000,0)],
   [(18868447,0),(20802462,0),(250000000,0)]]
 
-theorem ok_j22r0 : segment phase table21 table22 22 12 0 j22r0 = true := by decide +kernel
+theorem ok_j22r0 : segment phase table21 table22 22 12 0 j22r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level22 : RangeOK phase table21 table22 22 0 table21.total :=
   (batch ok_j22r0)
 def j23r0 : List Plan := [
@@ -1206,7 +1406,7 @@ def j23r0 : List Plan := [
   [(19811869,0),(21842585,2129258500020),(22934714,214913400002102145866000021),(250000000,0)],
   [(19811869,0),(21842585,0),(250000000,0)]]
 
-theorem ok_j23r0 : segment phase table22 table23 23 12 0 j23r0 = true := by decide +kernel
+theorem ok_j23r0 : segment phase table22 table23 23 12 0 j23r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level23 : RangeOK phase table22 table23 23 0 table22.total :=
   (batch ok_j23r0)
 def j24r0 : List Plan := [
@@ -1225,7 +1425,7 @@ def j24r0 : List Plan := [
   [(20802462,0),(21842585,0),(22934714,2238471400020),(24081449,2238977200021),(250000000,0)],
   [(20802462,0),(21842585,0),(22934714,0),(250000000,0)]]
 
-theorem ok_j24r0 : segment phase table23 table24 24 14 0 j24r0 = true := by decide +kernel
+theorem ok_j24r0 : segment phase table23 table24 24 14 0 j24r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level24 : RangeOK phase table23 table24 24 0 table23.total :=
   (batch ok_j24r0)
 def j25r0 : List Plan := [
@@ -1245,7 +1445,7 @@ def j25r0 : List Plan := [
   [(20802462,0),(22934714,0),(24081449,2338977200030),(25285521,232831260003102321687400031),(250000000,0)],
   [(21842585,0),(22934714,0),(250000000,0)]]
 
-theorem ok_j25r0 : segment phase table24 table25 25 15 0 j25r0 = true := by decide +kernel
+theorem ok_j25r0 : segment phase table24 table25 25 15 0 j25r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level25 : RangeOK phase table24 table25 25 0 table24.total :=
   (batch ok_j25r0)
 def j26r0 : List Plan := [
@@ -1264,7 +1464,7 @@ def j26r0 : List Plan := [
   [(21842585,0),(24081449,0),(25285521,242831260003102411687400031),(250000000,0)],
   [(21842585,0),(24081449,0),(250000000,0)]]
 
-theorem ok_j26r0 : segment phase table25 table26 26 14 0 j26r0 = true := by decide +kernel
+theorem ok_j26r0 : segment phase table25 table26 26 14 0 j26r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level26 : RangeOK phase table25 table26 26 0 table25.total :=
   (batch ok_j26r0)
 def j27r0 : List Plan := [
@@ -1281,7 +1481,7 @@ def j27r0 : List Plan := [
   [(22934714,0),(26549797,2538977200010),(27877286,25053569000110249964310001102494643100011),(250000000,0)],
   [(22934714,0),(25285521,0),(250000000,0)]]
 
-theorem ok_j27r0 : segment phase table26 table27 27 12 0 j27r0 = true := by decide +kernel
+theorem ok_j27r0 : segment phase table26 table27 27 12 0 j27r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level27 : RangeOK phase table26 table27 27 0 table26.total :=
   (batch ok_j27r0)
 def j28r0 : List Plan := [
@@ -1298,7 +1498,7 @@ def j28r0 : List Plan := [
   [(22934714,0),(25285521,0),(27877286,2617114700020),(29271150,2593011300021025869887000210258198870002102576988700021),(250000000,0)],
   [(24081449,0),(250000000,0)]]
 
-theorem ok_j28r0 : segment phase table27 table28 28 12 0 j28r0 = true := by decide +kernel
+theorem ok_j28r0 : segment phase table27 table28 28 12 0 j28r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level28 : RangeOK phase table27 table28 28 0 table27.total :=
   (batch ok_j28r0)
 def j29r0 : List Plan := [
@@ -1314,7 +1514,7 @@ def j29r0 : List Plan := [
   [(24081449,0),(27877286,2728312600020),(29271150,2693011300030),(30734707,2680048400031),(250000000,0)],
   [(25285521,0),(26549797,0),(250000000,0)]]
 
-theorem ok_j29r0 : segment phase table28 table29 29 11 0 j29r0 = true := by decide +kernel
+theorem ok_j29r0 : segment phase table28 table29 29 11 0 j29r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level29 : RangeOK phase table28 table29 29 0 table28.total :=
   (batch ok_j29r0)
 def j30r0 : List Plan := [
@@ -1332,7 +1532,7 @@ def j30r0 : List Plan := [
   [(25285521,0),(29271150,281711470002002804336300021),(30734707,2780048400030),(32271442,2766437300041027635627000410275856270004102753562700041),(250000000,0)],
   [(25285521,0),(27877286,0),(250000000,0)]]
 
-theorem ok_j30r0 : segment phase table29 table30 30 13 0 j30r0 = true := by decide +kernel
+theorem ok_j30r0 : segment phase table29 table30 30 13 0 j30r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level30 : RangeOK phase table29 table30 30 0 table29.total :=
   (batch ok_j30r0)
 def j31r0 : List Plan := [
@@ -1351,7 +1551,7 @@ def j31r0 : List Plan := [
   [(25285521,0),(27877286,0),(30734707,2893011300020),(32271442,28664373000210285856270002102853562700021),(250000000,0)],
   [(26549797,0),(29271150,0),(250000000,0)]]
 
-theorem ok_j31r0 : segment phase table30 table31 31 14 0 j31r0 = true := by decide +kernel
+theorem ok_j31r0 : segment phase table30 table31 31 14 0 j31r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level31 : RangeOK phase table30 table31 31 0 table30.total :=
   (batch ok_j31r0)
 def j32r0 : List Plan := [
@@ -1370,7 +1570,7 @@ def j32r0 : List Plan := [
   [(26549797,0),(29271150,0),(32271442,2980048400020),(33885014,295214560003102947854400031029428544000310293785440003102932854400031),(250000000,0)],
   [(26549797,0),(29271150,0),(250000000,0)]]
 
-theorem ok_j32r0 : segment phase table31 table32 32 14 0 j32r0 = true := by decide +kernel
+theorem ok_j32r0 : segment phase table31 table32 32 14 0 j32r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level32 : RangeOK phase table31 table32 32 0 table31.total :=
   (batch ok_j32r0)
 def j33r0 : List Plan := [
@@ -1388,7 +1588,7 @@ def j33r0 : List Plan := [
   [(27877286,0),(30734707,3018470700010),(32271442,3066437300020),(33885014,3052145600021030478544000210303785440002103032854400021),(250000000,0)],
   [(27877286,0),(30734707,0),(250000000,0)]]
 
-theorem ok_j33r0 : segment phase table32 table33 33 13 0 j33r0 = true := by decide +kernel
+theorem ok_j33r0 : segment phase table32 table33 33 13 0 j33r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level33 : RangeOK phase table32 table33 33 0 table32.total :=
   (batch ok_j33r0)
 def j34r0 : List Plan := [
@@ -1409,7 +1609,7 @@ def j34r0 : List Plan := [
   [(27877286,0),(30734707,0),(32271442,316643730002103143562700021),(250000000,0)],
   [(29271150,0),(250000000,0)]]
 
-theorem ok_j34r0 : segment phase table33 table34 34 16 0 j34r0 = true := by decide +kernel
+theorem ok_j34r0 : segment phase table33 table34 34 16 0 j34r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level34 : RangeOK phase table33 table34 34 0 table33.total :=
   (batch ok_j34r0)
 def j35r0 : List Plan := [
@@ -1429,7 +1629,7 @@ def j35r0 : List Plan := [
   [(29271150,0),(32271442,0),(33885014,325214560002103227854400021),(250000000,0)],
   [(29271150,0),(32271442,0),(250000000,0)]]
 
-theorem ok_j35r0 : segment phase table34 table35 35 15 0 j35r0 = true := by decide +kernel
+theorem ok_j35r0 : segment phase table34 table35 35 15 0 j35r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level35 : RangeOK phase table34 table35 35 0 table34.total :=
   (batch ok_j35r0)
 def j36r0 : List Plan := [
@@ -1450,7 +1650,7 @@ def j36r0 : List Plan := [
   [(29271150,0),(32271442,0),(33885014,3333501400030),(35579264,33371394000310332786060003103317860600031),(250000000,0)],
   [(30734707,0),(250000000,0)]]
 
-theorem ok_j36r0 : segment phase table35 table36 36 16 0 j36r0 = true := by decide +kernel
+theorem ok_j36r0 : segment phase table35 table36 36 16 0 j36r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level36 : RangeOK phase table35 table36 36 0 table35.total :=
   (batch ok_j36r0)
 def j37r0 : List Plan := [
@@ -1472,7 +1672,7 @@ def j37r0 : List Plan := [
   [(30734707,0),(33885014,0),(35579264,34371394000200341786060002103392860600021),(37358227,3421382900031),(250000000,0)],
   [(32271442,0),(250000000,0)]]
 
-theorem ok_j37r0 : segment phase table36 table37 37 17 0 j37r0 = true := by decide +kernel
+theorem ok_j37r0 : segment phase table36 table37 37 17 0 j37r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level37 : RangeOK phase table36 table37 37 0 table36.total :=
   (batch ok_j37r0)
 def j38r0 : List Plan := [
@@ -1497,7 +1697,7 @@ def j38r0 : List Plan := [
   [(30734707,0),(33885014,0),(37358227,3537139400020),(39226138,35048385000310350016150003103495161500031),(250000000,0)],
   [(32271442,0),(250000000,0)]]
 
-theorem ok_j38r0 : segment phase table37 table38 38 20 0 j38r0 = true := by decide +kernel
+theorem ok_j38r0 : segment phase table37 table38 38 20 0 j38r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level38 : RangeOK phase table37 table38 38 0 table37.total :=
   (batch ok_j38r0)
 def j39r0 : List Plan := [
@@ -1522,7 +1722,7 @@ def j39r0 : List Plan := [
   [(32271442,0),(35579264,0),(37358227,3621382900011),(39226138,36048385000210358516150002103575161500021),(250000000,0)],
   [(33885014,0),(250000000,0)]]
 
-theorem ok_j39r0 : segment phase table38 table39 39 20 0 j39r0 = true := by decide +kernel
+theorem ok_j39r0 : segment phase table38 table39 39 20 0 j39r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level39 : RangeOK phase table38 table39 39 0 table38.total :=
   (batch ok_j39r0)
 def j40r0 : List Plan := [
@@ -1545,7 +1745,7 @@ def j40r0 : List Plan := [
   [(32271442,0),(35579264,0),(39226138,3721382900020),(41187444,3687467000031036775330000310367253300003103667533000031),(250000000,0)],
   [(33885014,0),(37358227,0),(250000000,0)]]
 
-theorem ok_j40r0 : segment phase table39 table40 40 18 0 j40r0 = true := by decide +kernel
+theorem ok_j40r0 : segment phase table39 table40 40 18 0 j40r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level40 : RangeOK phase table39 table40 40 0 table39.total :=
   (batch ok_j40r0)
 def j41r0 : List Plan := [
@@ -1569,7 +1769,7 @@ def j41r0 : List Plan := [
   [(33885014,0),(37358227,3680822700020),(39226138,380483850002003750161500021),(41187444,378746700003103767533000031037475330000310373753300003103732533000031),(43246816,3769226800050),(250000000,0)],
   [(33885014,0),(37358227,0),(250000000,0)]]
 
-theorem ok_j41r0 : segment phase table40 table41 41 19 0 j41r0 = true := by decide +kernel
+theorem ok_j41r0 : segment phase table40 table41 41 19 0 j41r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level41 : RangeOK phase table40 table41 41 0 table40.total :=
   (batch ok_j41r0)
 def j42r0 : List Plan := [
@@ -1592,7 +1792,7 @@ def j42r0 : List Plan := [
   [(33885014,0),(39226138,3867613800010),(41187444,3887467000031),(43246816,3869226800041038607732000410385577320004103850773200041),(250000000,0)],
   [(35579264,0),(39226138,0),(250000000,0)]]
 
-theorem ok_j42r0 : segment phase table41 table42 42 18 0 j42r0 = true := by decide +kernel
+theorem ok_j42r0 : segment phase table41 table42 42 18 0 j42r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level42 : RangeOK phase table41 table42 42 0 table41.total :=
   (batch ok_j42r0)
 def j43r0 : List Plan := [
@@ -1616,7 +1816,7 @@ def j43r0 : List Plan := [
   [(35579264,0),(39226138,0),(41187444,3987467000020),(45409156,396922680003103964693800031039569708000310395028460003103944495900031039394843000310393514540003103931389000031039281368000310392532120003103922883600031),(250000000,0)],
   [(37358227,0),(250000000,0)]]
 
-theorem ok_j43r0 : segment phase table42 table43 43 19 0 j43r0 = true := by decide +kernel
+theorem ok_j43r0 : segment phase table42 table43 43 19 0 j43r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level43 : RangeOK phase table42 table43 43 0 table42.total :=
   (batch ok_j43r0)
 def j44r0 : List Plan := [
@@ -1637,7 +1837,7 @@ def j44r0 : List Plan := [
   [(35579264,0),(39226138,0),(43246816,4087467000010),(50063593,4050074700031),(52566772,40406200000310403938000003104034380000031),(250000000,0)],
   [(37358227,0),(39226138,0),(41187444,0),(250000000,0)]]
 
-theorem ok_j44r0 : segment phase table43 table44 44 16 0 j44r0 = true := by decide +kernel
+theorem ok_j44r0 : segment phase table43 table44 44 16 0 j44r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level44 : RangeOK phase table43 table44 44 0 table43.total :=
   (batch ok_j44r0)
 def j45r0 : List Plan := [
@@ -1659,7 +1859,7 @@ def j45r0 : List Plan := [
   [(37358227,0),(41187444,0),(43246816,416922680002104155773200021),(250000000,0)],
   [(39226138,0),(250000000,0)]]
 
-theorem ok_j45r0 : segment phase table44 table45 45 17 0 j45r0 = true := by decide +kernel
+theorem ok_j45r0 : segment phase table44 table45 45 17 0 j45r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level45 : RangeOK phase table44 table45 45 0 table44.total :=
   (batch ok_j45r0)
 def j46r0 : List Plan := [
@@ -1682,7 +1882,7 @@ def j46r0 : List Plan := [
   [(37358227,0),(41187444,0),(43246816,4269226800040),(45409156,425007470004104239925300041),(250000000,0)],
   [(39226138,0),(250000000,0)]]
 
-theorem ok_j46r0 : segment phase table45 table46 46 18 0 j46r0 = true := by decide +kernel
+theorem ok_j46r0 : segment phase table45 table46 46 18 0 j46r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level46 : RangeOK phase table45 table46 46 0 table45.total :=
   (batch ok_j46r0)
 def j47r0 : List Plan := [
@@ -1706,7 +1906,7 @@ def j47r0 : List Plan := [
   [(39226138,0),(45409156,4387467000020),(52566772,434062000004104339487000041),(250000000,0)],
   [(39226138,0),(43246816,0),(250000000,0)]]
 
-theorem ok_j47r0 : segment phase table46 table47 47 19 0 j47r0 = true := by decide +kernel
+theorem ok_j47r0 : segment phase table46 table47 47 19 0 j47r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level47 : RangeOK phase table46 table47 47 0 table46.total :=
   (batch ok_j47r0)
 def j48r0 : List Plan := [
@@ -1730,7 +1930,7 @@ def j48r0 : List Plan := [
   [(39226138,0),(43246816,0),(52566772,4450074700051),(55195110,44268991000510442310090005104418100900051),(250000000,0)],
   [(41187444,0),(43246816,0),(250000000,0)]]
 
-theorem ok_j48r0 : segment phase table47 table48 48 19 0 j48r0 = true := by decide +kernel
+theorem ok_j48r0 : segment phase table47 table48 48 19 0 j48r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level48 : RangeOK phase table47 table48 48 0 table47.total :=
   (batch ok_j48r0)
 def j49r0 : List Plan := [
@@ -1754,7 +1954,7 @@ def j49r0 : List Plan := [
   [(41187444,0),(47679613,4569226800020),(52566772,4540620000041),(55195110,4526899100041045231009000410451810090004104513100900041045081009000410450310090004104493100900041),(250000000,0)],
   [(41187444,0),(45409156,0),(250000000,0)]]
 
-theorem ok_j49r0 : segment phase table48 table49 49 19 0 j49r0 = true := by decide +kernel
+theorem ok_j49r0 : segment phase table48 table49 49 19 0 j49r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level49 : RangeOK phase table48 table49 49 0 table48.total :=
   (batch ok_j49r0)
 def j50r0 : List Plan := [
@@ -1779,7 +1979,7 @@ def j50r0 : List Plan := [
   [(41187444,0),(47679613,4669226800020),(55195110,464062000003104622013000031),(57954865,46032441000410460175590004104596755900041),(250000000,0)],
   [(41187444,0),(45409156,0),(250000000,0)]]
 
-theorem ok_j50r0 : segment phase table49 table50 50 20 0 j50r0 = true := by decide +kernel
+theorem ok_j50r0 : segment phase table49 table50 50 20 0 j50r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level50 : RangeOK phase table49 table50 50 0 table49.total :=
   (batch ok_j50r0)
 def j51r0 : List Plan := [
@@ -1800,7 +2000,7 @@ def j51r0 : List Plan := [
   [(41187444,0),(45409156,0),(55195110,474062000002104703987900021),(57954865,4703244100041047017559000410469675590004104691755900041046867559000410468175590004104671755900041),(250000000,0)],
   [(43246816,0),(47679613,0),(250000000,0)]]
 
-theorem ok_j51r0 : segment phase table50 table51 51 16 0 j51r0 = true := by decide +kernel
+theorem ok_j51r0 : segment phase table50 table51 51 16 0 j51r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level51 : RangeOK phase table50 table51 51 0 table50.total :=
   (batch ok_j51r0)
 def j52r0 : List Plan := [
@@ -1824,7 +2024,7 @@ def j52r0 : List Plan := [
   [(43246816,0),(50063593,4850074700030),(55195110,484062000004104828086600041048159333000410480624520004104798522200041047923658000410478745820004104783546100041047804275000410477794150004104775959800041),(250000000,0)],
   [(43246816,0),(47679613,0),(250000000,0)]]
 
-theorem ok_j52r0 : segment phase table51 table52 52 19 0 j52r0 = true := by decide +kernel
+theorem ok_j52r0 : segment phase table51 table52 52 19 0 j52r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level52 : RangeOK phase table51 table52 52 0 table51.total :=
   (batch ok_j52r0)
 def j53r0 : List Plan := [
@@ -1849,7 +2049,7 @@ def j53r0 : List Plan := [
   [(43246816,0),(47679613,0),(52566772,4940620000030),(55195110,49268991000310491810090003104903100900031048931009000310488810090003104883100900031),(57954865,4903244100061),(250000000,0)],
   [(45409156,0),(250000000,0)]]
 
-theorem ok_j53r0 : segment phase table52 table53 53 20 0 j53r0 = true := by decide +kernel
+theorem ok_j53r0 : segment phase table52 table53 53 20 0 j53r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level53 : RangeOK phase table52 table53 53 0 table52.total :=
   (batch ok_j53r0)
 def j54r0 : List Plan := [
@@ -1873,7 +2073,7 @@ def j54r0 : List Plan := [
   [(45409156,0),(52566772,5040620000020),(57954865,50268991000510501609510005105006072600051049971602000510498923500005104982187600051049759208000510497034820005104965392800051049609863000510495706790005104953583500051049504850000510494772970005104945279600051),(250000000,0)],
   [(45409156,0),(250000000,0)]]
 
-theorem ok_j54r0 : segment phase table53 table54 54 19 0 j54r0 = true := by decide +kernel
+theorem ok_j54r0 : segment phase table53 table54 54 19 0 j54r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level54 : RangeOK phase table53 table54 54 0 table53.total :=
   (batch ok_j54r0)
 def j55r0 : List Plan := [
@@ -1896,7 +2096,7 @@ def j55r0 : List Plan := [
   [(45409156,0),(50063593,0),(57954865,514062000004105095347000041),(60852608,5078406300061050765937000610507159370006105066593700061),(250000000,0)],
   [(47679613,0),(250000000,0)]]
 
-theorem ok_j55r0 : segment phase table54 table55 55 18 0 j55r0 = true := by decide +kernel
+theorem ok_j55r0 : segment phase table54 table55 55 18 0 j55r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level55 : RangeOK phase table54 table55 55 0 table54.total :=
   (batch ok_j55r0)
 def j56r0 : List Plan := [
@@ -1922,7 +2122,7 @@ def j56r0 : List Plan := [
   [(47679613,0),(55195110,5240620000020),(57954865,5203244100021051867559000210517675590002105171755900021),(250000000,0)],
   [(47679613,0),(52566772,0),(250000000,0)]]
 
-theorem ok_j56r0 : segment phase table55 table56 56 21 0 j56r0 = true := by decide +kernel
+theorem ok_j56r0 : segment phase table55 table56 56 21 0 j56r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level56 : RangeOK phase table55 table56 56 0 table55.total :=
   (batch ok_j56r0)
 def j57r0 : List Plan := [
@@ -1944,7 +2144,7 @@ def j57r0 : List Plan := [
   [(47679613,0),(52566772,0),(55195110,532689910004105323100900041),(250000000,0)],
   [(50063593,0),(250000000,0)]]
 
-theorem ok_j57r0 : segment phase table56 table57 57 17 0 j57r0 = true := by decide +kernel
+theorem ok_j57r0 : segment phase table56 table57 57 17 0 j57r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level57 : RangeOK phase table56 table57 57 0 table56.total :=
   (batch ok_j57r0)
 def j58r0 : List Plan := [
@@ -1966,7 +2166,7 @@ def j58r0 : List Plan := [
   [(47679613,0),(52566772,0),(57954865,5426899100040),(60852608,537840630004105371593700041053615937000410535659370004105351593700041),(250000000,0)],
   [(50063593,0),(250000000,0)]]
 
-theorem ok_j58r0 : segment phase table57 table58 58 17 0 j58r0 = true := by decide +kernel
+theorem ok_j58r0 : segment phase table57 table58 58 17 0 j58r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level58 : RangeOK phase table57 table58 58 0 table57.total :=
   (batch ok_j58r0)
 def j59r0 : List Plan := [
@@ -1989,7 +2189,7 @@ def j59r0 : List Plan := [
   [(50063593,0),(57954865,5540620000030),(60852608,54784063000310547659370003105451593700031054365937000310542659370003105421593700031),(63895238,5452326600041),(250000000,0)],
   [(50063593,0),(250000000,0)]]
 
-theorem ok_j59r0 : segment phase table58 table59 59 18 0 j59r0 = true := by decide +kernel
+theorem ok_j59r0 : segment phase table58 table59 59 18 0 j59r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level59 : RangeOK phase table58 table59 59 0 table58.total :=
   (batch ok_j59r0)
 def j60r0 : List Plan := [
@@ -2010,7 +2210,7 @@ def j60r0 : List Plan := [
   [(50063593,0),(55195110,5464511000020),(57954865,5603244100030),(60852608,55784063000310555659370003105521593700031055015937000310549159370003105486593700031),(63895238,55523266000410554767340004105527673400041),(250000000,0)],
   [(52566772,0),(250000000,0)]]
 
-theorem ok_j60r0 : segment phase table59 table60 60 16 0 j60r0 = true := by decide +kernel
+theorem ok_j60r0 : segment phase table59 table60 60 16 0 j60r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level60 : RangeOK phase table59 table60 60 0 table59.total :=
   (batch ok_j60r0)
 def j61r0 : List Plan := [
@@ -2033,7 +2233,7 @@ def j61r0 : List Plan := [
   [(50063593,0),(55195110,0),(60852608,570324410002005664569100021),(67089999,5652326600031056501830000310564710040003105643780000031056402036000310563635140003105632202100031056277328000310562291880003105617733600031056121485000310560613270003105599652900031),(250000000,0)],
   [(52566772,0),(55195110,0),(250000000,0)]]
 
-theorem ok_j61r0 : segment phase table60 table61 61 18 0 j61r0 = true := by decide +kernel
+theorem ok_j61r0 : segment phase table60 table61 61 18 0 j61r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level61 : RangeOK phase table60 table61 61 0 table60.total :=
   (batch ok_j61r0)
 def j62r0 : List Plan := [
@@ -2055,7 +2255,7 @@ def j62r0 : List Plan := [
   [(50063593,0),(55195110,0),(63895238,580324410003105733481600031056846776000310565100840003105627780500031),(67089999,5724942900041057200571000410571505710004105710057100041057050571000410570005710004105695057100041),(250000000,0)],
   [(52566772,0),(57954865,0),(250000000,0)]]
 
-theorem ok_j62r0 : segment phase table61 table62 62 17 0 j62r0 = true := by decide +kernel
+theorem ok_j62r0 : segment phase table61 table62 62 17 0 j62r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level62 : RangeOK phase table61 table62 62 0 table61.total :=
   (batch ok_j62r0)
 def j63r0 : List Plan := [
@@ -2076,7 +2276,7 @@ def j63r0 : List Plan := [
   [(52566772,0),(60852608,592689910002005905219400021),(67089999,585232660003105841111400031058279533000310581611740003105805470800031057958940000310578727950003105779530600031057725604000310576629060003105760650800031057555777000310575101440003105746909600031057432173000310573989600003105736908400031057342210000310573180370003105729629300031),(70444498,5796190100051),(250000000,0)],
   [(55195110,0),(57954865,0),(250000000,0)]]
 
-theorem ok_j63r0 : segment phase table62 table63 63 16 0 j63r0 = true := by decide +kernel
+theorem ok_j63r0 : segment phase table62 table63 63 16 0 j63r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level63 : RangeOK phase table62 table63 63 0 table62.total :=
   (batch ok_j63r0)
 def j64r0 : List Plan := [
@@ -2097,7 +2297,7 @@ def j64r0 : List Plan := [
   [(52566772,0),(57954865,0),(67089999,59784063000210594146900002105897706100021058622797000210583360170002105810386600021),(70444498,589619010003105893809900031058888099000310588380990003105878809900031),(250000000,0)],
   [(55195110,0),(57954865,0),(250000000,0)]]
 
-theorem ok_j64r0 : segment phase table63 table64 64 16 0 j64r0 = true := by decide +kernel
+theorem ok_j64r0 : segment phase table63 table64 64 16 0 j64r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level64 : RangeOK phase table63 table64 64 0 table63.total :=
   (batch ok_j64r0)
 def j65r0 : List Plan := [
@@ -2118,7 +2318,7 @@ def j65r0 : List Plan := [
   [(52566772,0),(57954865,0),(63895238,607840630002005999831100021),(67089999,6024942900031),(70444498,59961901000410599380990004105988809900041059838099000410597880990004105973809900041059688099000410596380990004105958809900041059538099000410594880990004105943809900041),(250000000,0)],
   [(55195110,0),(57954865,0),(60852608,0),(250000000,0)]]
 
-theorem ok_j65r0 : segment phase table64 table65 65 16 0 j65r0 = true := by decide +kernel
+theorem ok_j65r0 : segment phase table64 table65 65 16 0 j65r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level65 : RangeOK phase table64 table65 65 0 table64.total :=
   (batch ok_j65r0)
 def j66r0 : List Plan := [
@@ -2141,7 +2341,7 @@ def j66r0 : List Plan := [
   [(55195110,0),(63895238,620324410004006020221400041),(70444498,61249429000510611873270005106088467300051060589872000510603027190005106002301700051),(73966722,60659996000610606400040006106059000400061060540004000610604900040006106044000400061),(250000000,0)],
   [(55195110,0),(60852608,0),(250000000,0)]]
 
-theorem ok_j66r0 : segment phase table65 table66 66 18 0 j66r0 = true := by decide +kernel
+theorem ok_j66r0 : segment phase table65 table66 66 18 0 j66r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level66 : RangeOK phase table65 table66 66 0 table65.total :=
   (batch ok_j66r0)
 def j67r0 : List Plan := [
@@ -2163,7 +2363,7 @@ def j67r0 : List Plan := [
   [(55195110,0),(63895238,6303244100030),(67089999,6224942900031061850571000310616505710003106155057100031),(70444498,6196190100041),(250000000,0)],
   [(57954865,0),(60852608,0),(250000000,0)]]
 
-theorem ok_j67r0 : segment phase table66 table67 67 17 0 j67r0 = true := by decide +kernel
+theorem ok_j67r0 : segment phase table66 table67 67 17 0 j67r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level67 : RangeOK phase table66 table67 67 0 table66.total :=
   (batch ok_j67r0)
 def j68r0 : List Plan := [
@@ -2184,7 +2384,7 @@ def j68r0 : List Plan := [
   [(55195110,0),(60852608,0),(67089999,635232660003106269585000031),(70444498,6296190100041062838099000410627380990004106268809900041),(250000000,0)],
   [(57954865,0),(63895238,0),(250000000,0)]]
 
-theorem ok_j68r0 : segment phase table67 table68 68 16 0 j68r0 = true := by decide +kernel
+theorem ok_j68r0 : segment phase table67 table68 68 16 0 j68r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level68 : RangeOK phase table67 table68 68 0 table67.total :=
   (batch ok_j68r0)
 def j69r0 : List Plan := [
@@ -2205,7 +2405,7 @@ def j69r0 : List Plan := [
   [(57954865,0),(67089999,6478406300020),(70444498,639619010002106368809900021063538099000210634380990002106338809900021),(73966722,6365999600031),(250000000,0)],
   [(57954865,0),(63895238,0),(250000000,0)]]
 
-theorem ok_j69r0 : segment phase table68 table69 69 16 0 j69r0 = true := by decide +kernel
+theorem ok_j69r0 : segment phase table68 table69 69 16 0 j69r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level69 : RangeOK phase table68 table69 69 0 table68.total :=
   (batch ok_j69r0)
 def j70r0 : List Plan := [
@@ -2226,7 +2426,7 @@ def j70r0 : List Plan := [
   [(57954865,0),(63895238,0),(67089999,652494290003106490057100031),(250000000,0)],
   [(57954865,0),(63895238,0),(250000000,0)]]
 
-theorem ok_j70r0 : segment phase table69 table70 70 16 0 j70r0 = true := by decide +kernel
+theorem ok_j70r0 : segment phase table69 table70 70 16 0 j70r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level70 : RangeOK phase table69 table70 70 0 table69.total :=
   (batch ok_j70r0)
 def j71r0 : List Plan := [
@@ -2252,7 +2452,7 @@ def j71r0 : List Plan := [
   [(57954865,0),(63895238,0),(67089999,6624942900020),(70444498,659619010002106583809900021065288099000210650380990002106493809900021),(73966722,6565999600031),(250000000,0)],
   [(60852608,0),(63895238,0),(250000000,0)]]
 
-theorem ok_j71r0 : segment phase table70 table71 71 21 0 j71r0 = true := by decide +kernel
+theorem ok_j71r0 : segment phase table70 table71 71 21 0 j71r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level71 : RangeOK phase table70 table71 71 0 table70.total :=
   (batch ok_j71r0)
 def j72r0 : List Plan := [
@@ -2272,7 +2472,7 @@ def j72r0 : List Plan := [
   [(57954865,0),(63895238,0),(70444498,6724942900020),(77665058,6665999600031066603607000310665397330003106647799100031066418310000310663606210003106630485800031066250956000310661988540003106614849100031066099809000310660527520003106600726600031065963298000310659207970003106587971500031),(250000000,0)],
   [(60852608,0),(67089999,0),(250000000,0)]]
 
-theorem ok_j72r0 : segment phase table71 table72 72 15 0 j72r0 = true := by decide +kernel
+theorem ok_j72r0 : segment phase table71 table72 72 15 0 j72r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level72 : RangeOK phase table71 table72 72 0 table71.total :=
   (batch ok_j72r0)
 def j73r0 : List Plan := [
@@ -2294,7 +2494,7 @@ def j73r0 : List Plan := [
   [(60852608,0),(70444498,685232660002006711272900021),(77665058,6765999600041067530507000410674088700004106730009100041067202812000410671158160004106703801700041066968442000410669062220004106685057900041066800818000410667563170004106671652100041066680932000410666491050004106662064200041066595188000410665724250004106655206800041066533863000410665175830004106650302400041),(250000000,0)],
   [(60852608,0),(67089999,0),(250000000,0)]]
 
-theorem ok_j73r0 : segment phase table72 table73 73 17 0 j73r0 = true := by decide +kernel
+theorem ok_j73r0 : segment phase table72 table73 73 17 0 j73r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level73 : RangeOK phase table72 table73 73 0 table72.total :=
   (batch ok_j73r0)
 def j74r0 : List Plan := [
@@ -2316,7 +2516,7 @@ def j74r0 : List Plan := [
   [(60852608,0),(67089999,6653999900030),(73966722,689619010004106787042700041),(77665058,683429960005106825700400051068107004000510680070040005106790700400051067857004000510678070040005106775700400051),(250000000,0)],
   [(63895238,0),(250000000,0)]]
 
-theorem ok_j74r0 : segment phase table73 table74 74 17 0 j74r0 = true := by decide +kernel
+theorem ok_j74r0 : segment phase table73 table74 74 17 0 j74r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level74 : RangeOK phase table73 table74 74 0 table73.total :=
   (batch ok_j74r0)
 def j75r0 : List Plan := [
@@ -2339,7 +2539,7 @@ def j75r0 : List Plan := [
   [(63895238,0),(67089999,0),(70444498,6989449800030),(73966722,69659996000310693900040003106924000400031),(250000000,0)],
   [(63895238,0),(70444498,0),(250000000,0)]]
 
-theorem ok_j75r0 : segment phase table74 table75 75 18 0 j75r0 = true := by decide +kernel
+theorem ok_j75r0 : segment phase table74 table75 75 18 0 j75r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level75 : RangeOK phase table74 table75 75 0 table74.total :=
   (batch ok_j75r0)
 def j76r0 : List Plan := [
@@ -2359,7 +2559,7 @@ def j76r0 : List Plan := [
   [(60852608,0),(67089999,0),(73966722,7096190100030),(77665058,7034299600031069907004000310696070040003106940700400031069257004000310691570040003106910700400031),(81548310,7001014500041),(250000000,0)],
   [(63895238,0),(70444498,0),(250000000,0)]]
 
-theorem ok_j76r0 : segment phase table75 table76 76 15 0 j76r0 = true := by decide +kernel
+theorem ok_j76r0 : segment phase table75 table76 76 15 0 j76r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level76 : RangeOK phase table75 table76 76 0 table75.total :=
   (batch ok_j76r0)
 def j77r0 : List Plan := [
@@ -2380,7 +2580,7 @@ def j77r0 : List Plan := [
   [(63895238,0),(70444498,0),(73966722,7165999600020),(77665058,7134299600021071157004000210709570040002107085700400021),(250000000,0)],
   [(63895238,0),(70444498,0),(250000000,0)]]
 
-theorem ok_j77r0 : segment phase table76 table77 77 16 0 j77r0 = true := by decide +kernel
+theorem ok_j77r0 : segment phase table76 table77 77 16 0 j77r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level77 : RangeOK phase table76 table77 77 0 table76.total :=
   (batch ok_j77r0)
 def j78r0 : List Plan := [
@@ -2400,7 +2600,7 @@ def j78r0 : List Plan := [
   [(63895238,0),(70444498,0),(73966722,7265999600040),(77665058,7234299600041072107004000410718570040004107175700400041),(250000000,0)],
   [(67089999,0),(70444498,0),(250000000,0)]]
 
-theorem ok_j78r0 : segment phase table77 table78 78 15 0 j78r0 = true := by decide +kernel
+theorem ok_j78r0 : segment phase table77 table78 78 15 0 j78r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level78 : RangeOK phase table77 table78 78 0 table77.total :=
   (batch ok_j78r0)
 def j79r0 : List Plan := [
@@ -2420,7 +2620,7 @@ def j79r0 : List Plan := [
   [(63895238,0),(70444498,0),(77665058,7365999600020),(81548310,7301014500021072889855000210727898550002107273985500021),(250000000,0)],
   [(67089999,0),(70444498,0),(73966722,0),(250000000,0)]]
 
-theorem ok_j79r0 : segment phase table78 table79 79 15 0 j79r0 = true := by decide +kernel
+theorem ok_j79r0 : segment phase table78 table79 79 15 0 j79r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level79 : RangeOK phase table78 table79 79 0 table78.total :=
   (batch ok_j79r0)
 def j80r0 : List Plan := [
@@ -2441,7 +2641,7 @@ def j80r0 : List Plan := [
   [(67089999,0),(73966722,7341672200020),(77665058,7434299600021073757004000210732570040002107310700400021),(81548310,7401014500040),(250000000,0)],
   [(67089999,0),(73966722,0),(250000000,0)]]
 
-theorem ok_j80r0 : segment phase table79 table80 80 16 0 j80r0 = true := by decide +kernel
+theorem ok_j80r0 : segment phase table79 table80 80 16 0 j80r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level80 : RangeOK phase table79 table80 80 0 table79.total :=
   (batch ok_j80r0)
 def j81r0 : List Plan := [
@@ -2462,7 +2662,7 @@ def j81r0 : List Plan := [
   [(67089999,0),(77665058,7596190100030),(81548310,75010145000310748898550003107478985500031),(250000000,0)],
   [(67089999,0),(73966722,0),(250000000,0)]]
 
-theorem ok_j81r0 : segment phase table80 table81 81 16 0 j81r0 = true := by decide +kernel
+theorem ok_j81r0 : segment phase table80 table81 81 16 0 j81r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level81 : RangeOK phase table80 table81 81 0 table80.total :=
   (batch ok_j81r0)
 def j82r0 : List Plan := [
@@ -2482,7 +2682,7 @@ def j82r0 : List Plan := [
   [(67089999,0),(73966722,0),(77665058,7634299600030),(81548310,7601014500040),(85625725,756606530004107553934700041075439347000410753893470004107533934700041),(250000000,0)],
   [(70444498,0),(73966722,0),(250000000,0)]]
 
-theorem ok_j82r0 : segment phase table81 table82 82 15 0 j82r0 = true := by decide +kernel
+theorem ok_j82r0 : segment phase table81 table82 82 15 0 j82r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level82 : RangeOK phase table81 table82 82 0 table81.total :=
   (batch ok_j82r0)
 def j83r0 : List Plan := [
@@ -2502,7 +2702,7 @@ def j83r0 : List Plan := [
   [(67089999,0),(73966722,0),(77665058,77115058000210756570040002107530700400021),(81548310,7701014500030),(85625725,7666065300041),(250000000,0)],
   [(70444498,0),(73966722,0),(77665058,0),(250000000,0)]]
 
-theorem ok_j83r0 : segment phase table82 table83 83 15 0 j83r0 = true := by decide +kernel
+theorem ok_j83r0 : segment phase table82 table83 83 15 0 j83r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level83 : RangeOK phase table82 table83 83 0 table82.total :=
   (batch ok_j83r0)
 def j84r0 : List Plan := [
@@ -2520,7 +2720,7 @@ def j84r0 : List Plan := [
   [(70444498,0),(81548310,7865999600031),(89907011,776606530005107765956900051077574905000510774966170005107742422500051077357285000510772953870005107723815100051077185225000510771362850005107709103100051077049185000510770104910005107697471100051076941626000510769110330005107688274400051076856585000510768323960005107681002900051),(250000000,0)],
   [(70444498,0),(77665058,0),(250000000,0)]]
 
-theorem ok_j84r0 : segment phase table83 table84 84 13 0 j84r0 = true := by decide +kernel
+theorem ok_j84r0 : segment phase table83 table84 84 13 0 j84r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level84 : RangeOK phase table83 table84 84 0 table83.total :=
   (batch ok_j84r0)
 def j85r0 : List Plan := [
@@ -2544,7 +2744,7 @@ def j85r0 : List Plan := [
   [(70444498,0),(77665058,0),(81548310,7901014500030),(85625725,78660653000310784893470003107838934700031),(250000000,0)],
   [(70444498,0),(77665058,0),(250000000,0)]]
 
-theorem ok_j85r0 : segment phase table84 table85 85 19 0 j85r0 = true := by decide +kernel
+theorem ok_j85r0 : segment phase table84 table85 85 19 0 j85r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level85 : RangeOK phase table84 table85 85 0 table84.total :=
   (batch ok_j85r0)
 def j86r0 : List Plan := [
@@ -2566,7 +2766,7 @@ def j86r0 : List Plan := [
   [(70444498,0),(77665058,0),(81548310,80010145000200798898550002107943985500021),(250000000,0)],
   [(73966722,0),(250000000,0)]]
 
-theorem ok_j86r0 : segment phase table85 table86 86 17 0 j86r0 = true := by decide +kernel
+theorem ok_j86r0 : segment phase table85 table86 86 17 0 j86r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level86 : RangeOK phase table85 table86 86 0 table85.total :=
   (batch ok_j86r0)
 def j87r0 : List Plan := [
@@ -2584,7 +2784,7 @@ def j87r0 : List Plan := [
   [(70444498,0),(77665058,0),(81548310,8099831000030),(85625725,8066065300040),(89907011,802936850004108015631500041080056315000410800063150004107995631500041),(250000000,0)],
   [(73966722,0),(250000000,0)]]
 
-theorem ok_j87r0 : segment phase table86 table87 87 13 0 j87r0 = true := by decide +kernel
+theorem ok_j87r0 : segment phase table86 table87 87 13 0 j87r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level87 : RangeOK phase table86 table87 87 0 table86.total :=
   (batch ok_j87r0)
 def j88r0 : List Plan := [
@@ -2604,7 +2804,7 @@ def j88r0 : List Plan := [
   [(73966722,0),(81548310,8099831000020),(85625725,8166065300030),(89907011,81293685000310811563150003108090631500031080756315000310806563150003108060631500031),(250000000,0)],
   [(73966722,0),(250000000,0)]]
 
-theorem ok_j88r0 : segment phase table87 table88 88 15 0 j88r0 = true := by decide +kernel
+theorem ok_j88r0 : segment phase table87 table88 88 15 0 j88r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level88 : RangeOK phase table87 table88 88 0 table87.total :=
   (batch ok_j88r0)
 def j89r0 : List Plan := [
@@ -2623,7 +2823,7 @@ def j89r0 : List Plan := [
   [(73966722,0),(81548310,8099831000020),(85625725,8266065300030),(89907011,822936850003108195631500031081756315000310816563150003108160631500031),(250000000,0)],
   [(77665058,0),(250000000,0)]]
 
-theorem ok_j89r0 : segment phase table88 table89 89 14 0 j89r0 = true := by decide +kernel
+theorem ok_j89r0 : segment phase table88 table89 89 14 0 j89r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level89 : RangeOK phase table88 table89 89 0 table88.total :=
   (batch ok_j89r0)
 def j90r0 : List Plan := [
@@ -2643,7 +2843,7 @@ def j90r0 : List Plan := [
   [(73966722,0),(81548310,0),(85625725,8366065300030),(89907011,83293685000310831563150003108305631500031),(250000000,0)],
   [(77665058,0),(250000000,0)]]
 
-theorem ok_j90r0 : segment phase table89 table90 90 15 0 j90r0 = true := by decide +kernel
+theorem ok_j90r0 : segment phase table89 table90 90 15 0 j90r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level90 : RangeOK phase table89 table90 90 0 table89.total :=
   (batch ok_j90r0)
 def j91r0 : List Plan := [
@@ -2664,7 +2864,7 @@ def j91r0 : List Plan := [
   [(73966722,0),(85625725,8507572500010),(89907011,8429368500020),(94402361,839083700002108384163000021083641630000210834916300002108339163000021083291630000210832416300002108319163000021),(250000000,0)],
   [(77665058,0),(250000000,0)]]
 
-theorem ok_j91r0 : segment phase table90 table91 91 16 0 j91r0 = true := by decide +kernel
+theorem ok_j91r0 : segment phase table90 table91 91 16 0 j91r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level91 : RangeOK phase table90 table91 91 0 table90.total :=
   (batch ok_j91r0)
 def j92r0 : List Plan := [
@@ -2683,7 +2883,7 @@ def j92r0 : List Plan := [
   [(73966722,0),(81548310,0),(89907011,8566065300030),(94402361,84908370000310846916300003108449163000031084341630000310842416300003108419163000031),(250000000,0)],
   [(77665058,0),(85625725,0),(250000000,0)]]
 
-theorem ok_j92r0 : segment phase table91 table92 92 14 0 j92r0 = true := by decide +kernel
+theorem ok_j92r0 : segment phase table91 table92 92 14 0 j92r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level92 : RangeOK phase table91 table92 92 0 table91.total :=
   (batch ok_j92r0)
 def j93r0 : List Plan := [
@@ -2702,7 +2902,7 @@ def j93r0 : List Plan := [
   [(77665058,0),(85625725,8507572500020),(89907011,8629368500030),(94402361,8590837000031085791630000310856916300003108564163000031),(250000000,0)],
   [(77665058,0),(85625725,0),(250000000,0)]]
 
-theorem ok_j93r0 : segment phase table92 table93 93 14 0 j93r0 = true := by decide +kernel
+theorem ok_j93r0 : segment phase table92 table93 93 14 0 j93r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level93 : RangeOK phase table92 table93 93 0 table92.total :=
   (batch ok_j93r0)
 def j94r0 : List Plan := [
@@ -2724,7 +2924,7 @@ def j94r0 : List Plan := [
   [(77665058,0),(85625725,0),(89907011,8729368500020),(94402361,8690837000021086591630000210863916300002108629163000021),(250000000,0)],
   [(81548310,0),(250000000,0)]]
 
-theorem ok_j94r0 : segment phase table93 table94 94 17 0 j94r0 = true := by decide +kernel
+theorem ok_j94r0 : segment phase table93 table94 94 17 0 j94r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level94 : RangeOK phase table93 table94 94 0 table93.total :=
   (batch ok_j94r0)
 def j95r0 : List Plan := [
@@ -2745,7 +2945,7 @@ def j95r0 : List Plan := [
   [(77665058,0),(85625725,0),(94402361,8829368500030),(99122479,875037880003108734621200031087196212000310870962120003108699621200031086946212000310868962120003108684621200031),(250000000,0)],
   [(81548310,0),(85625725,0),(250000000,0)]]
 
-theorem ok_j95r0 : segment phase table94 table95 95 16 0 j95r0 = true := by decide +kernel
+theorem ok_j95r0 : segment phase table94 table95 95 16 0 j95r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level95 : RangeOK phase table94 table95 95 0 table94.total :=
   (batch ok_j95r0)
 def j96r0 : List Plan := [
@@ -2765,7 +2965,7 @@ def j96r0 : List Plan := [
   [(77665058,0),(85625725,0),(94402361,8929368500030),(99122479,885037880003108844621200031088346212000310882962120003108824621200031),(250000000,0)],
   [(81548310,0),(85625725,0),(250000000,0)]]
 
-theorem ok_j96r0 : segment phase table95 table96 96 15 0 j96r0 = true := by decide +kernel
+theorem ok_j96r0 : segment phase table95 table96 96 15 0 j96r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level96 : RangeOK phase table95 table96 96 0 table95.total :=
   (batch ok_j96r0)
 def j97r0 : List Plan := [
@@ -2786,7 +2986,7 @@ def j97r0 : List Plan := [
   [(81548310,0),(94402361,9066065300020),(99122479,89503788000210894462120002108919621200021089046212000210889462120002108889621200021),(250000000,0)],
   [(81548310,0),(89907011,0),(250000000,0)]]
 
-theorem ok_j97r0 : segment phase table96 table97 97 16 0 j97r0 = true := by decide +kernel
+theorem ok_j97r0 : segment phase table96 table97 97 16 0 j97r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level97 : RangeOK phase table96 table97 97 0 table96.total :=
   (batch ok_j97r0)
 def j98r0 : List Plan := [
@@ -2804,7 +3004,7 @@ def j98r0 : List Plan := [
   [(81548310,0),(99122479,916606530003108943381600031),(104078602,9007897700041090021023000410899710230004108992102300041089871023000410898210230004108977102300041089721023000410896710230004108962102300041089571023000410895210230004108947102300041089421023000410893710230004108932102300041),(250000000,0)],
   [(81548310,0),(89907011,0),(250000000,0)]]
 
-theorem ok_j98r0 : segment phase table97 table98 98 13 0 j98r0 = true := by decide +kernel
+theorem ok_j98r0 : segment phase table97 table98 98 13 0 j98r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level98 : RangeOK phase table97 table98 98 0 table97.total :=
   (batch ok_j98r0)
 def j99r0 : List Plan := [
@@ -2822,7 +3022,7 @@ def j99r0 : List Plan := [
   [(81548310,0),(94402361,9266065300020),(99122479,9150378800031),(104078602,910789770004109102102300041090871023000410907710230004109067102300041090571023000410905210230004109047102300041090421023000410903710230004109032102300041),(250000000,0)],
   [(81548310,0),(89907011,0),(250000000,0)]]
 
-theorem ok_j99r0 : segment phase table98 table99 99 13 0 j99r0 = true := by decide +kernel
+theorem ok_j99r0 : segment phase table98 table99 99 13 0 j99r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level99 : RangeOK phase table98 table99 99 0 table98.total :=
   (batch ok_j99r0)
 def j100r0 : List Plan := [
@@ -2844,7 +3044,7 @@ def j100r0 : List Plan := [
   [(85625725,0),(89907011,0),(94402361,9290837000031),(250000000,0)],
   [(85625725,0),(250000000,0)]]
 
-theorem ok_j100r0 : segment phase table99 table100 100 17 0 j100r0 = true := by decide +kernel
+theorem ok_j100r0 : segment phase table99 table100 100 17 0 j100r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level100 : RangeOK phase table99 table100 100 0 table99.total :=
   (batch ok_j100r0)
 def j101r0 : List Plan := [
@@ -2865,7 +3065,7 @@ def j101r0 : List Plan := [
   [(81548310,0),(89907011,0),(99122479,9390837000021),(104078602,9307897700031092971023000310927710230003109262102300031092521023000310924710230003109242102300031),(250000000,0)],
   [(85625725,0),(94402361,0),(250000000,0)]]
 
-theorem ok_j101r0 : segment phase table100 table101 101 16 0 j101r0 = true := by decide +kernel
+theorem ok_j101r0 : segment phase table100 table101 101 16 0 j101r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level101 : RangeOK phase table100 table101 101 0 table100.total :=
   (batch ok_j101r0)
 def j102r0 : List Plan := [
@@ -2882,7 +3082,7 @@ def j102r0 : List Plan := [
   [(81548310,0),(89907011,0),(104078602,949083700002109351181100021),(109282532,93632926000310936170740003109356707400031093517074000310934670740003109341707400031093367074000310933170740003109326707400031093217074000310931670740003109311707400031093067074000310930170740003109296707400031),(250000000,0)],
   [(85625725,0),(94402361,0),(250000000,0)]]
 
-theorem ok_j102r0 : segment phase table101 table102 102 12 0 j102r0 = true := by decide +kernel
+theorem ok_j102r0 : segment phase table101 table102 102 12 0 j102r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level102 : RangeOK phase table101 table102 102 0 table101.total :=
   (batch ok_j102r0)
 def j103r0 : List Plan := [
@@ -2901,7 +3101,7 @@ def j103r0 : List Plan := [
   [(85625725,0),(89907011,0),(94402361,9385236100020),(99122479,9550378800021094546212000210939962120002109384621200021),(104078602,9507897700031),(250000000,0)],
   [(85625725,0),(94402361,0),(250000000,0)]]
 
-theorem ok_j103r0 : segment phase table102 table103 103 14 0 j103r0 = true := by decide +kernel
+theorem ok_j103r0 : segment phase table102 table103 103 14 0 j103r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level103 : RangeOK phase table102 table103 103 0 table102.total :=
   (batch ok_j103r0)
 def j104r0 : List Plan := [
@@ -2921,7 +3121,7 @@ def j104r0 : List Plan := [
   [(85625725,0),(94402361,0),(99122479,965037880002109634621200021),(250000000,0)],
   [(89907011,0),(94402361,0),(250000000,0)]]
 
-theorem ok_j104r0 : segment phase table103 table104 104 15 0 j104r0 = true := by decide +kernel
+theorem ok_j104r0 : segment phase table103 table104 104 15 0 j104r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level104 : RangeOK phase table103 table104 104 0 table103.total :=
   (batch ok_j104r0)
 def j105r0 : List Plan := [
@@ -2940,7 +3140,7 @@ def j105r0 : List Plan := [
   [(85625725,0),(94402361,0),(99122479,975037880004109709621200041),(250000000,0)],
   [(89907011,0),(94402361,0),(250000000,0)]]
 
-theorem ok_j105r0 : segment phase table104 table105 105 14 0 j105r0 = true := by decide +kernel
+theorem ok_j105r0 : segment phase table104 table105 105 14 0 j105r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level105 : RangeOK phase table104 table105 105 0 table104.total :=
   (batch ok_j105r0)
 def j106r0 : List Plan := [
@@ -2960,7 +3160,7 @@ def j106r0 : List Plan := [
   [(85625725,0),(94402361,0),(104078602,9850378800031),(109282532,9763292600041097517074000410973170740004109716707400041097067074000410970170740004109696707400041),(250000000,0)],
   [(89907011,0),(94402361,0),(250000000,0)]]
 
-theorem ok_j106r0 : segment phase table105 table106 106 15 0 j106r0 = true := by decide +kernel
+theorem ok_j106r0 : segment phase table105 table106 106 15 0 j106r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level106 : RangeOK phase table105 table106 106 0 table105.total :=
   (batch ok_j106r0)
 def j107r0 : List Plan := [
@@ -2979,7 +3179,7 @@ def j107r0 : List Plan := [
   [(85625725,0),(94402361,0),(99122479,9857247900010),(104078602,9907897700020),(114746658,9863292600031098618877000310985698600003109852062800031098471180000310984215150003109837163200031098321530000310982712080003109822066500031098169900000310981189130003109806770200031098016266000310979646040003109791271600031097860600000310978082550003109775568000031097702875000310976498380003109759656800031097543064000310974893250003109743535000031097381139000310973266900003109727200200031),(250000000,0)],
   [(89907011,0),(99122479,0),(250000000,0)]]
 
-theorem ok_j107r0 : segment phase table106 table107 107 14 0 j107r0 = true := by decide +kernel
+theorem ok_j107r0 : segment phase table106 table107 107 14 0 j107r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level107 : RangeOK phase table106 table107 107 0 table106.total :=
   (batch ok_j107r0)
 def j108r0 : List Plan := [
@@ -2998,7 +3198,7 @@ def j108r0 : List Plan := [
   [(85625725,0),(94402361,0),(109282532,10050378800030),(114746658,99164573000310990854270003109903542700031098985427000310989354270003109888542700031098835427000310987854270003109873542700031098685427000310986354270003109858542700031098535427000310984854270003109843542700031),(250000000,0)],
   [(89907011,0),(99122479,0),(250000000,0)]]
 
-theorem ok_j108r0 : segment phase table107 table108 108 14 0 j108r0 = true := by decide +kernel
+theorem ok_j108r0 : segment phase table107 table108 108 14 0 j108r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level108 : RangeOK phase table107 table108 108 0 table107.total :=
   (batch ok_j108r0)
 def j109r0 : List Plan := [
@@ -3018,7 +3218,7 @@ def j109r0 : List Plan := [
   [(89907011,0),(104078602,1019083700001010081045400011),(109282532,10063292600021100167074000210995670740002109921707400021099017074000210989170740002109886707400021),(114746658,1001645730003109978542700031),(250000000,0)],
   [(89907011,0),(99122479,0),(250000000,0)]]
 
-theorem ok_j109r0 : segment phase table108 table109 109 15 0 j109r0 = true := by decide +kernel
+theorem ok_j109r0 : segment phase table108 table109 109 15 0 j109r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level109 : RangeOK phase table108 table109 109 0 table108.total :=
   (batch ok_j109r0)
 def j110r0 : List Plan := [
@@ -3036,7 +3236,7 @@ def j110r0 : List Plan := [
   [(89907011,0),(99122479,0),(104078602,10207897700040),(109282532,10163292600041),(250000000,0)],
   [(94402361,0),(250000000,0)]]
 
-theorem ok_j110r0 : segment phase table109 table110 110 13 0 j110r0 = true := by decide +kernel
+theorem ok_j110r0 : segment phase table109 table110 110 13 0 j110r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level110 : RangeOK phase table109 table110 110 0 table109.total :=
   (batch ok_j110r0)
 def j111r0 : List Plan := [
@@ -3055,7 +3255,7 @@ def j111r0 : List Plan := [
   [(89907011,0),(99122479,0),(104078602,10307897700030),(109282532,102632926000311025670740003110241707400031),(250000000,0)],
   [(94402361,0),(250000000,0)]]
 
-theorem ok_j111r0 : segment phase table110 table111 111 14 0 j111r0 = true := by decide +kernel
+theorem ok_j111r0 : segment phase table110 table111 111 14 0 j111r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level111 : RangeOK phase table110 table111 111 0 table110.total :=
   (batch ok_j111r0)
 def j112r0 : List Plan := [
@@ -3074,7 +3274,7 @@ def j112r0 : List Plan := [
   [(89907011,0),(99122479,0),(109282532,10407897700030),(120483990,10316457300041103158225000411031460070004110313291800041103118896000411031038740004110308778200041103070543000411030520750004110303229000041103011095000411029883900004110296406600041102938008000411029100930004110288018800041102848152000411028138330004110277706700041102737681000411026954880004110265028700041102601864000411025499900004110249441800041102434886000411023711100004110230278900041102229598000411021511900004110206719300041101977209000411018808110004110177754300041101666914000411015484000004110142143800041),(250000000,0)],
   [(94402361,0),(99122479,0),(104078602,0),(250000000,0)]]
 
-theorem ok_j112r0 : segment phase table111 table112 112 14 0 j112r0 = true := by decide +kernel
+theorem ok_j112r0 : segment phase table111 table112 112 14 0 j112r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level112 : RangeOK phase table111 table112 112 0 table111.total :=
   (batch ok_j112r0)
 def j113r0 : List Plan := [
@@ -3093,7 +3293,7 @@ def j113r0 : List Plan := [
   [(89907011,0),(99122479,0),(109282532,10507897700020),(114746658,104164573000211035354270002110308542700021102785427000211025854270002110243542700021102335427000211022854270002110223542700021),(120483990,1036728010004110327719900041),(250000000,0)],
   [(94402361,0),(104078602,0),(250000000,0)]]
 
-theorem ok_j113r0 : segment phase table112 table113 113 14 0 j113r0 = true := by decide +kernel
+theorem ok_j113r0 : segment phase table112 table113 113 14 0 j113r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level113 : RangeOK phase table112 table113 113 0 table112.total :=
   (batch ok_j113r0)
 def j114r0 : List Plan := [
@@ -3114,7 +3314,7 @@ def j114r0 : List Plan := [
   [(94402361,0),(104078602,0),(109282532,105632926000111048170740001110461707400011),(114746658,10516457300020),(250000000,0)],
   [(94402361,0),(104078602,0),(250000000,0)]]
 
-theorem ok_j114r0 : segment phase table113 table114 114 16 0 j114r0 = true := by decide +kernel
+theorem ok_j114r0 : segment phase table113 table114 114 16 0 j114r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level114 : RangeOK phase table113 table114 114 0 table113.total :=
   (batch ok_j114r0)
 def j115r0 : List Plan := [
@@ -3131,7 +3331,7 @@ def j115r0 : List Plan := [
   [(94402361,0),(104078602,0),(109282532,10663292600030),(114746658,10616457300031106035427000311058354270003110573542700031),(250000000,0)],
   [(99122479,0),(104078602,0),(250000000,0)]]
 
-theorem ok_j115r0 : segment phase table114 table115 115 12 0 j115r0 = true := by decide +kernel
+theorem ok_j115r0 : segment phase table114 table115 115 12 0 j115r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level115 : RangeOK phase table114 table115 115 0 table114.total :=
   (batch ok_j115r0)
 def j116r0 : List Plan := [
@@ -3149,7 +3349,7 @@ def j116r0 : List Plan := [
   [(94402361,0),(104078602,0),(109282532,10763292600030),(114746658,10716457300031106885427000311066354270003110653542700031),(250000000,0)],
   [(99122479,0),(104078602,0),(250000000,0)]]
 
-theorem ok_j116r0 : segment phase table115 table116 116 13 0 j116r0 = true := by decide +kernel
+theorem ok_j116r0 : segment phase table115 table116 116 13 0 j116r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level116 : RangeOK phase table115 table116 116 0 table115.total :=
   (batch ok_j116r0)
 def j117r0 : List Plan := [
@@ -3168,7 +3368,7 @@ def j117r0 : List Plan := [
   [(94402361,0),(104078602,0),(109282532,108632926000101073170740001110681707400011),(114746658,10816457300020),(250000000,0)],
   [(99122479,0),(104078602,0),(250000000,0)]]
 
-theorem ok_j117r0 : segment phase table116 table117 117 14 0 j117r0 = true := by decide +kernel
+theorem ok_j117r0 : segment phase table116 table117 117 14 0 j117r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level117 : RangeOK phase table116 table117 117 0 table116.total :=
   (batch ok_j117r0)
 def j118r0 : List Plan := [
@@ -3184,7 +3384,7 @@ def j118r0 : List Plan := [
   [(99122479,0),(109282532,10873253200030),(114746658,10916457300040),(120483990,10867280100041108577199000411084771990004110842719900041),(250000000,0)],
   [(99122479,0),(109282532,0),(250000000,0)]]
 
-theorem ok_j118r0 : segment phase table117 table118 118 11 0 j118r0 = true := by decide +kernel
+theorem ok_j118r0 : segment phase table117 table118 118 11 0 j118r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level118 : RangeOK phase table117 table118 118 0 table117.total :=
   (batch ok_j118r0)
 def j119r0 : List Plan := [
@@ -3202,7 +3402,7 @@ def j119r0 : List Plan := [
   [(99122479,0),(109282532,10873253200020),(114746658,11016457300021109435427000211088854270002110873542700021),(120483990,10967280100030),(250000000,0)],
   [(99122479,0),(109282532,0),(250000000,0)]]
 
-theorem ok_j119r0 : segment phase table118 table119 119 13 0 j119r0 = true := by decide +kernel
+theorem ok_j119r0 : segment phase table118 table119 119 13 0 j119r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level119 : RangeOK phase table118 table119 119 0 table118.total :=
   (batch ok_j119r0)
 def j120r0 : List Plan := [
@@ -3220,7 +3420,7 @@ def j120r0 : List Plan := [
   [(99122479,0),(109282532,10873253200010),(114746658,11116457300020),(120483990,1106728010002111032719900021110127199000211100271990002110997719900021),(250000000,0)],
   [(99122479,0),(109282532,0),(250000000,0)]]
 
-theorem ok_j120r0 : segment phase table119 table120 120 13 0 j120r0 = true := by decide +kernel
+theorem ok_j120r0 : segment phase table119 table120 120 13 0 j120r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level120 : RangeOK phase table119 table120 120 0 table119.total :=
   (batch ok_j120r0)
 def j121r0 : List Plan := [
@@ -3239,7 +3439,7 @@ def j121r0 : List Plan := [
   [(99122479,0),(109282532,0),(120483990,11216457300030),(126508189,11115644100031),(250000000,0)],
   [(99122479,0),(109282532,0),(250000000,0)]]
 
-theorem ok_j121r0 : segment phase table120 table121 121 14 0 j121r0 = true := by decide +kernel
+theorem ok_j121r0 : segment phase table120 table121 121 14 0 j121r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level121 : RangeOK phase table120 table121 121 0 table120.total :=
   (batch ok_j121r0)
 def j122r0 : List Plan := [
@@ -3256,7 +3456,7 @@ def j122r0 : List Plan := [
   [(99122479,0),(109282532,0),(114746658,11316457300011),(120483990,11267280100020),(126508189,11215644100021112093559000211120435590002111199355900021),(250000000,0)],
   [(104078602,0),(250000000,0)]]
 
-theorem ok_j122r0 : segment phase table121 table122 122 12 0 j122r0 = true := by decide +kernel
+theorem ok_j122r0 : segment phase table121 table122 122 12 0 j122r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level122 : RangeOK phase table121 table122 122 0 table121.total :=
   (batch ok_j122r0)
 def j123r0 : List Plan := [
@@ -3273,7 +3473,7 @@ def j123r0 : List Plan := [
   [(99122479,0),(109282532,0),(120483990,11416457300031),(126508189,113156441000511130935590005111294355900051112843559000511127935590005111274355900051),(250000000,0)],
   [(104078602,0),(114746658,0),(250000000,0)]]
 
-theorem ok_j123r0 : segment phase table122 table123 123 12 0 j123r0 = true := by decide +kernel
+theorem ok_j123r0 : segment phase table122 table123 123 12 0 j123r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level123 : RangeOK phase table122 table123 123 0 table122.total :=
   (batch ok_j123r0)
 def j124r0 : List Plan := [
@@ -3293,7 +3493,7 @@ def j124r0 : List Plan := [
   [(99122479,0),(109282532,0),(120483990,11516457300030),(126508189,114156441000311139435590003111369355900031113543559000311134435590003111339355900031),(250000000,0)],
   [(104078602,0),(109282532,0),(114746658,0),(250000000,0)]]
 
-theorem ok_j124r0 : segment phase table123 table124 124 15 0 j124r0 = true := by decide +kernel
+theorem ok_j124r0 : segment phase table123 table124 124 15 0 j124r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level124 : RangeOK phase table123 table124 124 0 table123.total :=
   (batch ok_j124r0)
 def j125r0 : List Plan := [
@@ -3312,7 +3512,7 @@ def j125r0 : List Plan := [
   [(104078602,0),(109282532,0),(120483990,11616457300030),(126508189,115156441000311147435590003111449355900031114343559000311142435590003111419355900031),(250000000,0)],
   [(104078602,0),(114746658,0),(250000000,0)]]
 
-theorem ok_j125r0 : segment phase table124 table125 125 14 0 j125r0 = true := by decide +kernel
+theorem ok_j125r0 : segment phase table124 table125 125 14 0 j125r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level125 : RangeOK phase table124 table125 125 0 table124.total :=
   (batch ok_j125r0)
 def j126r0 : List Plan := [
@@ -3332,7 +3532,7 @@ def j126r0 : List Plan := [
   [(104078602,0),(114746658,0),(120483990,11667280100030),(126508189,116156441000311160435590003111594355900031),(250000000,0)],
   [(104078602,0),(114746658,0),(250000000,0)]]
 
-theorem ok_j126r0 : segment phase table125 table126 126 15 0 j126r0 = true := by decide +kernel
+theorem ok_j126r0 : segment phase table125 table126 126 15 0 j126r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level126 : RangeOK phase table125 table126 126 0 table125.total :=
   (batch ok_j126r0)
 def j127r0 : List Plan := [
@@ -3349,7 +3549,7 @@ def j127r0 : List Plan := [
   [(104078602,0),(114746658,0),(120483990,1176728010003111737719900031),(250000000,0)],
   [(104078602,0),(114746658,0),(250000000,0)]]
 
-theorem ok_j127r0 : segment phase table126 table127 127 12 0 j127r0 = true := by decide +kernel
+theorem ok_j127r0 : segment phase table126 table127 127 12 0 j127r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level127 : RangeOK phase table126 table127 127 0 table126.total :=
   (batch ok_j127r0)
 def j128r0 : List Plan := [
@@ -3365,7 +3565,7 @@ def j128r0 : List Plan := [
   [(104078602,0),(114746658,0),(126508189,11867280100030),(132833598,1176142630003111743573700031117285737000311171857370003111708573700031117035737000311169857370003111693573700031),(250000000,0)],
   [(104078602,0),(114746658,0),(120483990,118672801000301185771990003111802719900031),(250000000,0)]]
 
-theorem ok_j128r0 : segment phase table127 table128 128 11 0 j128r0 = true := by decide +kernel
+theorem ok_j128r0 : segment phase table127 table128 128 11 0 j128r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level128 : RangeOK phase table127 table128 128 0 table127.total :=
   (batch ok_j128r0)
 def j129r0 : List Plan := [
@@ -3382,7 +3582,7 @@ def j129r0 : List Plan := [
   [(104078602,0),(114746658,0),(126508189,11967280100040),(132833598,1186142630004111833573700041118135737000411179857370004111788573700041117785737000411177357370004111768573700041),(250000000,0)],
   [(109282532,0),(114746658,0),(250000000,0)]]
 
-theorem ok_j129r0 : segment phase table128 table129 129 12 0 j129r0 = true := by decide +kernel
+theorem ok_j129r0 : segment phase table128 table129 129 12 0 j129r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level129 : RangeOK phase table128 table129 129 0 table128.total :=
   (batch ok_j129r0)
 def j130r0 : List Plan := [
@@ -3400,7 +3600,7 @@ def j130r0 : List Plan := [
   [(104078602,0),(114746658,0),(139475277,1206728010003112064810800031120613078000311205777260003112054204900031120506044000311204697070003112043303600031120396028000311203586790003112032098700031120282948000311202445590003112020581700031120166719000311201272610003112008744000031120047253000311200066960003111996576600031119924459000311198827720003111984070200031119798245000311197553970003111971215500031119668516000311196244750003111958002900031119535174000311194899060003111944422200031119398118000311193515900003111930463400031119257246000311192094220003111916115800031119112450000311190632940003111901368600031118963621000311189130960003111886210600031118810647000311187587150003111870630500031118653413000311186000340003111854616400031118491799000311184369340003111838156400031118325684000311182692910003111821237900031118154943000311180969790003111803848200031117979447000311179198680003111785974100031117799061000311177378230003111767602200031117613652000311175507090003111748718700031117423080000311173583830003111729309100031),(250000000,0)],
   [(109282532,0),(120483990,0),(250000000,0)]]
 
-theorem ok_j130r0 : segment phase table129 table130 130 13 0 j130r0 = true := by decide +kernel
+theorem ok_j130r0 : segment phase table129 table130 130 13 0 j130r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level130 : RangeOK phase table129 table130 130 0 table129.total :=
   (batch ok_j130r0)
 def j131r0 : List Plan := [
@@ -3416,7 +3616,7 @@ def j131r0 : List Plan := [
   [(104078602,0),(114746658,0),(126508189,12167280100020),(139475277,120614263000311205327890003112044711500031120365065000311202864860003112021123100031120139159000311200701360003112000403300031119940726000311198800970003111982203300031119766425000311197131690003111966216600031119613321000311195665420003111952174200031119478837000311194377470003111939839500031119360707000311193246140003111929004700031119256943000311192252390003111919487600031119165797000311191379490003111911127900031),(250000000,0)],
   [(109282532,0),(120483990,0),(250000000,0)]]
 
-theorem ok_j131r0 : segment phase table130 table131 131 11 0 j131r0 = true := by decide +kernel
+theorem ok_j131r0 : segment phase table130 table131 131 11 0 j131r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level131 : RangeOK phase table130 table131 131 0 table130.total :=
   (batch ok_j131r0)
 def j132r0 : List Plan := [
@@ -3432,7 +3632,7 @@ def j132r0 : List Plan := [
   [(109282532,0),(126508189,12316457300020),(132833598,12161426300030),(139475277,121044977000311209550230003112090502300031120855023000311208050230003112075502300031120705023000311206550230003112060502300031120555023000311205050230003112045502300031),(250000000,0)],
   [(109282532,0),(120483990,0),(250000000,0)]]
 
-theorem ok_j132r0 : segment phase table131 table132 132 11 0 j132r0 = true := by decide +kernel
+theorem ok_j132r0 : segment phase table131 table132 132 11 0 j132r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level132 : RangeOK phase table131 table132 132 0 table131.total :=
   (batch ok_j132r0)
 def j133r0 : List Plan := [
@@ -3450,7 +3650,7 @@ def j133r0 : List Plan := [
   [(109282532,0),(120483990,0),(126508189,123156441000311225935590003112229355900031),(250000000,0)],
   [(109282532,0),(120483990,0),(250000000,0)]]
 
-theorem ok_j133r0 : segment phase table132 table133 133 13 0 j133r0 = true := by decide +kernel
+theorem ok_j133r0 : segment phase table132 table133 133 13 0 j133r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level133 : RangeOK phase table132 table133 133 0 table132.total :=
   (batch ok_j133r0)
 def j134r0 : List Plan := [
@@ -3469,7 +3669,7 @@ def j134r0 : List Plan := [
   [(109282532,0),(120483990,0),(126508189,1241564410003112414355900031),(250000000,0)],
   [(114746658,0),(250000000,0)]]
 
-theorem ok_j134r0 : segment phase table133 table134 134 14 0 j134r0 = true := by decide +kernel
+theorem ok_j134r0 : segment phase table133 table134 134 14 0 j134r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level134 : RangeOK phase table133 table134 134 0 table133.total :=
   (batch ok_j134r0)
 def j135r0 : List Plan := [
@@ -3485,7 +3685,7 @@ def j135r0 : List Plan := [
   [(109282532,0),(120483990,0),(139475277,12515644100031),(146449040,12344722600031123402774000311233527740003112330277400031),(250000000,0)],
   [(114746658,0),(120483990,0),(126508189,1251564410003112479355900031),(250000000,0)]]
 
-theorem ok_j135r0 : segment phase table134 table135 135 11 0 j135r0 = true := by decide +kernel
+theorem ok_j135r0 : segment phase table134 table135 135 11 0 j135r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level135 : RangeOK phase table134 table135 135 0 table134.total :=
   (batch ok_j135r0)
 def j136r0 : List Plan := [
@@ -3501,7 +3701,7 @@ def j136r0 : List Plan := [
   [(109282532,0),(120483990,0),(139475277,12615644100031),(146449040,1244472260003112440277400031124352774000311243027740003112425277400031124202774000311241527740003112410277400031124052774000311240027740003112395277400031),(250000000,0)],
   [(114746658,0),(120483990,0),(126508189,1259581890003112549355900031),(250000000,0)]]
 
-theorem ok_j136r0 : segment phase table135 table136 136 11 0 j136r0 = true := by decide +kernel
+theorem ok_j136r0 : segment phase table135 table136 136 11 0 j136r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level136 : RangeOK phase table135 table136 136 0 table135.total :=
   (batch ok_j136r0)
 def j137r0 : List Plan := [
@@ -3518,7 +3718,7 @@ def j137r0 : List Plan := [
   [(109282532,0),(120483990,0),(146449040,1271564410002112715640700021127137247000211271177330002112709785800021127077615000211270569970002112703599700021127014609000211269928250002112697063800021126948040000211269250240002112690158200021126877707000211268533900002112682862300021126803398000211267777060002112675153800021126724886000211266977410002112667009400021126641935000211266132550002112658404400021126554293000211265239910002112649312800021126461694000211264296790002112639707100021126363860000211263300340002112629558200021126260493000211262247550002112618835500021126151281000211261135220002112607506400021126035894000211259959990002112595536600021125913981000211258718300002112582889900021125785174000211257406400002112569528200021125649084000211256020320002112555410900021125505299000211254555860002112540495300021125353383000211253008590002112524736300021125192877000211251373830002112508086200021125023295000211249646630002112490494600021124844124000211247821760002112471908200021124654820000211245893690002112452270700021124454812000211243856600002112431522800021124243493000211241704310002112409601700021124020226000211239430320002112386441000021123784333000211237027740002112361970600021123535101000211234489300002112336116500021123271775000211231807310002112308800300021),(250000000,0)],
   [(114746658,0),(120483990,0),(126508189,0),(250000000,0)]]
 
-theorem ok_j137r0 : segment phase table136 table137 137 12 0 j137r0 = true := by decide +kernel
+theorem ok_j137r0 : segment phase table136 table137 137 12 0 j137r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level137 : RangeOK phase table136 table137 137 0 table136.total :=
   (batch ok_j137r0)
 def j138r0 : List Plan := [
@@ -3534,7 +3734,7 @@ def j138r0 : List Plan := [
   [(109282532,0),(120483990,0),(146449040,1281564410003112811390000031127988371000311278663960003112774787500031127632709000311275208040003112741206700031127306409000311272037430003112710398400031127007049000311269128590003112682133600031126732404000311266459900003112656202300031126480433000311264011530003112632411800031126249264000311261765290003112610585400031126037180000311259704500003112590561000031125842605000311257813840003112572189700031125664094000311256079280003112555335200031125500321000311254487920003112539872200031125350069000311253027940003112525685700031125212221000311251688490003112512670500031125085754000311250459630003112500729800031124969728000311249332220003112489774900031124863281000311248297890003112479724500031124765622000311247348950003112470503800031124676026000311246478350003112462044300031124593826000311245679630003112454283200031124518413000311244946850003112447162900031124449226000311244274570003112440630400031124385750000311243657780003112434637200031124327515000311243091920003112429138800031124274088000311242572780003112424094400031124225072000311242096500003112419466400031124180103000311241659540003112415220500031124138846000311241258650003112411325200031124100996000311240890870003112407751500031124066270000311240553440003112404472700031124034411000311240243870003112401464700031124005183000311239959860003112398705000031123978367000311239699300003112396173200031123953766000311239460250003112393850400031123931195000311239240930003112391719200031123910487000311239039720003112389764100031123891489000311238855120003112387970400031123874060000311238685760003112386324700031123858069000311238530380003112384814900031123843399000311238387830003112383429800031123829940000311238257050003112382159000031123817592000311238137070003112380993200031123806264000311238027000003112379923600031123795870000311237926000003112378942300031123786335000311237833350003112378042000031123777587000311237748350003112377216000031123769561000311237670360003112376458200031123762198000311237598810003112375763000031123755443000311237533170003112375125200031123749245000311237472950003112374540000031),(250000000,0)],
   [(114746658,0),(126508189,0),(250000000,0)]]
 
-theorem ok_j138r0 : segment phase table137 table138 138 11 0 j138r0 = true := by decide +kernel
+theorem ok_j138r0 : segment phase table137 table138 138 11 0 j138r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level138 : RangeOK phase table137 table138 138 0 table137.total :=
   (batch ok_j138r0)
 def j139r0 : List Plan := [
@@ -3551,7 +3751,7 @@ def j139r0 : List Plan := [
   [(114746658,0),(126508189,12595818900010),(139475277,12861426300020),(146449040,12744722600021127402774000211273527740002112730277400021127252774000211272027740002112715277400021),(250000000,0)],
   [(114746658,0),(126508189,0),(250000000,0)]]
 
-theorem ok_j139r0 : segment phase table138 table139 139 12 0 j139r0 = true := by decide +kernel
+theorem ok_j139r0 : segment phase table138 table139 139 12 0 j139r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level139 : RangeOK phase table138 table139 139 0 table138.total :=
   (batch ok_j139r0)
 def j140r0 : List Plan := [
@@ -3567,7 +3767,7 @@ def j140r0 : List Plan := [
   [(114746658,0),(126508189,0),(132833598,129614263000211294357370002112908573700021),(250000000,0)],
   [(120483990,0),(250000000,0)]]
 
-theorem ok_j140r0 : segment phase table139 table140 140 11 0 j140r0 = true := by decide +kernel
+theorem ok_j140r0 : segment phase table139 table140 140 11 0 j140r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level140 : RangeOK phase table139 table140 140 0 table139.total :=
   (batch ok_j140r0)
 def j141r0 : List Plan := [
@@ -3581,7 +3781,7 @@ def j141r0 : List Plan := [
   [(114746658,0),(132833598,13167280100010),(146449040,13004497700021),(153771492,128819587000211287804130002112873041300021128680413000211286304130002112858041300021128530413000211284804130002112838041300021),(250000000,0)],
   [(114746658,0),(126508189,0),(132833598,130614263000211301857370002112973573700021),(250000000,0)]]
 
-theorem ok_j141r0 : segment phase table140 table141 141 9 0 j141r0 = true := by decide +kernel
+theorem ok_j141r0 : segment phase table140 table141 141 9 0 j141r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level141 : RangeOK phase table140 table141 141 0 table140.total :=
   (batch ok_j141r0)
 def j142r0 : List Plan := [
@@ -3595,7 +3795,7 @@ def j142r0 : List Plan := [
   [(114746658,0),(126508189,0),(146449040,13161426300021),(153771492,12981958700021129780413000211297304130002112968041300021129630413000211295804130002112953041300021129480413000211294304130002112938041300021129280413000211291804130002112908041300021),(250000000,0)],
   [(120483990,0),(126508189,0),(250000000,0)]]
 
-theorem ok_j142r0 : segment phase table141 table142 142 9 0 j142r0 = true := by decide +kernel
+theorem ok_j142r0 : segment phase table141 table142 142 9 0 j142r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level142 : RangeOK phase table141 table142 142 0 table141.total :=
   (batch ok_j142r0)
 def j143r0 : List Plan := [
@@ -3610,7 +3810,7 @@ def j143r0 : List Plan := [
   [(114746658,0),(126508189,0),(146449040,13261426300021),(153771492,1308195870002113078041300021130730413000211306804130002113063041300021130580413000211305304130002113048041300021130430413000211303804130002113033041300021130280413000211302304130002113013041300021130030413000211299304130002112983041300021),(250000000,0)],
   [(120483990,0),(132833598,0),(250000000,0)]]
 
-theorem ok_j143r0 : segment phase table142 table143 143 10 0 j143r0 = true := by decide +kernel
+theorem ok_j143r0 : segment phase table142 table143 143 10 0 j143r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level143 : RangeOK phase table142 table143 143 0 table142.total :=
   (batch ok_j143r0)
 def j144r0 : List Plan := [
@@ -3626,7 +3826,7 @@ def j144r0 : List Plan := [
   [(114746658,0),(126508189,0),(153771492,133614263000211335786550002113349958200021133421648000211333448360002113326913100021133194517000211331209780002113304849800021132977062000211329066550002113283726300021132768870000211327014630002113263502700021132569548000211325050120002113244140600021132378716000211323169290002113225603200021132196012000211321368570002113207855400021132021091000211319644560002113190863700021131853622000211317994000002113174595900021131693288000211316413750002113159021000021131539782000211314900810002113144109600021131392817000211313452330002113129833500021131252112000211312065550002113116165500021131117401000211310737850002113103079700021130988428000211309466700002113090551400021130864950000211308249710002113078556800021130746732000211307084560002113067073100021130633550000211305969040002113056078600021130525188000211304901030002113045552400021130421443000211303878530002113035474700021130322118000211302899590002113025826300021130227024000211301962350002113016588900021130135980000211301065020002113007744900021130048815000211300205930002112999277800021129965363000211299383430002112991171300021129885466000211298595970002112983410100021129808972000211297842050002112975979500021),(250000000,0)],
   [(120483990,0),(132833598,0),(250000000,0)]]
 
-theorem ok_j144r0 : segment phase table143 table144 144 11 0 j144r0 = true := by decide +kernel
+theorem ok_j144r0 : segment phase table143 table144 144 11 0 j144r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level144 : RangeOK phase table143 table144 144 0 table143.total :=
   (batch ok_j144r0)
 def j145r0 : List Plan := [
@@ -3641,7 +3841,7 @@ def j145r0 : List Plan := [
   [(114746658,0),(126508189,0),(146449040,13461426300020),(153771492,13281958700021132780413000211327304130002113268041300021132630413000211325804130002113253041300021132480413000211324304130002113238041300021132330413000211322804130002113223041300021),(250000000,0)],
   [(120483990,0),(132833598,0),(250000000,0)]]
 
-theorem ok_j145r0 : segment phase table144 table145 145 10 0 j145r0 = true := by decide +kernel
+theorem ok_j145r0 : segment phase table144 table145 145 10 0 j145r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level145 : RangeOK phase table144 table145 145 0 table144.total :=
   (batch ok_j145r0)
 def j146r0 : List Plan := [
@@ -3657,7 +3857,7 @@ def j146r0 : List Plan := [
   [(120483990,0),(139475277,1361564410001013450554700011131828335000111309132500001113060046900011),(146449040,13444722600020),(153771492,13381958700021133780413000211336804130002113358041300021133480413000211333804130002113333041300021133280413000211332304130002113318041300021133130413000211330804130002113303041300021132980413000211329304130002113288041300021),(250000000,0)],
   [(120483990,0),(132833598,0),(250000000,0)]]
 
-theorem ok_j146r0 : segment phase table145 table146 146 11 0 j146r0 = true := by decide +kernel
+theorem ok_j146r0 : segment phase table145 table146 146 11 0 j146r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level146 : RangeOK phase table145 table146 146 0 table145.total :=
   (batch ok_j146r0)
 def j147r0 : List Plan := [
@@ -3672,7 +3872,7 @@ def j147r0 : List Plan := [
   [(120483990,0),(126508189,0),(146449040,13661426300020),(153771492,134819587000211346304130002113448041300021134330413000211342304130002113413041300021134030413000211339804130002113393041300021133880413000211338304130002113378041300021),(250000000,0)],
   [(120483990,0),(132833598,0),(250000000,0)]]
 
-theorem ok_j147r0 : segment phase table146 table147 147 10 0 j147r0 = true := by decide +kernel
+theorem ok_j147r0 : segment phase table146 table147 147 10 0 j147r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level147 : RangeOK phase table146 table147 147 0 table146.total :=
   (batch ok_j147r0)
 def j148r0 : List Plan := [
@@ -3687,7 +3887,7 @@ def j148r0 : List Plan := [
   [(120483990,0),(139475277,13815644100010),(153771492,13644722600021),(161460066,135160566000211351394340002113508943400021),(250000000,0)],
   [(126508189,0),(132833598,0),(250000000,0)]]
 
-theorem ok_j148r0 : segment phase table147 table148 148 10 0 j148r0 = true := by decide +kernel
+theorem ok_j148r0 : segment phase table147 table148 148 10 0 j148r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level148 : RangeOK phase table147 table148 148 0 table147.total :=
   (batch ok_j148r0)
 def j149r0 : List Plan := [
@@ -3701,7 +3901,7 @@ def j149r0 : List Plan := [
   [(120483990,0),(139475277,13892527700010),(153771492,13744722600021),(161460066,13616056600021136139434000211360894340002113603943400021135989434000211359394340002113588943400021135789434000211356894340002113558943400021135439434000211352894340002113508943400021),(250000000,0)],
   [(126508189,0),(132833598,0),(250000000,0)]]
 
-theorem ok_j149r0 : segment phase table148 table149 149 9 0 j149r0 = true := by decide +kernel
+theorem ok_j149r0 : segment phase table148 table149 149 9 0 j149r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level149 : RangeOK phase table148 table149 149 0 table148.total :=
   (batch ok_j149r0)
 def j150r0 : List Plan := [
@@ -3716,7 +3916,7 @@ def j150r0 : List Plan := [
   [(120483990,0),(132833598,0),(153771492,13904497700021),(161460066,137160566000211371394340002113708943400021137039434000211369894340002113693943400021136889434000211368394340002113678943400021136739434000211366894340002113663943400021),(250000000,0)],
   [(126508189,0),(132833598,0),(139475277,13892527700021),(250000000,0)]]
 
-theorem ok_j150r0 : segment phase table149 table150 150 10 0 j150r0 = true := by decide +kernel
+theorem ok_j150r0 : segment phase table149 table150 150 10 0 j150r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level150 : RangeOK phase table149 table150 150 0 table149.total :=
   (batch ok_j150r0)
 def j151r0 : List Plan := [
@@ -3732,7 +3932,7 @@ def j151r0 : List Plan := [
   [(120483990,0),(132833598,0),(153771492,14004497700021),(161460066,13816056600021138139434000211380894340002113803943400021137989434000211379394340002113788943400021137839434000211377894340002113773943400021137689434000211376394340002113758943400021137539434000211374894340002113743943400021137389434000211373394340002113728943400021),(250000000,0)],
   [(126508189,0),(139475277,0),(250000000,0)]]
 
-theorem ok_j151r0 : segment phase table150 table151 151 11 0 j151r0 = true := by decide +kernel
+theorem ok_j151r0 : segment phase table150 table151 151 11 0 j151r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level151 : RangeOK phase table150 table151 151 0 table150.total :=
   (batch ok_j151r0)
 def j152r0 : List Plan := [
@@ -3748,7 +3948,7 @@ def j152r0 : List Plan := [
   [(120483990,0),(132833598,0),(161460066,14104497700021141003811000211409443340002114088500300021140825818000211407667790002114070788600021140649138000211405905350002114053207600021140473761000211404155900002114035756200021140299677000211402419350002114018433500021140126877000211400695600002114001238500021139955351000211398984570002113984170300021139785089000211397286150002113967228000021139616084000211395600260002113950410600021139448324000211393926800002113933717300021139281802000211392265680002113917147000021139116508000211390616810002113900698900021138952432000211388980100002113884372200021138789567000211387355460002113868165800021138627903000211385742800002113852078900021138467430000211384142030002113836110700021138308142000211382553070002113820260200021138150027000211380975820002113804526600021137993079000211379410200002113788909000021137837288000211377856130002113773406600021137682646000211376313520002113758018500021137529144000211374782290002113742743900021137376774000211373262340002113727581900021137225528000211371753610002113712531700021137075397000211370256000002113697592600021136926374000211368769440002113682763600021136778449000211367293830002113668043800021136631614000211365829100002113653432600021136485862000211364375170002113638929100021136341184000211362931960002113624532600021136197574000211361499400002113610242300021),(250000000,0)],
   [(126508189,0),(139475277,0),(250000000,0)]]
 
-theorem ok_j152r0 : segment phase table151 table152 152 11 0 j152r0 = true := by decide +kernel
+theorem ok_j152r0 : segment phase table151 table152 152 11 0 j152r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level152 : RangeOK phase table151 table152 152 0 table151.total :=
   (batch ok_j152r0)
 def j153r0 : List Plan := [
@@ -3763,7 +3963,7 @@ def j153r0 : List Plan := [
   [(120483990,0),(132833598,0),(153771492,14204497700020),(161460066,140160566000211401394340002114003943400021139939434000211398394340002113973943400021139689434000211396394340002113958943400021139539434000211394894340002113943943400021139389434000211393394340002113928943400021139239434000211391894340002113913943400021139089434000211390394340002113898943400021138939434000211388894340002113883943400021),(250000000,0)],
   [(126508189,0),(139475277,0),(250000000,0)]]
 
-theorem ok_j153r0 : segment phase table152 table153 153 10 0 j153r0 = true := by decide +kernel
+theorem ok_j153r0 : segment phase table152 table153 153 10 0 j153r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level153 : RangeOK phase table152 table153 153 0 table152.total :=
   (batch ok_j153r0)
 def j154r0 : List Plan := [
@@ -3778,7 +3978,7 @@ def j154r0 : List Plan := [
   [(126508189,0),(139475277,13892527700010),(153771492,14244722600020),(161460066,1411605660002114113943400021141039434000211409894340002114093943400021140889434000211408394340002114078943400021),(250000000,0)],
   [(126508189,0),(139475277,0),(250000000,0)]]
 
-theorem ok_j154r0 : segment phase table153 table154 154 10 0 j154r0 = true := by decide +kernel
+theorem ok_j154r0 : segment phase table153 table154 154 10 0 j154r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level154 : RangeOK phase table153 table154 154 0 table153.total :=
   (batch ok_j154r0)
 def j155r0 : List Plan := [
@@ -3794,7 +3994,7 @@ def j155r0 : List Plan := [
   [(126508189,0),(139475277,0),(146449040,1434472260002114330277400021),(250000000,0)],
   [(132833598,0),(139475277,0),(250000000,0)]]
 
-theorem ok_j155r0 : segment phase table154 table155 155 11 0 j155r0 = true := by decide +kernel
+theorem ok_j155r0 : segment phase table154 table155 155 11 0 j155r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level155 : RangeOK phase table154 table155 155 0 table154.total :=
   (batch ok_j155r0)
 def j156r0 : List Plan := [
@@ -3810,7 +4010,7 @@ def j156r0 : List Plan := [
   [(126508189,0),(139475277,0),(146449040,1444472260002114395277400021),(250000000,0)],
   [(132833598,0),(139475277,0),(250000000,0)]]
 
-theorem ok_j156r0 : segment phase table155 table156 156 11 0 j156r0 = true := by decide +kernel
+theorem ok_j156r0 : segment phase table155 table156 156 11 0 j156r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level156 : RangeOK phase table155 table156 156 0 table155.total :=
   (batch ok_j156r0)
 def j157r0 : List Plan := [
@@ -3824,7 +4024,7 @@ def j157r0 : List Plan := [
   [(126508189,0),(146449040,1458990400001014472426900011),(161460066,14481958700020),(169533069,1434685950002114343140500021143381405000211433314050002114328140500021143231405000211431814050002114313140500021143081405000211429814050002114288140500021142781405000211426814050002114253140500021),(250000000,0)],
   [(132833598,0),(139475277,0),(146449040,1454472260002114485277400021),(250000000,0)]]
 
-theorem ok_j157r0 : segment phase table156 table157 157 9 0 j157r0 = true := by decide +kernel
+theorem ok_j157r0 : segment phase table156 table157 157 9 0 j157r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level157 : RangeOK phase table156 table157 157 0 table156.total :=
   (batch ok_j157r0)
 def j158r0 : List Plan := [
@@ -3838,7 +4038,7 @@ def j158r0 : List Plan := [
   [(126508189,0),(139475277,0),(161460066,14644722600021),(169533069,14446859500021144431405000211443814050002114433140500021144281405000211442314050002114418140500021144131405000211440814050002114403140500021143981405000211439314050002114388140500021143781405000211436814050002114358140500021143481405000211433314050002114318140500021),(250000000,0)],
   [(132833598,0),(139475277,0),(146449040,1458990400002014565277400021),(250000000,0)]]
 
-theorem ok_j158r0 : segment phase table157 table158 158 9 0 j158r0 = true := by decide +kernel
+theorem ok_j158r0 : segment phase table157 table158 158 9 0 j158r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level158 : RangeOK phase table157 table158 158 0 table157.total :=
   (batch ok_j158r0)
 def j159r0 : List Plan := [
@@ -3853,7 +4053,7 @@ def j159r0 : List Plan := [
   [(126508189,0),(139475277,0),(169533069,147447226000211474110860002114733924400021147267959000211471972270002114712704400021147057406000211469883080002114691974700021146851718000211467842170002114671724000021146650782000211465848400002114651941000021146454487000211463900680002114632614900021146262726000211461997960002114613735400021146075397000211460139200002114595292100021145892395000211458323390002114577274900021145713621000211456549520002114559673800021145538976000211454816620002114542479300021145368365000211453123750002114525682000021145201696000211451470000002114509272900021145038879000211449854470002114493242900021144879823000211448276250002114477583200021144724441000211446734490002114462285300021144572649000211445228350002114447340700021144424363000211443757000002114432741400021144279503000211442319640002114418479400021144137990000211440915490002114404546800021143999745000211439543770002114390936100021143864694000211438203740002114377639800021143732763000211436894670002114364650700021143603880000211435615840002114351961600021143477974000211434366550002114339565700021143354977000211433146130002114327456200021143234822000211431953900002114315626400021143117442000211430789210002114304069900021),(250000000,0)],
   [(132833598,0),(146449040,0),(250000000,0)]]
 
-theorem ok_j159r0 : segment phase table158 table159 159 10 0 j159r0 = true := by decide +kernel
+theorem ok_j159r0 : segment phase table158 table159 159 10 0 j159r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level159 : RangeOK phase table158 table159 159 0 table158.total :=
   (batch ok_j159r0)
 def j160r0 : List Plan := [
@@ -3867,7 +4067,7 @@ def j160r0 : List Plan := [
   [(126508189,0),(139475277,0),(161460066,14844722600020),(169533069,14646859500021146431405000211463814050002114633140500021146281405000211462314050002114618140500021146131405000211460814050002114603140500021145981405000211459314050002114588140500021),(250000000,0)],
   [(132833598,0),(146449040,0),(250000000,0)]]
 
-theorem ok_j160r0 : segment phase table159 table160 160 9 0 j160r0 = true := by decide +kernel
+theorem ok_j160r0 : segment phase table159 table160 160 9 0 j160r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level160 : RangeOK phase table159 table160 160 0 table159.total :=
   (batch ok_j160r0)
 def j161r0 : List Plan := [
@@ -3881,7 +4081,7 @@ def j161r0 : List Plan := [
   [(132833598,0),(161460066,15004497700021),(169533069,147468595000211473814050002114728140500021147181405000211470814050002114703140500021146981405000211469314050002114688140500021146831405000211467814050002114673140500021146681405000211466314050002114658140500021),(250000000,0)],
   [(132833598,0),(146449040,0),(250000000,0)]]
 
-theorem ok_j161r0 : segment phase table160 table161 161 9 0 j161r0 = true := by decide +kernel
+theorem ok_j161r0 : segment phase table160 table161 161 9 0 j161r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level161 : RangeOK phase table160 table161 161 0 table160.total :=
   (batch ok_j161r0)
 def j162r0 : List Plan := [
@@ -3896,7 +4096,7 @@ def j162r0 : List Plan := [
   [(132833598,0),(146449040,0),(153771492,149819587000111493304130001114903041300011),(250000000,0)],
   [(132833598,0),(146449040,0),(250000000,0)]]
 
-theorem ok_j162r0 : segment phase table161 table162 162 10 0 j162r0 = true := by decide +kernel
+theorem ok_j162r0 : segment phase table161 table162 162 10 0 j162r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level162 : RangeOK phase table161 table162 162 0 table161.total :=
   (batch ok_j162r0)
 def j163r0 : List Plan := [
@@ -3912,7 +4112,7 @@ def j163r0 : List Plan := [
   [(132833598,0),(161460066,15204497700020),(169533069,14946859500021149381405000211491314050002114893140500021148781405000211486314050002114853140500021148431405000211483314050002114828140500021148231405000211481814050002114813140500021),(250000000,0)],
   [(132833598,0),(146449040,0),(250000000,0)]]
 
-theorem ok_j163r0 : segment phase table162 table163 163 11 0 j163r0 = true := by decide +kernel
+theorem ok_j163r0 : segment phase table162 table163 163 11 0 j163r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level163 : RangeOK phase table162 table163 163 0 table162.total :=
   (batch ok_j163r0)
 def j164r0 : List Plan := [
@@ -3928,7 +4128,7 @@ def j164r0 : List Plan := [
   [(132833598,0),(146449040,0),(153771492,151819587000111510804130001115058041300011),(250000000,0)],
   [(139475277,0),(250000000,0)]]
 
-theorem ok_j164r0 : segment phase table163 table164 164 11 0 j164r0 = true := by decide +kernel
+theorem ok_j164r0 : segment phase table163 table164 164 11 0 j164r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level164 : RangeOK phase table163 table164 164 0 table163.total :=
   (batch ok_j164r0)
 def j165r0 : List Plan := [
@@ -3942,7 +4142,7 @@ def j165r0 : List Plan := [
   [(132833598,0),(146449040,0),(169533069,15281958700011),(178009722,150742024000111507079760001115065797600011150607976000111505579760001115050797600011150457976000111504079760001115035797600011150307976000111502579760001115020797600011),(250000000,0)],
   [(139475277,0),(146449040,0),(153771492,15281958700011),(250000000,0)]]
 
-theorem ok_j165r0 : segment phase table164 table165 165 9 0 j165r0 = true := by decide +kernel
+theorem ok_j165r0 : segment phase table164 table165 165 9 0 j165r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level165 : RangeOK phase table164 table165 165 0 table164.total :=
   (batch ok_j165r0)
 def j166r0 : List Plan := [
@@ -3955,7 +4155,7 @@ def j166r0 : List Plan := [
   [(132833598,0),(153771492,15322149200010),(169533069,15316056600020),(178009722,151742024000211517079760002115165797600021151607976000211515579760002115150797600021151457976000211514079760002115135797600021151307976000211512579760002115120797600021151157976000211511079760002115105797600021),(250000000,0)],
   [(139475277,0),(146449040,0),(153771492,0),(250000000,0)]]
 
-theorem ok_j166r0 : segment phase table165 table166 166 8 0 j166r0 = true := by decide +kernel
+theorem ok_j166r0 : segment phase table165 table166 166 8 0 j166r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level166 : RangeOK phase table165 table166 166 0 table165.total :=
   (batch ok_j166r0)
 def j167r0 : List Plan := [
@@ -3969,7 +4169,7 @@ def j167r0 : List Plan := [
   [(132833598,0),(146449040,0),(169533069,15481958700021),(178009722,15274202400021152707976000211526579760002115260797600021152557976000211525079760002115245797600021152407976000211523579760002115230797600021152257976000211522079760002115215797600021152107976000211520579760002115200797600021151957976000211519079760002115185797600021151807976000211517579760002115170797600021),(250000000,0)],
   [(139475277,0),(153771492,0),(250000000,0)]]
 
-theorem ok_j167r0 : segment phase table166 table167 167 9 0 j167r0 = true := by decide +kernel
+theorem ok_j167r0 : segment phase table166 table167 167 9 0 j167r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level167 : RangeOK phase table166 table167 167 0 table166.total :=
   (batch ok_j167r0)
 def j168r0 : List Plan := [
@@ -3984,7 +4184,7 @@ def j168r0 : List Plan := [
   [(132833598,0),(146449040,0),(178009722,155819587000211557377400002115565329200021155569643000211554867860002115540471300021155323417000211552428910002115516312700021155084118000211550058570002115492833700021154851551000211547754920002115470015300021154625527000211545516080002115447838800021154405862000211543340220002115426286200021154192376000211541225570002115405339900021153984896000211539170410002115384982900021153783253000211537173070002115365198600021153587283000211535231920002115345970800021153396825000211533345370002115327283900021153211725000211531511900002115309122800021153031833000211529730010002115291472600021152857002000211527998250002115274318900021152687089000211526315200002115257647700021152521955000211524679490002115241445400021152361466000211523089790002115225699000021152205493000211521544830002115210395600021152053907000211520043320002115195522600021151906585000211518584050002115181068100021151763409000211517165840002115167020200021151624259000211515787510002115153367400021151489024000211514447970002115140098800021151357594000211513146110002115127203500021151229862000211511880880002115114670900021151105722000211510651230002115102490900021150985075000211509456180002115090653500021150867822000211508294750002115079149100021150753867000211507165990002115067968400021150643118000211506068980002115057102100021150535484000211505002830002115046541500021150430878000211503966680002115036278100021150329215000211502959670002115026303400021),(250000000,0)],
   [(139475277,0),(153771492,0),(250000000,0)]]
 
-theorem ok_j168r0 : segment phase table167 table168 168 10 0 j168r0 = true := by decide +kernel
+theorem ok_j168r0 : segment phase table167 table168 168 10 0 j168r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level168 : RangeOK phase table167 table168 168 0 table167.total :=
   (batch ok_j168r0)
 def j169r0 : List Plan := [
@@ -3999,7 +4199,7 @@ def j169r0 : List Plan := [
   [(139475277,0),(169533069,15744722600020),(178009722,1547420240002115470797600021154607976000211545579760002115450797600021154457976000211544079760002115435797600021154307976000211542579760002115420797600021),(250000000,0)],
   [(139475277,0),(153771492,0),(250000000,0)]]
 
-theorem ok_j169r0 : segment phase table168 table169 169 10 0 j169r0 = true := by decide +kernel
+theorem ok_j169r0 : segment phase table168 table169 169 10 0 j169r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level169 : RangeOK phase table168 table169 169 0 table168.total :=
   (batch ok_j169r0)
 def j170r0 : List Plan := [
@@ -4013,7 +4213,7 @@ def j170r0 : List Plan := [
   [(139475277,0),(169533069,15844722600010),(178009722,15574202400011155657976000111555579760001115545797600011155357976000111553079760001115525797600011155207976000111551579760001115510797600011),(250000000,0)],
   [(146449040,0),(250000000,0)]]
 
-theorem ok_j170r0 : segment phase table169 table170 170 9 0 j170r0 = true := by decide +kernel
+theorem ok_j170r0 : segment phase table169 table170 170 9 0 j170r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level170 : RangeOK phase table169 table170 170 0 table169.total :=
   (batch ok_j170r0)
 def j171r0 : List Plan := [
@@ -4027,7 +4227,7 @@ def j171r0 : List Plan := [
   [(139475277,0),(161460066,15944722600020),(169533069,15746859500021157281405000211570814050002115698140500021),(250000000,0)],
   [(146449040,0),(250000000,0)]]
 
-theorem ok_j171r0 : segment phase table170 table171 171 9 0 j171r0 = true := by decide +kernel
+theorem ok_j171r0 : segment phase table170 table171 171 9 0 j171r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level171 : RangeOK phase table170 table171 171 0 table170.total :=
   (batch ok_j171r0)
 def j172r0 : List Plan := [
@@ -4043,7 +4243,7 @@ def j172r0 : List Plan := [
   [(139475277,0),(169533069,16044722600020),(178009722,1577420240002115750797600021157257976000211570579760002115690797600021156757976000211566579760002115655797600021156507976000211564579760002115640797600021),(250000000,0)],
   [(146449040,0),(250000000,0)]]
 
-theorem ok_j172r0 : segment phase table171 table172 172 11 0 j172r0 = true := by decide +kernel
+theorem ok_j172r0 : segment phase table171 table172 172 11 0 j172r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level172 : RangeOK phase table171 table172 172 0 table171.total :=
   (batch ok_j172r0)
 def j173r0 : List Plan := [
@@ -4057,7 +4257,7 @@ def j173r0 : List Plan := [
   [(146449040,0),(153771492,0),(161460066,160160566000101599394340001115913943400011),(250000000,0)],
   [(146449040,0),(250000000,0)]]
 
-theorem ok_j173r0 : segment phase table172 table173 173 9 0 j173r0 = true := by decide +kernel
+theorem ok_j173r0 : segment phase table172 table173 173 9 0 j173r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level173 : RangeOK phase table172 table173 173 0 table172.total :=
   (batch ok_j173r0)
 def j174r0 : List Plan := [
@@ -4070,7 +4270,7 @@ def j174r0 : List Plan := [
   [(139475277,0),(169533069,1624472260000016109598100001),(178009722,15974202400010),(186910208,158979126000111589708740001115892087400011158870874000111588208740001115877087400011158720874000111586708740001115862087400011158570874000111585208740001115842087400011158320874000111582208740001115812087400011158020874000111578708740001115772087400011),(250000000,0)],
   [(146449040,0),(153771492,0),(161460066,1609100660001116003943400011),(250000000,0)]]
 
-theorem ok_j174r0 : segment phase table173 table174 174 8 0 j174r0 = true := by decide +kernel
+theorem ok_j174r0 : segment phase table173 table174 174 8 0 j174r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level174 : RangeOK phase table173 table174 174 0 table173.total :=
   (batch ok_j174r0)
 def j175r0 : List Plan := [
@@ -4083,7 +4283,7 @@ def j175r0 : List Plan := [
   [(139475277,0),(153771492,0),(186910208,16216056600011162157704000111621530010001116214819100011162143272000111621382420001116213309800011162127837000111621224570001116211695500011162111329000111621055750001116209969100011162093673000111620875190001116208122600011162074790000111620682080001116206147700011162054594000111620475550001116204035600011162032994000111620254650001116201776600011162009893000111620018410001116199360700011161985186000111619765750001116196776900011161958763000111619495530001116194013400011161930502000111619206520001116191057900011161900278000111618897430001116187897000011161867952000111618566850001116184516300011161833380000111618213300001116180900700011161796404000111617835160001116177033600011161756857000111617430730001116172897700011161714562000111616998200001116168474400011161669327000111616535600001116163743600011161620947000111616040840001116158683900011161569204000111615511690001116153272600011161513865000111614945770001116147485200011161454680000111614340510001116141295500011161391381000111613693180001116134675500011161323681000111613000840001116127595300011161251275000111612260380001116120023000011161173837000111611468460001116111924400011161091016000111610621490001116103262800011161002438000111609715640001116093999100011160907703000111608746830001116084091500011160806382000111607710670001116073495200011160698019000111606602490001116062162400011160582124000111605417290001116050041900011160458173000111604149700001116037078800011160325606000111602794000001116023214700011160183824000111601344060001116008386900011160032187000111599793340001115992528400011159870010000111598134830001115975567600011159696559000111596361030001115957427800011159511052000111594463940001115938027100011159312650000111592434980001115917277900011159100458000111590264990001115895086400011158873516000111587944160001115871352400011158630800000111585462010001115845968600011158371211000111582807320001115818820400011158093580000111579968120001115789785200011157796650000111576931550001115758731600011157479079000111573683900001115725519400011),(250000000,0)],
   [(146449040,0),(250000000,0)]]
 
-theorem ok_j175r0 : segment phase table174 table175 175 8 0 j175r0 = true := by decide +kernel
+theorem ok_j175r0 : segment phase table174 table175 175 8 0 j175r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level175 : RangeOK phase table174 table175 175 0 table174.total :=
   (batch ok_j175r0)
 def j176r0 : List Plan := [
@@ -4096,7 +4296,7 @@ def j176r0 : List Plan := [
   [(139475277,0),(153771492,0),(186910208,163160566000111631077680001116299484400011162884372000111627762980001116267057100011162567139000111624659520001116236696200011162270121000111621753830001116208270200011161992033000111619033320001116181655700011161731666000111616486180001116156737300011161487891000111614101350001116133406700011161259650000111611868490001116111562900011161045955000111609777930001116091111100011160845877000111607820590001116071962700011160658550000111605987990001116054034500011160483160000111604272170001116037248800011160318947000111602665690001116021532800011160165199000111601161590001116006818300011160021249000111599753340001115993041600011159886473000111598434840001115980142800011159760285000111597200350001115968065900011159642138000111596044530001115956758700011159531521000111594962380001115946172100011159427953000111593949180001115936260000011159330984000111593000550001115926979700011159240196000111592112380001115918290800011159155193000111591280800001115910155600011159075607000111590502220001115902538800011159001093000111589773250001115895407400011158931327000111589090740001115888730400011158866007000111588451720001115882479000011158804850000111587853430001115876625900011158747590000111587293260001115871145900011158693979000111586768790001115866015000011158643784000111586277740001115861211100011158596788000111585817980001115856713300011158552787000111585387520001115852502200011158511590000111584984500001115848559500011158473019000111584607160001115844868000011158436905000111584253860001115841411700011158403093000111583923080001115838175700011158371435000111583613370001115835145900011158341795000111583323410001115832309200011158314044000111583051920001115829653300011158288061000111582797730001115827166600011158263734000111582559750001115824838400011158240958000111582336930001115822658600011158219633000111582128310001115820617700011158199667000111581932980001115818706800011158180973000111581750100001115816917700011158163470000111581578870001115815242600011158147083000111581418560001115813674300011158131741000111581268470001115812205900011158117375000111581127930001115810831100011158103926000111580996360001115809543900011158091333000111580873160001115808338700011158079543000111580757830001115807210400011158068505000111580649840001115806153900011158058169000111580548730001115805164800011158048493000111580454070001115804238800011),(250000000,0)],
   [(146449040,0),(250000000,0)]]
 
-theorem ok_j176r0 : segment phase table175 table176 176 8 0 j176r0 = true := by decide +kernel
+theorem ok_j176r0 : segment phase table175 table176 176 8 0 j176r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level176 : RangeOK phase table175 table176 176 0 table175.total :=
   (batch ok_j176r0)
 def j177r0 : List Plan := [
@@ -4109,7 +4309,7 @@ def j177r0 : List Plan := [
   [(139475277,0),(153771492,0),(178009722,16416056600010),(186910208,1619791260001116192087400011161820874000111617208740001116167087400011161620874000111615708740001116152087400011161470874000111614208740001116137087400011161320874000111612708740001116122087400011161170874000111611208740001116107087400011161020874000111609708740001116092087400011),(250000000,0)],
   [(146449040,0),(250000000,0)]]
 
-theorem ok_j177r0 : segment phase table176 table177 177 8 0 j177r0 = true := by decide +kernel
+theorem ok_j177r0 : segment phase table176 table177 177 8 0 j177r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level177 : RangeOK phase table176 table177 177 0 table176.total :=
   (batch ok_j177r0)
 def j178r0 : List Plan := [
@@ -4122,7 +4322,7 @@ def j178r0 : List Plan := [
   [(146449040,0),(178009722,16581958700011),(186910208,16297912600011162920874000111627708740001116262087400011162520874000111624208740001116232087400011162220874000111621208740001116207087400011162020874000111619708740001116192087400011161870874000111618208740001116177087400011161720874000111616708740001116162087400011),(250000000,0)],
   [(146449040,0),(161460066,0),(250000000,0)]]
 
-theorem ok_j178r0 : segment phase table177 table178 178 8 0 j178r0 = true := by decide +kernel
+theorem ok_j178r0 : segment phase table177 table178 178 8 0 j178r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level178 : RangeOK phase table177 table178 178 0 table177.total :=
   (batch ok_j178r0)
 def j179r0 : List Plan := [
@@ -4135,7 +4335,7 @@ def j179r0 : List Plan := [
   [(146449040,0),(178009722,16681958700010),(186910208,16397912600011163870874000111636708740001116347087400011163320874000111631708740001116307087400011162970874000111628708740001116277087400011162720874000111626708740001116262087400011162570874000111625208740001116247087400011),(250000000,0)],
   [(153771492,0),(250000000,0)]]
 
-theorem ok_j179r0 : segment phase table178 table179 179 8 0 j179r0 = true := by decide +kernel
+theorem ok_j179r0 : segment phase table178 table179 179 8 0 j179r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level179 : RangeOK phase table178 table179 179 0 table178.total :=
   (batch ok_j179r0)
 def j180r0 : List Plan := [
@@ -4149,7 +4349,7 @@ def j180r0 : List Plan := [
   [(146449040,0),(161460066,0),(169533069,166468595000211655314050002116513140500021),(250000000,0)],
   [(153771492,0),(250000000,0)]]
 
-theorem ok_j180r0 : segment phase table179 table180 180 9 0 j180r0 = true := by decide +kernel
+theorem ok_j180r0 : segment phase table179 table180 180 9 0 j180r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level180 : RangeOK phase table179 table180 180 0 table179.total :=
   (batch ok_j180r0)
 def j181r0 : List Plan := [
@@ -4163,7 +4363,7 @@ def j181r0 : List Plan := [
   [(146449040,0),(178009722,16881958700001),(186910208,16597912600011),(250000000,0)],
   [(153771492,0),(250000000,0)]]
 
-theorem ok_j181r0 : segment phase table180 table181 181 9 0 j181r0 = true := by decide +kernel
+theorem ok_j181r0 : segment phase table180 table181 181 9 0 j181r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level181 : RangeOK phase table180 table181 181 0 table180.total :=
   (batch ok_j181r0)
 def j182r0 : List Plan := [
@@ -4176,7 +4376,7 @@ def j182r0 : List Plan := [
   [(146449040,0),(161460066,0),(178009722,16846859500000),(186910208,1669791260000116687087400001166770874000011667208740000116667087400001),(250000000,0)],
   [(153771492,0),(250000000,0)]]
 
-theorem ok_j182r0 : segment phase table181 table182 182 8 0 j182r0 = true := by decide +kernel
+theorem ok_j182r0 : segment phase table181 table182 182 8 0 j182r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level182 : RangeOK phase table181 table182 182 0 table181.total :=
   (batch ok_j182r0)
 def j183r0 : List Plan := [
@@ -4188,7 +4388,7 @@ def j183r0 : List Plan := [
   [(146449040,0),(161460066,0),(178009722,16946859500000),(186910208,167979126000011678208740000116762087400001167470874000011673708740000116732087400001),(250000000,0)],
   [(153771492,0),(169533069,0),(250000000,0)]]
 
-theorem ok_j183r0 : segment phase table182 table183 183 7 0 j183r0 = true := by decide +kernel
+theorem ok_j183r0 : segment phase table182 table183 183 7 0 j183r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level183 : RangeOK phase table182 table183 183 0 table182.total :=
   (batch ok_j183r0)
 def j184r0 : List Plan := [
@@ -4200,7 +4400,7 @@ def j184r0 : List Plan := [
   [(146449040,0),(161460066,0),(178009722,17046859500000),(186910208,168979126000011687708740000116852087400001168370874000011682708740000116822087400001),(250000000,0)],
   [(153771492,0),(169533069,0),(250000000,0)]]
 
-theorem ok_j184r0 : segment phase table183 table184 184 7 0 j184r0 = true := by decide +kernel
+theorem ok_j184r0 : segment phase table183 table184 184 7 0 j184r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level184 : RangeOK phase table183 table184 184 0 table183.total :=
   (batch ok_j184r0)
 def j185r0 : List Plan := [
@@ -4212,7 +4412,7 @@ def j185r0 : List Plan := [
   [(146449040,0),(161460066,0),(196255718,17146859500001171454732000011714160490000117137711000001171337913000011712984560000117125873800001171218757000011711785110000117113799900001171097219000011710561690000117101484700001170973251000011709313800000117088923200001170846805000011708040970000117076110600001170717830000011706742680000117063041700001170586276000011705418430000117049711500001170452091000011704067690000117036114700001170315223000011702689950000117022246100001170175619000011701284670000117008100300001170033224000011699851290000116993671600001169887982000011698389260000116978954500001169739837000011696898000000116963943100001169588729000011695376910000116948631500001169434599000011693825410000116933013800001169277388000011692242890000116917083800001169117033000011690628720000116900835200001168953472000011688982280000116884261800001168786640000011687302920000116867357000001168616473000011685589980000116850114200001168442903000011683842790000116832526700001168265864000011682060680000116814587600001168085285000011680242930000116796289700001167901095000011678388830000116777626000001167713222000011676497670000116758589100001167521593000011674568690000116739171600001167326132000011672601140000116719365900001167126764000011670594260000116699164200001166923409000011668547240000116678558500001166715988000011666459300000116657540800001166504419000011664329600000116636102800001166288620000011662157320000116614236200001166068506000011659941610000116591932400001165843991000011657681600000116569182700001165614988000011655376400000116545978000001),(250000000,0)],
   [(153771492,0),(169533069,0),(250000000,0)]]
 
-theorem ok_j185r0 : segment phase table184 table185 185 7 0 j185r0 = true := by decide +kernel
+theorem ok_j185r0 : segment phase table184 table185 185 7 0 j185r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level185 : RangeOK phase table184 table185 185 0 table184.total :=
   (batch ok_j185r0)
 def j186r0 : List Plan := [
@@ -4224,7 +4424,7 @@ def j186r0 : List Plan := [
   [(153771492,0),(178009722,17316056600000),(186910208,17097912600001170870874000011702708740000116992087400001169720874000011696208740000116957087400001),(250000000,0)],
   [(153771492,0),(169533069,0),(250000000,0)]]
 
-theorem ok_j186r0 : segment phase table185 table186 186 7 0 j186r0 = true := by decide +kernel
+theorem ok_j186r0 : segment phase table185 table186 186 7 0 j186r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level186 : RangeOK phase table185 table186 186 0 table185.total :=
   (batch ok_j186r0)
 def j187r0 : List Plan := [
@@ -4236,7 +4436,7 @@ def j187r0 : List Plan := [
   [(153771492,0),(186910208,17416056600000),(196255718,17117808200001),(250000000,0)],
   [(153771492,0),(169533069,0),(250000000,0)]]
 
-theorem ok_j187r0 : segment phase table186 table187 187 7 0 j187r0 = true := by decide +kernel
+theorem ok_j187r0 : segment phase table186 table187 187 7 0 j187r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level187 : RangeOK phase table186 table187 187 0 table186.total :=
   (batch ok_j187r0)
 def j188r0 : List Plan := [
@@ -4249,7 +4449,7 @@ def j188r0 : List Plan := [
   [(153771492,0),(186910208,17516056600000),(196255718,172178082000011721219180000117207191800001172021918000011719719180000117192191800001),(250000000,0)],
   [(153771492,0),(169533069,0),(250000000,0)]]
 
-theorem ok_j188r0 : segment phase table187 table188 188 8 0 j188r0 = true := by decide +kernel
+theorem ok_j188r0 : segment phase table187 table188 188 8 0 j188r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level188 : RangeOK phase table187 table188 188 0 table187.total :=
   (batch ok_j188r0)
 def j189r0 : List Plan := [
@@ -4261,7 +4461,7 @@ def j189r0 : List Plan := [
   [(153771492,0),(169533069,0),(186910208,17474202400000),(196255718,1731780820000117307191800001172921918000011728219180000117272191800001172671918000011726219180000117257191800001),(250000000,0)],
   [(161460066,0),(169533069,0),(250000000,0)]]
 
-theorem ok_j189r0 : segment phase table188 table189 189 7 0 j189r0 = true := by decide +kernel
+theorem ok_j189r0 : segment phase table188 table189 189 7 0 j189r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level189 : RangeOK phase table188 table189 189 0 table188.total :=
   (batch ok_j189r0)
 def j190r0 : List Plan := [
@@ -4273,7 +4473,7 @@ def j190r0 : List Plan := [
   [(153771492,0),(169533069,0),(186910208,17574202400000),(196255718,1741780820000117412191800001173921918000011737719180000117367191800001173571918000011735219180000117347191800001),(250000000,0)],
   [(161460066,0),(169533069,0),(250000000,0)]]
 
-theorem ok_j190r0 : segment phase table189 table190 190 7 0 j190r0 = true := by decide +kernel
+theorem ok_j190r0 : segment phase table189 table190 190 7 0 j190r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level190 : RangeOK phase table189 table190 190 0 table189.total :=
   (batch ok_j190r0)
 def j191r0 : List Plan := [
@@ -4284,7 +4484,7 @@ def j191r0 : List Plan := [
   [(153771492,0),(169533069,0),(186910208,17674202400000),(196255718,175178082000011750719180000117477191800001174571918000011744219180000117432191800001174221918000011741719180000117412191800001),(250000000,0)],
   [(161460066,0),(169533069,0),(250000000,0)]]
 
-theorem ok_j191r0 : segment phase table190 table191 191 6 0 j191r0 = true := by decide +kernel
+theorem ok_j191r0 : segment phase table190 table191 191 6 0 j191r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level191 : RangeOK phase table190 table191 191 0 table190.total :=
   (batch ok_j191r0)
 def j192r0 : List Plan := [
@@ -4295,7 +4495,7 @@ def j192r0 : List Plan := [
   [(153771492,0),(169533069,0),(186910208,17774202400000),(196255718,176178082000011760219180000117562191800001175321918000011751219180000117497191800001174871918000011748219180000117477191800001),(250000000,0)],
   [(161460066,0),(169533069,0),(250000000,0)]]
 
-theorem ok_j192r0 : segment phase table191 table192 192 6 0 j192r0 = true := by decide +kernel
+theorem ok_j192r0 : segment phase table191 table192 192 6 0 j192r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level192 : RangeOK phase table191 table192 192 0 table191.total :=
   (batch ok_j192r0)
 def j193r0 : List Plan := [
@@ -4306,7 +4506,7 @@ def j193r0 : List Plan := [
   [(153771492,0),(169533069,0),(186910208,17874202400000),(196255718,1771780820000117692191800001176471918000011761719180000117597191800001175821918000011757219180000117567191800001),(250000000,0)],
   [(161460066,0),(178009722,0),(250000000,0)]]
 
-theorem ok_j193r0 : segment phase table192 table193 193 6 0 j193r0 = true := by decide +kernel
+theorem ok_j193r0 : segment phase table192 table193 193 6 0 j193r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level193 : RangeOK phase table192 table193 193 0 table192.total :=
   (batch ok_j193r0)
 def j194r0 : List Plan := [
@@ -4317,7 +4517,7 @@ def j194r0 : List Plan := [
   [(153771492,0),(169533069,0),(196255718,17974202400000),(206068503,1773369860000117731301400001177263014000011772130140000117716301400001),(250000000,0)],
   [(161460066,0),(178009722,0),(250000000,0)]]
 
-theorem ok_j194r0 : segment phase table193 table194 194 6 0 j194r0 = true := by decide +kernel
+theorem ok_j194r0 : segment phase table193 table194 194 6 0 j194r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level194 : RangeOK phase table193 table194 194 0 table193.total :=
   (batch ok_j194r0)
 def j195r0 : List Plan := [
@@ -4328,7 +4528,7 @@ def j195r0 : List Plan := [
   [(153771492,0),(169533069,0),(196255718,18074202400000),(206068503,1783369860000117826301400001178213014000011781630140000117811301400001178063014000011780130140000117796301400001177913014000011778630140000117781301400001),(250000000,0)],
   [(161460066,0),(178009722,0),(250000000,0)]]
 
-theorem ok_j195r0 : segment phase table194 table195 195 6 0 j195r0 = true := by decide +kernel
+theorem ok_j195r0 : segment phase table194 table195 195 6 0 j195r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level195 : RangeOK phase table194 table195 195 0 table194.total :=
   (batch ok_j195r0)
 def j196r0 : List Plan := [
@@ -4339,7 +4539,7 @@ def j196r0 : List Plan := [
   [(161460066,0),(169533069,0),(196255718,18174202400000),(206068503,179336986000011793130140000117921301400001179113014000011790630140000117901301400001178963014000011789130140000117886301400001178813014000011787630140000117871301400001),(250000000,0)],
   [(161460066,0),(178009722,0),(250000000,0)]]
 
-theorem ok_j196r0 : segment phase table195 table196 196 6 0 j196r0 = true := by decide +kernel
+theorem ok_j196r0 : segment phase table195 table196 196 6 0 j196r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level196 : RangeOK phase table195 table196 196 0 table195.total :=
   (batch ok_j196r0)
 def j197r0 : List Plan := [
@@ -4350,7 +4550,7 @@ def j197r0 : List Plan := [
   [(161460066,0),(169533069,0),(196255718,18274202400000),(206068503,18033698600001180263014000011801130140000117996301400001179863014000011797630140000117966301400001179613014000011795630140000117951301400001179463014000011794130140000117936301400001),(250000000,0)],
   [(161460066,0),(178009722,0),(250000000,0)]]
 
-theorem ok_j197r0 : segment phase table196 table197 197 6 0 j197r0 = true := by decide +kernel
+theorem ok_j197r0 : segment phase table196 table197 197 6 0 j197r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level197 : RangeOK phase table196 table197 197 0 table196.total :=
   (batch ok_j197r0)
 def j198r0 : List Plan := [
@@ -4361,7 +4561,7 @@ def j198r0 : List Plan := [
   [(161460066,0),(169533069,0),(196255718,18374202400000),(206068503,18133698600001181113014000011809130140000118076301400001180613014000011805130140000118041301400001180313014000011802630140000118021301400001180163014000011801130140000118006301400001),(250000000,0)],
   [(161460066,0),(178009722,0),(250000000,0)]]
 
-theorem ok_j198r0 : segment phase table197 table198 198 6 0 j198r0 = true := by decide +kernel
+theorem ok_j198r0 : segment phase table197 table198 198 6 0 j198r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level198 : RangeOK phase table197 table198 198 0 table197.total :=
   (batch ok_j198r0)
 def j199r0 : List Plan := [
@@ -4371,7 +4571,7 @@ def j199r0 : List Plan := [
   [(161460066,0),(178009722,0),(196255718,18397912600000),(206068503,182336986000011820630140000118181301400001181613014000011814630140000118131301400001181213014000011811130140000118106301400001181013014000011809630140000118091301400001),(250000000,0)],
   [(169533069,0),(250000000,0)]]
 
-theorem ok_j199r0 : segment phase table198 table199 199 5 0 j199r0 = true := by decide +kernel
+theorem ok_j199r0 : segment phase table198 table199 199 5 0 j199r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level199 : RangeOK phase table198 table199 199 0 table198.total :=
   (batch ok_j199r0)
 def j200r0 : List Plan := [
@@ -4382,7 +4582,7 @@ def j200r0 : List Plan := [
   [(169533069,0),(178009722,0),(186910208,1849791260000118482087400001),(250000000,0)],
   [(169533069,0),(250000000,0)]]
 
-theorem ok_j200r0 : segment phase table199 table200 200 6 0 j200r0 = true := by decide +kernel
+theorem ok_j200r0 : segment phase table199 table200 200 6 0 j200r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level200 : RangeOK phase table199 table200 200 0 table199.total :=
   (batch ok_j200r0)
 def j201r0 : List Plan := [
@@ -4393,7 +4593,7 @@ def j201r0 : List Plan := [
   [(169533069,0),(178009722,0),(186910208,1859791260000118552087400001),(250000000,0)],
   [(169533069,0),(250000000,0)]]
 
-theorem ok_j201r0 : segment phase table200 table201 201 6 0 j201r0 = true := by decide +kernel
+theorem ok_j201r0 : segment phase table200 table201 201 6 0 j201r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level201 : RangeOK phase table200 table201 201 0 table200.total :=
   (batch ok_j201r0)
 def j202r0 : List Plan := [
@@ -4404,7 +4604,7 @@ def j202r0 : List Plan := [
   [(169533069,0),(178009722,0),(186910208,18636020800001),(250000000,0)],
   [(169533069,0),(250000000,0)]]
 
-theorem ok_j202r0 : segment phase table201 table202 202 6 0 j202r0 = true := by decide +kernel
+theorem ok_j202r0 : segment phase table201 table202 202 6 0 j202r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level202 : RangeOK phase table201 table202 202 0 table201.total :=
   (batch ok_j202r0)
 def j203r0 : List Plan := [
@@ -4414,7 +4614,7 @@ def j203r0 : List Plan := [
   [(161460066,0),(178009722,0),(216371928,187979126000011879770770000118797491300001187972706000011879704560000118796816200001187965823000011879634390000118796100800001187958530000011879560030000118795342700001187950800000011879481220000118794539200001187942608000011879397700000118793687700001187933927000011879309190000118792785300001187924727000011879215400000118791829000001187914977000011879115990000118790815500001187904644000011879010640000118789741400001187893693000011878898990000118788603100001187882088000011878780670000118787396800001187869789000011878655280000118786118400001187856755000011878522400000118784763600001187842942000011878381560000118783327700001187828303000011878232320000118781806100001187812789000011878074140000118780193400001187796347000011877906510000118778484400001187778923000011877728870000118776673300001187760458000011877540610000118774753900001187740889000011877341090000118772719700001187720150000011877129650000118770564000001187698172000011876905580000118768279500001187674880000011876668100000118765858300001187650195000011876416430000118763292400001187624035000011876149720000118760573200001187596311000011875867060000118757691300001187566929000011875567500000118754637200001187535791000011875250040000118751400600001187502793000011874913610000118747970500001187467822000011874557060000118744335300001187430759000011874179190000118740482800001187391481000011873778730000118736400000001187349856000011873354350000118732073200001187305742000011872904590000118727487700001187258991000011872427950000118722628200001187209446000011871922810000118717478100001187156939000011871387480000118712020200001187101293000011870820150000118706236000001187042321000011870218910000118700106100001186979824000011869581720000118693609700001186913591000011868906450000118686725100001186843399000011868190820000118679428900001186769012000011867432410000118671696600001186690178000011866628660000118663502100001186606632000011865776880000118654817800001186518092000011864874180000118645614400001186424259000011863917510000118635860800001186324817000011862903660000118625524100001186219430000011861829190000118614569500001186107744000011860690510000118602960200001185989382000011859483760000118590656900001185863945000011858204880000118577618200001185731010000011856849550000118563800000001185590128000011855413200000118549155900001185440825000011853891000000118533636400001185282597000011852277800000118517189200001185114911000011850568170000118499758800001184937201000011848756340000118481286400001184748868000011846836210000118461709900001184549277000011844801300000118440963200001184337756000011842644760000118418976400001184113592000011840359310000118395675300001183876027000011837937240000118370981300001183624262000011835370390000118344811200001183357447000011832650110000118317076800001183074683000011829767210000118287684500001182775017000011826711990000118256535200001182457437000011823474130000118223523900001),(250000000,0)],
   [(169533069,0),(178009722,0),(186910208,0),(250000000,0)]]
 
-theorem ok_j203r0 : segment phase table202 table203 203 5 0 j203r0 = true := by decide +kernel
+theorem ok_j203r0 : segment phase table202 table203 203 5 0 j203r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level203 : RangeOK phase table202 table203 203 0 table202.total :=
   (batch ok_j203r0)
 def j204r0 : List Plan := [
@@ -4424,7 +4624,7 @@ def j204r0 : List Plan := [
   [(161460066,0),(178009722,0),(216371928,18897912600001188947749000011888642670000118878147600001188699370000011886179430000118853719000001188457105000011883776820000118829891600001188220802000011881433340000118806650700001187990316000011879147550000118783981900001187765503000011876918020000118761871000001187546223000011874743360000118740304300001187332340000011872622220000118719268400001187123721000011870553290000118698750300001186920238000011868535290000118678737200001186721762000011866566950000118659216600001186528171000011864647060000118640176600001186339346000011862774430000118621605200001186155169000011860947890000118603490900001185975524000011859166300000118585822400001185800301000011857428570000118568588800001185629390000011855733600000118551779300001185462686000011854080350000118535383600001185300085000011852467790000118519391400001185141486000011850894920000118503792800001184986791000011849360770000118488578200001184835903000011847864370000118473738000001184688729000011846404810000118459263200001184545179000011844981180000118445144600001184405160000011843592570000118431373400001184268588000011842238150000118417941300001184135378000011840917070000118404839700001184005446000011839628500000118392060600001183878712000011838371650000118379596100001183755098000011837145730000118367438300001183634526000011835949990000118355579900001183516923000011834783690000118344013300001183402214000011833646080000118332731300001183290327000011832536470000118321727100001183181195000011831454180000118310993700001183074749000011830398520000118300524400001182970923000011829368850000118290312900001182869652000011828364520000118280352700001),(250000000,0)],
   [(169533069,0),(186910208,0),(250000000,0)]]
 
-theorem ok_j204r0 : segment phase table203 table204 204 5 0 j204r0 = true := by decide +kernel
+theorem ok_j204r0 : segment phase table203 table204 204 5 0 j204r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level204 : RangeOK phase table203 table204 204 0 table203.total :=
   (batch ok_j204r0)
 def j205r0 : List Plan := [
@@ -4434,7 +4634,7 @@ def j205r0 : List Plan := [
   [(169533069,0),(178009722,0),(196255718,18997912600000),(206068503,18833698600001187763014000011872630140000118696301400001186813014000011867130140000118666301400001),(250000000,0)],
   [(169533069,0),(186910208,0),(250000000,0)]]
 
-theorem ok_j205r0 : segment phase table204 table205 205 5 0 j205r0 = true := by decide +kernel
+theorem ok_j205r0 : segment phase table204 table205 205 5 0 j205r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level205 : RangeOK phase table204 table205 205 0 table204.total :=
   (batch ok_j205r0)
 def j206r0 : List Plan := [
@@ -4445,7 +4645,7 @@ def j206r0 : List Plan := [
   [(169533069,0),(186910208,0),(196255718,1901780820000119002191800001),(250000000,0)],
   [(169533069,0),(186910208,0),(250000000,0)]]
 
-theorem ok_j206r0 : segment phase table205 table206 206 6 0 j206r0 = true := by decide +kernel
+theorem ok_j206r0 : segment phase table205 table206 206 6 0 j206r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level206 : RangeOK phase table205 table206 206 0 table205.total :=
   (batch ok_j206r0)
 def j207r0 : List Plan := [
@@ -4455,7 +4655,7 @@ def j207r0 : List Plan := [
   [(169533069,0),(178009722,0),(206068503,19197912600000),(216371928,18945383500001189396165000011892961650000118924616500001189196165000011891461650000118909616500001),(250000000,0)],
   [(169533069,0),(186910208,0),(250000000,0)]]
 
-theorem ok_j207r0 : segment phase table206 table207 207 5 0 j207r0 = true := by decide +kernel
+theorem ok_j207r0 : segment phase table206 table207 207 5 0 j207r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level207 : RangeOK phase table206 table207 207 0 table206.total :=
   (batch ok_j207r0)
 def j208r0 : List Plan := [
@@ -4465,7 +4665,7 @@ def j208r0 : List Plan := [
   [(169533069,0),(186910208,0),(206068503,19217808200000),(216371928,190453835000011902961650000119014616500001190046165000011899461650000118989616500001189846165000011897961650000118974616500001),(250000000,0)],
   [(178009722,0),(250000000,0)]]
 
-theorem ok_j208r0 : segment phase table207 table208 208 5 0 j208r0 = true := by decide +kernel
+theorem ok_j208r0 : segment phase table207 table208 208 5 0 j208r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level208 : RangeOK phase table207 table208 208 0 table207.total :=
   (batch ok_j208r0)
 def j209r0 : List Plan := [
@@ -4475,7 +4675,7 @@ def j209r0 : List Plan := [
   [(169533069,0),(186910208,0),(206068503,19317808200000),(216371928,19145383500001191346165000011910961650000119089616500001190746165000011906461650000119054616500001190496165000011904461650000119039616500001),(250000000,0)],
   [(178009722,0),(250000000,0)]]
 
-theorem ok_j209r0 : segment phase table208 table209 209 5 0 j209r0 = true := by decide +kernel
+theorem ok_j209r0 : segment phase table208 table209 209 5 0 j209r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level209 : RangeOK phase table208 table209 209 0 table208.total :=
   (batch ok_j209r0)
 def j210r0 : List Plan := [
@@ -4485,7 +4685,7 @@ def j210r0 : List Plan := [
   [(169533069,0),(186910208,0),(206068503,19417808200000),(216371928,192453835000011921961650000119194616500001191746165000011915961650000119149616500001191396165000011913461650000119129616500001),(250000000,0)],
   [(178009722,0),(186910208,0),(250000000,0)]]
 
-theorem ok_j210r0 : segment phase table209 table210 210 5 0 j210r0 = true := by decide +kernel
+theorem ok_j210r0 : segment phase table209 table210 210 5 0 j210r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level210 : RangeOK phase table209 table210 210 0 table209.total :=
   (batch ok_j210r0)
 def j211r0 : List Plan := [
@@ -4495,7 +4695,7 @@ def j211r0 : List Plan := [
   [(169533069,0),(186910208,0),(196255718,195178082000001943719180000119357191800001),(250000000,0)],
   [(178009722,0),(186910208,0),(250000000,0)]]
 
-theorem ok_j211r0 : segment phase table210 table211 211 5 0 j211r0 = true := by decide +kernel
+theorem ok_j211r0 : segment phase table210 table211 211 5 0 j211r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level211 : RangeOK phase table210 table211 211 0 table210.total :=
   (batch ok_j211r0)
 def j212r0 : List Plan := [
@@ -4505,7 +4705,7 @@ def j212r0 : List Plan := [
   [(178009722,0),(186910208,0),(196255718,19570571800000),(206068503,1953369860000119526301400001),(250000000,0)],
   [(178009722,0),(196255718,0),(250000000,0)]]
 
-theorem ok_j212r0 : segment phase table211 table212 212 5 0 j212r0 = true := by decide +kernel
+theorem ok_j212r0 : segment phase table211 table212 212 5 0 j212r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level212 : RangeOK phase table211 table212 212 0 table211.total :=
   (batch ok_j212r0)
 def j213r0 : List Plan := [
@@ -4515,7 +4715,7 @@ def j213r0 : List Plan := [
   [(178009722,0),(186910208,0),(196255718,19570571800000),(206068503,196336986000011961130140000119596301400001),(250000000,0)],
   [(178009722,0),(196255718,0),(250000000,0)]]
 
-theorem ok_j213r0 : segment phase table212 table213 213 5 0 j213r0 = true := by decide +kernel
+theorem ok_j213r0 : segment phase table212 table213 213 5 0 j213r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level213 : RangeOK phase table212 table213 213 0 table212.total :=
   (batch ok_j213r0)
 def j214r0 : List Plan := [
@@ -4525,7 +4725,7 @@ def j214r0 : List Plan := [
   [(178009722,0),(186910208,0),(196255718,0),(206068503,197336986000011967630140000119661301400001),(250000000,0)],
   [(178009722,0),(196255718,0),(250000000,0)]]
 
-theorem ok_j214r0 : segment phase table213 table214 214 5 0 j214r0 = true := by decide +kernel
+theorem ok_j214r0 : segment phase table213 table214 214 5 0 j214r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level214 : RangeOK phase table213 table214 214 0 table213.total :=
   (batch ok_j214r0)
 def j215r0 : List Plan := [
@@ -4535,7 +4735,7 @@ def j215r0 : List Plan := [
   [(178009722,0),(196255718,0),(206068503,198336986000011977130140000119751301400001),(250000000,0)],
   [(178009722,0),(196255718,0),(250000000,0)]]
 
-theorem ok_j215r0 : segment phase table214 table215 215 5 0 j215r0 = true := by decide +kernel
+theorem ok_j215r0 : segment phase table214 table215 215 5 0 j215r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level215 : RangeOK phase table214 table215 215 0 table214.total :=
   (batch ok_j215r0)
 def j216r0 : List Plan := [
@@ -4545,7 +4745,7 @@ def j216r0 : List Plan := [
   [(178009722,0),(196255718,0),(206068503,199336986000011984130140000119816301400001),(250000000,0)],
   [(178009722,0),(196255718,0),(250000000,0)]]
 
-theorem ok_j216r0 : segment phase table215 table216 216 5 0 j216r0 = true := by decide +kernel
+theorem ok_j216r0 : segment phase table215 table216 216 5 0 j216r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level216 : RangeOK phase table215 table216 216 0 table215.total :=
   (batch ok_j216r0)
 def j217r0 : List Plan := [
@@ -4555,7 +4755,7 @@ def j217r0 : List Plan := [
   [(178009722,0),(196255718,0),(206068503,200336986000011990630140000119881301400001),(250000000,0)],
   [(178009722,0),(196255718,0),(250000000,0)]]
 
-theorem ok_j217r0 : segment phase table216 table217 217 5 0 j217r0 = true := by decide +kernel
+theorem ok_j217r0 : segment phase table216 table217 217 5 0 j217r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level217 : RangeOK phase table216 table217 217 0 table216.total :=
   (batch ok_j217r0)
 def j218r0 : List Plan := [
@@ -4564,7 +4764,7 @@ def j218r0 : List Plan := [
   [(178009722,0),(186910208,0),(216371928,20217808200000),(227190524,199526527000011992734730000119907347300001198873473000011987234730000119857347300001198473473000011983734730000119827347300001198223473000011981734730000119812347300001198073473000011980234730000119797347300001),(250000000,0)],
   [(178009722,0),(196255718,0),(250000000,0)]]
 
-theorem ok_j218r0 : segment phase table217 table218 218 4 0 j218r0 = true := by decide +kernel
+theorem ok_j218r0 : segment phase table217 table218 218 4 0 j218r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level218 : RangeOK phase table217 table218 218 0 table217.total :=
   (batch ok_j218r0)
 def j219r0 : List Plan := [
@@ -4573,7 +4773,7 @@ def j219r0 : List Plan := [
   [(178009722,0),(186910208,0),(216371928,20317808200000),(227190524,2005265270000120042347300001200123473000011998734730000119967347300001199523473000011993734730000119927347300001199173473000011990734730000119902347300001198973473000011989234730000119887347300001),(250000000,0)],
   [(178009722,0),(196255718,0),(250000000,0)]]
 
-theorem ok_j219r0 : segment phase table218 table219 219 4 0 j219r0 = true := by decide +kernel
+theorem ok_j219r0 : segment phase table218 table219 219 4 0 j219r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level219 : RangeOK phase table218 table219 219 0 table218.total :=
   (batch ok_j219r0)
 def j220r0 : List Plan := [
@@ -4582,7 +4782,7 @@ def j220r0 : List Plan := [
   [(178009722,0),(196255718,0),(206068503,20333698600000),(216371928,20245383500001202246165000012019961650000120189616500001),(250000000,0)],
   [(186910208,0),(196255718,0),(250000000,0)]]
 
-theorem ok_j220r0 : segment phase table219 table220 220 4 0 j220r0 = true := by decide +kernel
+theorem ok_j220r0 : segment phase table219 table220 220 4 0 j220r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level220 : RangeOK phase table219 table220 220 0 table219.total :=
   (batch ok_j220r0)
 def j221r0 : List Plan := [
@@ -4591,7 +4791,7 @@ def j221r0 : List Plan := [
   [(178009722,0),(196255718,0),(206068503,20433698600000),(216371928,20345383500001203196165000012028961650000120279616500001),(250000000,0)],
   [(186910208,0),(196255718,0),(250000000,0)]]
 
-theorem ok_j221r0 : segment phase table220 table221 221 4 0 j221r0 = true := by decide +kernel
+theorem ok_j221r0 : segment phase table220 table221 221 4 0 j221r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level221 : RangeOK phase table220 table221 221 0 table220.total :=
   (batch ok_j221r0)
 def j222r0 : List Plan := [
@@ -4600,7 +4800,7 @@ def j222r0 : List Plan := [
   [(178009722,0),(196255718,0),(206068503,20533698600000),(216371928,20445383500001203996165000012035961650000120344616500001),(250000000,0)],
   [(186910208,0),(196255718,0),(250000000,0)]]
 
-theorem ok_j222r0 : segment phase table221 table222 222 4 0 j222r0 = true := by decide +kernel
+theorem ok_j222r0 : segment phase table221 table222 222 4 0 j222r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level222 : RangeOK phase table221 table222 222 0 table221.total :=
   (batch ok_j222r0)
 def j223r0 : List Plan := [
@@ -4609,7 +4809,7 @@ def j223r0 : List Plan := [
   [(178009722,0),(196255718,0),(206068503,20551850300000),(216371928,20545383500001204746165000012042961650000120414616500001),(250000000,0)],
   [(186910208,0),(196255718,0),(206068503,0),(250000000,0)]]
 
-theorem ok_j223r0 : segment phase table222 table223 223 4 0 j223r0 = true := by decide +kernel
+theorem ok_j223r0 : segment phase table222 table223 223 4 0 j223r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level223 : RangeOK phase table222 table223 223 0 table222.total :=
   (batch ok_j223r0)
 def j224r0 : List Plan := [
@@ -4618,7 +4818,7 @@ def j224r0 : List Plan := [
   [(186910208,0),(196255718,0),(206068503,20551850300000),(216371928,20645383500001205646165000012051461650000120499616500001),(250000000,0)],
   [(186910208,0),(206068503,0),(250000000,0)]]
 
-theorem ok_j224r0 : segment phase table223 table224 224 4 0 j224r0 = true := by decide +kernel
+theorem ok_j224r0 : segment phase table223 table224 224 4 0 j224r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level224 : RangeOK phase table223 table224 224 0 table223.total :=
   (batch ok_j224r0)
 def j225r0 : List Plan := [
@@ -4627,7 +4827,7 @@ def j225r0 : List Plan := [
   [(186910208,0),(196255718,0),(206068503,20551850300000),(216371928,20745383500001206396165000012058461650000120569616500001),(250000000,0)],
   [(186910208,0),(206068503,0),(250000000,0)]]
 
-theorem ok_j225r0 : segment phase table224 table225 225 4 0 j225r0 = true := by decide +kernel
+theorem ok_j225r0 : segment phase table224 table225 225 4 0 j225r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level225 : RangeOK phase table224 table225 225 0 table224.total :=
   (batch ok_j225r0)
 def j226r0 : List Plan := [
@@ -4635,7 +4835,7 @@ def j226r0 : List Plan := [
   [(178009722,0),(196255718,0),(227190524,20933698600000),(238550050,206552853000012064971470000120639714700001206347147000012062971470000120624714700001206197147000012061471470000120609714700001206047147000012059971470000120594714700001205897147000012058471470000120579714700001205747147000012056971470000120564714700001205597147000012055471470000120549714700001),(250000000,0)],
   [(186910208,0),(206068503,0),(250000000,0)]]
 
-theorem ok_j226r0 : segment phase table225 table226 226 3 0 j226r0 = true := by decide +kernel
+theorem ok_j226r0 : segment phase table225 table226 226 3 0 j226r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level226 : RangeOK phase table225 table226 226 0 table225.total :=
   (batch ok_j226r0)
 def j227r0 : List Plan := [
@@ -4643,7 +4843,7 @@ def j227r0 : List Plan := [
   [(186910208,0),(196255718,0),(227190524,21033698600000),(238550050,2075528530000120749714700001207397147000012072971470000120719714700001207097147000012069971470000120694714700001206897147000012068471470000120679714700001206747147000012066971470000120664714700001206597147000012065471470000120649714700001),(250000000,0)],
   [(186910208,0),(206068503,0),(250000000,0)]]
 
-theorem ok_j227r0 : segment phase table226 table227 227 3 0 j227r0 = true := by decide +kernel
+theorem ok_j227r0 : segment phase table226 table227 227 3 0 j227r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level227 : RangeOK phase table226 table227 227 0 table226.total :=
   (batch ok_j227r0)
 def j228r0 : List Plan := [
@@ -4651,7 +4851,7 @@ def j228r0 : List Plan := [
   [(186910208,0),(196255718,0),(227190524,21133698600000),(238550050,2085528530000120849714700001208347147000012081971470000120809714700001207997147000012078971470000120779714700001207747147000012076971470000120764714700001207597147000012075471470000120749714700001),(250000000,0)],
   [(186910208,0),(206068503,0),(250000000,0)]]
 
-theorem ok_j228r0 : segment phase table227 table228 228 3 0 j228r0 = true := by decide +kernel
+theorem ok_j228r0 : segment phase table227 table228 228 3 0 j228r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level228 : RangeOK phase table227 table228 228 0 table227.total :=
   (batch ok_j228r0)
 def j229r0 : List Plan := [
@@ -4660,7 +4860,7 @@ def j229r0 : List Plan := [
   [(186910208,0),(206068503,0),(216371928,21145383500000),(227190524,2105265270000121017347300001209773473000012095734730000120947347300001),(250000000,0)],
   [(196255718,0),(250000000,0)]]
 
-theorem ok_j229r0 : segment phase table228 table229 229 4 0 j229r0 = true := by decide +kernel
+theorem ok_j229r0 : segment phase table228 table229 229 4 0 j229r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level229 : RangeOK phase table228 table229 229 0 table228.total :=
   (batch ok_j229r0)
 def j230r0 : List Plan := [
@@ -4669,7 +4869,7 @@ def j230r0 : List Plan := [
   [(186910208,0),(206068503,0),(216371928,21245383500000),(227190524,2115265270000121112347300001210673473000012104734730000121037347300001),(250000000,0)],
   [(196255718,0),(250000000,0)]]
 
-theorem ok_j230r0 : segment phase table229 table230 230 4 0 j230r0 = true := by decide +kernel
+theorem ok_j230r0 : segment phase table229 table230 230 4 0 j230r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level230 : RangeOK phase table229 table230 230 0 table229.total :=
   (batch ok_j230r0)
 def j231r0 : List Plan := [
@@ -4678,7 +4878,7 @@ def j231r0 : List Plan := [
   [(186910208,0),(206068503,0),(216371928,2134538350000121304616500001),(250000000,0)],
   [(196255718,0),(250000000,0)]]
 
-theorem ok_j231r0 : segment phase table230 table231 231 4 0 j231r0 = true := by decide +kernel
+theorem ok_j231r0 : segment phase table230 table231 231 4 0 j231r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level231 : RangeOK phase table230 table231 231 0 table230.total :=
   (batch ok_j231r0)
 def j232r0 : List Plan := [
@@ -4687,7 +4887,7 @@ def j232r0 : List Plan := [
   [(196255718,0),(206068503,0),(216371928,2144538350000121374616500001),(250000000,0)],
   [(196255718,0),(250000000,0)]]
 
-theorem ok_j232r0 : segment phase table231 table232 232 4 0 j232r0 = true := by decide +kernel
+theorem ok_j232r0 : segment phase table231 table232 232 4 0 j232r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level232 : RangeOK phase table231 table232 232 0 table231.total :=
   (batch ok_j232r0)
 def j233r0 : List Plan := [
@@ -4696,7 +4896,7 @@ def j233r0 : List Plan := [
   [(196255718,0),(206068503,0),(216371928,2154538350000121434616500001),(250000000,0)],
   [(196255718,0),(250000000,0)]]
 
-theorem ok_j233r0 : segment phase table232 table233 233 4 0 j233r0 = true := by decide +kernel
+theorem ok_j233r0 : segment phase table232 table233 233 4 0 j233r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level233 : RangeOK phase table232 table233 233 0 table232.total :=
   (batch ok_j233r0)
 def j234r0 : List Plan := [
@@ -4705,7 +4905,7 @@ def j234r0 : List Plan := [
   [(196255718,0),(206068503,0),(216371928,2158219280000121529616500001),(250000000,0)],
   [(196255718,0),(250000000,0)]]
 
-theorem ok_j234r0 : segment phase table233 table234 234 4 0 j234r0 = true := by decide +kernel
+theorem ok_j234r0 : segment phase table233 table234 234 4 0 j234r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level234 : RangeOK phase table233 table234 234 0 table233.total :=
   (batch ok_j234r0)
 def j235r0 : List Plan := [
@@ -4713,7 +4913,7 @@ def j235r0 : List Plan := [
   [(186910208,0),(206068503,0),(227190524,21745383500000),(238550050,21555285300001215347147000012149971470000121479714700001214647147000012145471470000121449714700001),(250000000,0)],
   [(196255718,0),(206068503,0),(216371928,0),(250000000,0)]]
 
-theorem ok_j235r0 : segment phase table234 table235 235 3 0 j235r0 = true := by decide +kernel
+theorem ok_j235r0 : segment phase table234 table235 235 3 0 j235r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level235 : RangeOK phase table234 table235 235 0 table234.total :=
   (batch ok_j235r0)
 def j236r0 : List Plan := [
@@ -4721,7 +4921,7 @@ def j236r0 : List Plan := [
   [(196255718,0),(206068503,0),(227190524,21845383500000),(238550050,21655285300001216447147000012160471470000121579714700001215647147000012155471470000121549714700001),(250000000,0)],
   [(196255718,0),(250000000,0)]]
 
-theorem ok_j236r0 : segment phase table235 table236 236 3 0 j236r0 = true := by decide +kernel
+theorem ok_j236r0 : segment phase table235 table236 236 3 0 j236r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level236 : RangeOK phase table235 table236 236 0 table235.total :=
   (batch ok_j236r0)
 def j237r0 : List Plan := [
@@ -4729,7 +4929,7 @@ def j237r0 : List Plan := [
   [(196255718,0),(206068503,0),(227190524,21945383500000),(238550050,217552853000012170971470000121679714700001216647147000012165471470000121649714700001),(250000000,0)],
   [(196255718,0),(216371928,0),(250000000,0)]]
 
-theorem ok_j237r0 : segment phase table236 table237 237 3 0 j237r0 = true := by decide +kernel
+theorem ok_j237r0 : segment phase table236 table237 237 3 0 j237r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level237 : RangeOK phase table236 table237 237 0 table236.total :=
   (batch ok_j237r0)
 def j238r0 : List Plan := [
@@ -4737,7 +4937,7 @@ def j238r0 : List Plan := [
   [(196255718,0),(206068503,0),(227190524,22045383500000),(238550050,218552853000012181971470000121784714700001217647147000012175471470000121749714700001),(250000000,0)],
   [(196255718,0),(216371928,0),(250000000,0)]]
 
-theorem ok_j238r0 : segment phase table237 table238 238 3 0 j238r0 = true := by decide +kernel
+theorem ok_j238r0 : segment phase table237 table238 238 3 0 j238r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level238 : RangeOK phase table237 table238 238 0 table237.total :=
   (batch ok_j238r0)
 def j239r0 : List Plan := [
@@ -4745,7 +4945,7 @@ def j239r0 : List Plan := [
   [(196255718,0),(206068503,0),(216371928,0),(227190524,22052652700000),(238550050,219552853000012192471470000121884714700001218647147000012185471470000121849714700001),(250000000,0)],
   [(196255718,0),(216371928,0),(250000000,0)]]
 
-theorem ok_j239r0 : segment phase table238 table239 239 3 0 j239r0 = true := by decide +kernel
+theorem ok_j239r0 : segment phase table238 table239 239 3 0 j239r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level239 : RangeOK phase table238 table239 239 0 table238.total :=
   (batch ok_j239r0)
 def j240r0 : List Plan := [
@@ -4753,7 +4953,7 @@ def j240r0 : List Plan := [
   [(196255718,0),(216371928,0),(227190524,22152652700000),(238550050,2205528530000122019714700001219797147000012195971470000121949714700001),(250000000,0)],
   [(196255718,0),(216371928,0),(250000000,0)]]
 
-theorem ok_j240r0 : segment phase table239 table240 240 3 0 j240r0 = true := by decide +kernel
+theorem ok_j240r0 : segment phase table239 table240 240 3 0 j240r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level240 : RangeOK phase table239 table240 240 0 table239.total :=
   (batch ok_j240r0)
 def j241r0 : List Plan := [
@@ -4761,7 +4961,7 @@ def j241r0 : List Plan := [
   [(196255718,0),(216371928,0),(227190524,22252652700000),(238550050,2215528530000122124714700001220797147000012205971470000122049714700001),(250000000,0)],
   [(206068503,0),(250000000,0)]]
 
-theorem ok_j241r0 : segment phase table240 table241 241 3 0 j241r0 = true := by decide +kernel
+theorem ok_j241r0 : segment phase table240 table241 241 3 0 j241r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level241 : RangeOK phase table240 table241 241 0 table240.total :=
   (batch ok_j241r0)
 def j242r0 : List Plan := [
@@ -4769,7 +4969,7 @@ def j242r0 : List Plan := [
   [(196255718,0),(216371928,0),(227190524,22352652700000),(238550050,2225528530000122239714700001221847147000012215971470000122149714700001),(250000000,0)],
   [(206068503,0),(250000000,0)]]
 
-theorem ok_j242r0 : segment phase table241 table242 242 3 0 j242r0 = true := by decide +kernel
+theorem ok_j242r0 : segment phase table241 table242 242 3 0 j242r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level242 : RangeOK phase table241 table242 242 0 table241.total :=
   (batch ok_j242r0)
 def j243r0 : List Plan := [
@@ -4777,7 +4977,7 @@ def j243r0 : List Plan := [
   [(196255718,0),(216371928,0),(227190524,22452652700000),(238550050,2235528530000122349714700001222847147000012225971470000122249714700001),(250000000,0)],
   [(206068503,0),(216371928,0),(250000000,0)]]
 
-theorem ok_j243r0 : segment phase table242 table243 243 3 0 j243r0 = true := by decide +kernel
+theorem ok_j243r0 : segment phase table242 table243 243 3 0 j243r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level243 : RangeOK phase table242 table243 243 0 table242.total :=
   (batch ok_j243r0)
 def j244r0 : List Plan := [
@@ -4785,7 +4985,7 @@ def j244r0 : List Plan := [
   [(196255718,0),(216371928,0),(227190524,22552652700000),(238550050,22455285300001223897147000012235971470000122349714700001),(250000000,0)],
   [(206068503,0),(216371928,0),(250000000,0)]]
 
-theorem ok_j244r0 : segment phase table243 table244 244 3 0 j244r0 = true := by decide +kernel
+theorem ok_j244r0 : segment phase table243 table244 244 3 0 j244r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level244 : RangeOK phase table243 table244 244 0 table243.total :=
   (batch ok_j244r0)
 def j245r0 : List Plan := [
@@ -4793,7 +4993,7 @@ def j245r0 : List Plan := [
   [(196255718,0),(216371928,0),(227190524,22652652700000),(238550050,22555285300001224897147000012245971470000122449714700001),(250000000,0)],
   [(206068503,0),(227190524,0),(250000000,0)]]
 
-theorem ok_j245r0 : segment phase table244 table245 245 3 0 j245r0 = true := by decide +kernel
+theorem ok_j245r0 : segment phase table244 table245 245 3 0 j245r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level245 : RangeOK phase table244 table245 245 0 table244.total :=
   (batch ok_j245r0)
 def j246r0 : List Plan := [
@@ -4801,7 +5001,7 @@ def j246r0 : List Plan := [
   [(206068503,0),(216371928,0),(227190524,22664052400000),(238550050,22655285300001226097147000012256471470000122549714700001),(250000000,0)],
   [(206068503,0),(227190524,0),(250000000,0)]]
 
-theorem ok_j246r0 : segment phase table245 table246 246 3 0 j246r0 = true := by decide +kernel
+theorem ok_j246r0 : segment phase table245 table246 246 3 0 j246r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level246 : RangeOK phase table245 table246 246 0 table245.total :=
   (batch ok_j246r0)
 def j247r0 : List Plan := [
@@ -4809,7 +5009,7 @@ def j247r0 : List Plan := [
   [(206068503,0),(216371928,0),(227190524,22664052400000),(238550050,22755285300001227197147000012266471470000122649714700001),(250000000,0)],
   [(206068503,0),(227190524,0),(250000000,0)]]
 
-theorem ok_j247r0 : segment phase table246 table247 247 3 0 j247r0 = true := by decide +kernel
+theorem ok_j247r0 : segment phase table246 table247 247 3 0 j247r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level247 : RangeOK phase table246 table247 247 0 table246.total :=
   (batch ok_j247r0)
 def j248r0 : List Plan := [
@@ -4817,7 +5017,7 @@ def j248r0 : List Plan := [
   [(206068503,0),(216371928,0),(227190524,22664052400000),(238550050,22855285300001228447147000012276971470000122749714700001),(250000000,0)],
   [(206068503,0),(227190524,0),(250000000,0)]]
 
-theorem ok_j248r0 : segment phase table247 table248 248 3 0 j248r0 = true := by decide +kernel
+theorem ok_j248r0 : segment phase table247 table248 248 3 0 j248r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level248 : RangeOK phase table247 table248 248 0 table247.total :=
   (batch ok_j248r0)
 def j249r0 : List Plan := [
@@ -4825,7 +5025,7 @@ def j249r0 : List Plan := [
   [(206068503,0),(216371928,0),(227190524,0),(238550050,229552853000012286971470000122849714700001),(250000000,0)],
   [(206068503,0),(227190524,0),(250000000,0)]]
 
-theorem ok_j249r0 : segment phase table248 table249 249 3 0 j249r0 = true := by decide +kernel
+theorem ok_j249r0 : segment phase table248 table249 249 3 0 j249r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level249 : RangeOK phase table248 table249 249 0 table248.total :=
   (batch ok_j249r0)
 def j250r0 : List Plan := [
@@ -4833,7 +5033,7 @@ def j250r0 : List Plan := [
   [(206068503,0),(227190524,0),(238550050,230552853000012297471470000122949714700001),(250000000,0)],
   [(206068503,0),(227190524,0),(250000000,0)]]
 
-theorem ok_j250r0 : segment phase table249 table250 250 3 0 j250r0 = true := by decide +kernel
+theorem ok_j250r0 : segment phase table249 table250 250 3 0 j250r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level250 : RangeOK phase table249 table250 250 0 table249.total :=
   (batch ok_j250r0)
 def j251r0 : List Plan := [
@@ -4841,7 +5041,7 @@ def j251r0 : List Plan := [
   [(206068503,0),(227190524,0),(238550050,231552853000012307471470000123049714700001),(250000000,0)],
   [(206068503,0),(227190524,0),(250000000,0)]]
 
-theorem ok_j251r0 : segment phase table250 table251 251 3 0 j251r0 = true := by decide +kernel
+theorem ok_j251r0 : segment phase table250 table251 251 3 0 j251r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level251 : RangeOK phase table250 table251 251 0 table250.total :=
   (batch ok_j251r0)
 def j252r0 : List Plan := [
@@ -4849,7 +5049,7 @@ def j252r0 : List Plan := [
   [(206068503,0),(227190524,0),(238550050,232552853000012317971470000123149714700001),(250000000,0)],
   [(206068503,0),(227190524,0),(250000000,0)]]
 
-theorem ok_j252r0 : segment phase table251 table252 252 3 0 j252r0 = true := by decide +kernel
+theorem ok_j252r0 : segment phase table251 table252 252 3 0 j252r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level252 : RangeOK phase table251 table252 252 0 table251.total :=
   (batch ok_j252r0)
 def j253r0 : List Plan := [
@@ -4857,7 +5057,7 @@ def j253r0 : List Plan := [
   [(206068503,0),(227190524,0),(238550050,233552853000012328971470000123249714700001),(250000000,0)],
   [(206068503,0),(227190524,0),(250000000,0)]]
 
-theorem ok_j253r0 : segment phase table252 table253 253 3 0 j253r0 = true := by decide +kernel
+theorem ok_j253r0 : segment phase table252 table253 253 3 0 j253r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level253 : RangeOK phase table252 table253 253 0 table252.total :=
   (batch ok_j253r0)
 def j254r0 : List Plan := [
@@ -4865,7 +5065,7 @@ def j254r0 : List Plan := [
   [(206068503,0),(227190524,0),(238550050,234552853000012339971470000123349714700001),(250000000,0)],
   [(206068503,0),(227190524,0),(250000000,0)]]
 
-theorem ok_j254r0 : segment phase table253 table254 254 3 0 j254r0 = true := by decide +kernel
+theorem ok_j254r0 : segment phase table253 table254 254 3 0 j254r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level254 : RangeOK phase table253 table254 254 0 table253.total :=
   (batch ok_j254r0)
 def j255r0 : List Plan := [
@@ -4873,7 +5073,7 @@ def j255r0 : List Plan := [
   [(206068503,0),(227190524,0),(238550050,235552853000012350971470000123449714700001),(250000000,0)],
   [(216371928,0),(227190524,0),(250000000,0)]]
 
-theorem ok_j255r0 : segment phase table254 table255 255 3 0 j255r0 = true := by decide +kernel
+theorem ok_j255r0 : segment phase table254 table255 255 3 0 j255r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level255 : RangeOK phase table254 table255 255 0 table254.total :=
   (batch ok_j255r0)
 def j256r0 : List Plan := [
@@ -4881,7 +5081,7 @@ def j256r0 : List Plan := [
   [(216371928,0),(227190524,0),(238550050,2365528530000123554714700001),(250000000,0)],
   [(216371928,0),(227190524,0),(250000000,0)]]
 
-theorem ok_j256r0 : segment phase table255 table256 256 3 0 j256r0 = true := by decide +kernel
+theorem ok_j256r0 : segment phase table255 table256 256 3 0 j256r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level256 : RangeOK phase table255 table256 256 0 table255.total :=
   (batch ok_j256r0)
 def j257r0 : List Plan := [
@@ -4889,7 +5089,7 @@ def j257r0 : List Plan := [
   [(216371928,0),(227190524,0),(238550050,2375528530000123654714700001),(250000000,0)],
   [(216371928,0),(227190524,0),(250000000,0)]]
 
-theorem ok_j257r0 : segment phase table256 table257 257 3 0 j257r0 = true := by decide +kernel
+theorem ok_j257r0 : segment phase table256 table257 257 3 0 j257r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level257 : RangeOK phase table256 table257 257 0 table256.total :=
   (batch ok_j257r0)
 def j258r0 : List Plan := [
@@ -4897,194 +5097,194 @@ def j258r0 : List Plan := [
   [(216371928,0),(227190524,0),(238550050,2380000500000023774714700001),(250000000,0)],
   [(216371928,0),(227190524,0),(238550050,0),(250000000,0)]]
 
-theorem ok_j258r0 : segment phase table257 table258 258 3 0 j258r0 = true := by decide +kernel
+theorem ok_j258r0 : segment phase table257 table258 258 3 0 j258r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level258 : RangeOK phase table257 table258 258 0 table257.total :=
   (batch ok_j258r0)
 def j259r0 : List Plan := [
   [(250000000,0)],
   [(216371928,0),(227190524,0),(238550050,0),(250000000,0)]]
 
-theorem ok_j259r0 : segment phase table258 table259 259 2 0 j259r0 = true := by decide +kernel
+theorem ok_j259r0 : segment phase table258 table259 259 2 0 j259r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level259 : RangeOK phase table258 table259 259 0 table258.total :=
   (batch ok_j259r0)
 def j260r0 : List Plan := [
   [(216371928,0),(238550050,0),(250000000,0)]]
 
-theorem ok_j260r0 : segment phase table259 table260 260 1 0 j260r0 = true := by decide +kernel
+theorem ok_j260r0 : segment phase table259 table260 260 1 0 j260r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level260 : RangeOK phase table259 table260 260 0 table259.total :=
   (batch ok_j260r0)
 def j261r0 : List Plan := [
   [(216371928,0),(238550050,0),(250000000,0)]]
 
-theorem ok_j261r0 : segment phase table260 table261 261 1 0 j261r0 = true := by decide +kernel
+theorem ok_j261r0 : segment phase table260 table261 261 1 0 j261r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level261 : RangeOK phase table260 table261 261 0 table260.total :=
   (batch ok_j261r0)
 def j262r0 : List Plan := [
   [(216371928,0),(238550050,0),(250000000,0)]]
 
-theorem ok_j262r0 : segment phase table261 table262 262 1 0 j262r0 = true := by decide +kernel
+theorem ok_j262r0 : segment phase table261 table262 262 1 0 j262r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level262 : RangeOK phase table261 table262 262 0 table261.total :=
   (batch ok_j262r0)
 def j263r0 : List Plan := [
   [(216371928,0),(238550050,0),(250000000,0)]]
 
-theorem ok_j263r0 : segment phase table262 table263 263 1 0 j263r0 = true := by decide +kernel
+theorem ok_j263r0 : segment phase table262 table263 263 1 0 j263r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level263 : RangeOK phase table262 table263 263 0 table262.total :=
   (batch ok_j263r0)
 def j264r0 : List Plan := [
   [(216371928,0),(238550050,0),(250000000,0)]]
 
-theorem ok_j264r0 : segment phase table263 table264 264 1 0 j264r0 = true := by decide +kernel
+theorem ok_j264r0 : segment phase table263 table264 264 1 0 j264r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level264 : RangeOK phase table263 table264 264 0 table263.total :=
   (batch ok_j264r0)
 def j265r0 : List Plan := [
   [(216371928,0),(238550050,0),(250000000,0)]]
 
-theorem ok_j265r0 : segment phase table264 table265 265 1 0 j265r0 = true := by decide +kernel
+theorem ok_j265r0 : segment phase table264 table265 265 1 0 j265r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level265 : RangeOK phase table264 table265 265 0 table264.total :=
   (batch ok_j265r0)
 def j266r0 : List Plan := [
   [(216371928,0),(238550050,0),(250000000,0)]]
 
-theorem ok_j266r0 : segment phase table265 table266 266 1 0 j266r0 = true := by decide +kernel
+theorem ok_j266r0 : segment phase table265 table266 266 1 0 j266r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level266 : RangeOK phase table265 table266 266 0 table265.total :=
   (batch ok_j266r0)
 def j267r0 : List Plan := [
   [(227190524,0),(238550050,0),(250000000,0)]]
 
-theorem ok_j267r0 : segment phase table266 table267 267 1 0 j267r0 = true := by decide +kernel
+theorem ok_j267r0 : segment phase table266 table267 267 1 0 j267r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level267 : RangeOK phase table266 table267 267 0 table266.total :=
   (batch ok_j267r0)
 def j268r0 : List Plan := [
   [(227190524,0),(238550050,0),(250000000,0)]]
 
-theorem ok_j268r0 : segment phase table267 table268 268 1 0 j268r0 = true := by decide +kernel
+theorem ok_j268r0 : segment phase table267 table268 268 1 0 j268r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level268 : RangeOK phase table267 table268 268 0 table267.total :=
   (batch ok_j268r0)
 def j269r0 : List Plan := [
   [(227190524,0),(238550050,0),(250000000,0)]]
 
-theorem ok_j269r0 : segment phase table268 table269 269 1 0 j269r0 = true := by decide +kernel
+theorem ok_j269r0 : segment phase table268 table269 269 1 0 j269r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level269 : RangeOK phase table268 table269 269 0 table268.total :=
   (batch ok_j269r0)
 def j270r0 : List Plan := [
   [(227190524,0),(238550050,0),(250000000,0)]]
 
-theorem ok_j270r0 : segment phase table269 table270 270 1 0 j270r0 = true := by decide +kernel
+theorem ok_j270r0 : segment phase table269 table270 270 1 0 j270r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level270 : RangeOK phase table269 table270 270 0 table269.total :=
   (batch ok_j270r0)
 def j271r0 : List Plan := [
   [(227190524,0),(250000000,0)]]
 
-theorem ok_j271r0 : segment phase table270 table271 271 1 0 j271r0 = true := by decide +kernel
+theorem ok_j271r0 : segment phase table270 table271 271 1 0 j271r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level271 : RangeOK phase table270 table271 271 0 table270.total :=
   (batch ok_j271r0)
 def j272r0 : List Plan := [
   [(227190524,0),(250000000,0)]]
 
-theorem ok_j272r0 : segment phase table271 table272 272 1 0 j272r0 = true := by decide +kernel
+theorem ok_j272r0 : segment phase table271 table272 272 1 0 j272r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level272 : RangeOK phase table271 table272 272 0 table271.total :=
   (batch ok_j272r0)
 def j273r0 : List Plan := [
   [(227190524,0),(250000000,0)]]
 
-theorem ok_j273r0 : segment phase table272 table273 273 1 0 j273r0 = true := by decide +kernel
+theorem ok_j273r0 : segment phase table272 table273 273 1 0 j273r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level273 : RangeOK phase table272 table273 273 0 table272.total :=
   (batch ok_j273r0)
 def j274r0 : List Plan := [
   [(227190524,0),(250000000,0)]]
 
-theorem ok_j274r0 : segment phase table273 table274 274 1 0 j274r0 = true := by decide +kernel
+theorem ok_j274r0 : segment phase table273 table274 274 1 0 j274r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level274 : RangeOK phase table273 table274 274 0 table273.total :=
   (batch ok_j274r0)
 def j275r0 : List Plan := [
   [(227190524,0),(250000000,0)]]
 
-theorem ok_j275r0 : segment phase table274 table275 275 1 0 j275r0 = true := by decide +kernel
+theorem ok_j275r0 : segment phase table274 table275 275 1 0 j275r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level275 : RangeOK phase table274 table275 275 0 table274.total :=
   (batch ok_j275r0)
 def j276r0 : List Plan := [
   [(227190524,0),(250000000,0)]]
 
-theorem ok_j276r0 : segment phase table275 table276 276 1 0 j276r0 = true := by decide +kernel
+theorem ok_j276r0 : segment phase table275 table276 276 1 0 j276r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level276 : RangeOK phase table275 table276 276 0 table275.total :=
   (batch ok_j276r0)
 def j277r0 : List Plan := [
   [(227190524,0),(250000000,0)]]
 
-theorem ok_j277r0 : segment phase table276 table277 277 1 0 j277r0 = true := by decide +kernel
+theorem ok_j277r0 : segment phase table276 table277 277 1 0 j277r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level277 : RangeOK phase table276 table277 277 0 table276.total :=
   (batch ok_j277r0)
 def j278r0 : List Plan := [
   [(227190524,0),(250000000,0)]]
 
-theorem ok_j278r0 : segment phase table277 table278 278 1 0 j278r0 = true := by decide +kernel
+theorem ok_j278r0 : segment phase table277 table278 278 1 0 j278r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level278 : RangeOK phase table277 table278 278 0 table277.total :=
   (batch ok_j278r0)
 def j279r0 : List Plan := [
   [(238550050,0),(250000000,0)]]
 
-theorem ok_j279r0 : segment phase table278 table279 279 1 0 j279r0 = true := by decide +kernel
+theorem ok_j279r0 : segment phase table278 table279 279 1 0 j279r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level279 : RangeOK phase table278 table279 279 0 table278.total :=
   (batch ok_j279r0)
 def j280r0 : List Plan := [
   [(238550050,0),(250000000,0)]]
 
-theorem ok_j280r0 : segment phase table279 table280 280 1 0 j280r0 = true := by decide +kernel
+theorem ok_j280r0 : segment phase table279 table280 280 1 0 j280r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level280 : RangeOK phase table279 table280 280 0 table279.total :=
   (batch ok_j280r0)
 def j281r0 : List Plan := [
   [(238550050,0),(250000000,0)]]
 
-theorem ok_j281r0 : segment phase table280 table281 281 1 0 j281r0 = true := by decide +kernel
+theorem ok_j281r0 : segment phase table280 table281 281 1 0 j281r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level281 : RangeOK phase table280 table281 281 0 table280.total :=
   (batch ok_j281r0)
 def j282r0 : List Plan := [
   [(238550050,0),(250000000,0)]]
 
-theorem ok_j282r0 : segment phase table281 table282 282 1 0 j282r0 = true := by decide +kernel
+theorem ok_j282r0 : segment phase table281 table282 282 1 0 j282r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level282 : RangeOK phase table281 table282 282 0 table281.total :=
   (batch ok_j282r0)
 def j283r0 : List Plan := [
   [(238550050,0),(250000000,0)]]
 
-theorem ok_j283r0 : segment phase table282 table283 283 1 0 j283r0 = true := by decide +kernel
+theorem ok_j283r0 : segment phase table282 table283 283 1 0 j283r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level283 : RangeOK phase table282 table283 283 0 table282.total :=
   (batch ok_j283r0)
 def j284r0 : List Plan := [
   [(238550050,0),(250000000,0)]]
 
-theorem ok_j284r0 : segment phase table283 table284 284 1 0 j284r0 = true := by decide +kernel
+theorem ok_j284r0 : segment phase table283 table284 284 1 0 j284r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level284 : RangeOK phase table283 table284 284 0 table283.total :=
   (batch ok_j284r0)
 def j285r0 : List Plan := [
   [(238550050,0),(250000000,0)]]
 
-theorem ok_j285r0 : segment phase table284 table285 285 1 0 j285r0 = true := by decide +kernel
+theorem ok_j285r0 : segment phase table284 table285 285 1 0 j285r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level285 : RangeOK phase table284 table285 285 0 table284.total :=
   (batch ok_j285r0)
 def j286r0 : List Plan := [
   [(238550050,0),(250000000,0)]]
 
-theorem ok_j286r0 : segment phase table285 table286 286 1 0 j286r0 = true := by decide +kernel
+theorem ok_j286r0 : segment phase table285 table286 286 1 0 j286r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level286 : RangeOK phase table285 table286 286 0 table285.total :=
   (batch ok_j286r0)
 def j287r0 : List Plan := [
   [(238550050,0),(250000000,0)]]
 
-theorem ok_j287r0 : segment phase table286 table287 287 1 0 j287r0 = true := by decide +kernel
+theorem ok_j287r0 : segment phase table286 table287 287 1 0 j287r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level287 : RangeOK phase table286 table287 287 0 table286.total :=
   (batch ok_j287r0)
 def j288r0 : List Plan := [
   [(238550050,0),(250000000,0)]]
 
-theorem ok_j288r0 : segment phase table287 table288 288 1 0 j288r0 = true := by decide +kernel
+theorem ok_j288r0 : segment phase table287 table288 288 1 0 j288r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level288 : RangeOK phase table287 table288 288 0 table287.total :=
   (batch ok_j288r0)
 def j289r0 : List Plan := [
   [(238550050,0),(250000000,0)]]
 
-theorem ok_j289r0 : segment phase table288 table289 289 1 0 j289r0 = true := by decide +kernel
+theorem ok_j289r0 : segment phase table288 table289 289 1 0 j289r0 = true := by rw [← Check.batchB_eq]; decide +kernel
 theorem level289 : RangeOK phase table288 table289 289 0 table288.total :=
   (batch ok_j289r0)
 def tables : List Table := [table0,table1,table2,table3,table4,table5,table6,table7,table8,table9,table10,table11,table12,table13,table14,table15,table16,table17,table18,table19,table20,table21,table22,table23,table24,table25,table26,table27,table28,table29,table30,table31,table32,table33,table34,table35,table36,table37,table38,table39,table40,table41,table42,table43,table44,table45,table46,table47,table48,table49,table50,table51,table52,table53,table54,table55,table56,table57,table58,table59,table60,table61,table62,table63,table64,table65,table66,table67,table68,table69,table70,table71,table72,table73,table74,table75,table76,table77,table78,table79,table80,table81,table82,table83,table84,table85,table86,table87,table88,table89,table90,table91,table92,table93,table94,table95,table96,table97,table98,table99,table100,table101,table102,table103,table104,table105,table106,table107,table108,table109,table110,table111,table112,table113,table114,table115,table116,table117,table118,table119,table120,table121,table122,table123,table124,table125,table126,table127,table128,table129,table130,table131,table132,table133,table134,table135,table136,table137,table138,table139,table140,table141,table142,table143,table144,table145,table146,table147,table148,table149,table150,table151,table152,table153,table154,table155,table156,table157,table158,table159,table160,table161,table162,table163,table164,table165,table166,table167,table168,table169,table170,table171,table172,table173,table174,table175,table176,table177,table178,table179,table180,table181,table182,table183,table184,table185,table186,table187,table188,table189,table190,table191,table192,table193,table194,table195,table196,table197,table198,table199,table200,table201,table202,table203,table204,table205,table206,table207,table208,table209,table210,table211,table212,table213,table214,table215,table216,table217,table218,table219,table220,table221,table222,table223,table224,table225,table226,table227,table228,table229,table230,table231,table232,table233,table234,table235,table236,table237,table238,table239,table240,table241,table242,table243,table244,table245,table246,table247,table248,table249,table250,table251,table252,table253,table254,table255,table256,table257,table258,table259,table260,table261,table262,table263,table264,table265,table266,table267,table268,table269,table270,table271,table272,table273,table274,table275,table276,table277,table278,table279,table280,table281,table282,table283,table284,table285,table286,table287,table288,table289]

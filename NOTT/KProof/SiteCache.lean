@@ -13,10 +13,6 @@ set_option autoImplicit false
 set_option maxHeartbeats 4000000
 set_option maxRecDepth 64000
 
-inductive Index where
-  | empty
-  | node (key : Nat) (value : Site) (left right : Index)
-
 def refresh (v : Image) : Index → Index
   | .empty => .empty
   | .node k _ l r => .node k (v.atKey k) (refresh v l) (refresh v r)
@@ -72,7 +68,7 @@ def children (v : Image) (f : Reader) (g : Nat) (s : Cells) : List Nat :=
   let c := (f g).above
   let b := c.filter (badAt v f s)
   if b.isEmpty then [] else
-    c.filter fun y => y != v.last && b.any (fun z => below y z)
+    c.filter fun y => Insertion.Gate.needed v.merge v.last y b
 
 def expandAt (v : Image) (f : Reader) : Nat → Nat → Cells → Jobs → Option Jobs
   | 0,_,_,_ => none

@@ -22,9 +22,10 @@ variable {x y : Key R D} {a : α}
 namespace Check
 open Transfer
 
-/-- Inductive evidence rather than an unbounded quantifier over
-    words. Exit the recursion by a potential or Pascal proof. -/
+/-- Inductive certificate rules, with an explicit semantic conclusion for
+    combining a checked subproblem with a safe remainder. -/
 inductive Witness {β : Type} (M : Net β) : β → State β → Prop
+  | safe {g : β} {x : State β} : M.Safe g x → Witness M g x
   | price {g : β} {x : State β} {C : β → Int} : M.Potential C g → M.Good C g x → Witness M g x
   | polynomial {g : β} {x : State β} :
       (∀ cs, M.Saturated g cs →
@@ -41,6 +42,7 @@ inductive Witness {β : Type} (M : Net β) : β → State β → Prop
 theorem sound {β : Type} {M : Net β} (h : M.Graded) {g : β} {x : State β}
     (v : Witness M g x) : M.Safe g x := by
   induction v with
+  | safe s => exact s
   | price b c => exact M.shortcut b c
   | polynomial p => exact M.all_chains h p
   | direct d => exact fun _ e => M.finite _ d e

@@ -1,142 +1,169 @@
-# Optimized finite certificates
+# Performance and verification of the 1/3–2/3 proof
 
-The previous submission at [11616d8](https://github.com/sheilman77/one_third_two_thirds_formalv2/tree/11616d850bd04990e8e49d26002b87e9e7a03103)
-and this version ask Lean to exclude the same 11,102 keys in 791 groups.
-The new source keeps all 292,912 gate obligations. It preserves the statement,
-comparison configuration and permitted axioms.
+The target is a **four-hour combined run** on Palomar. The last step for establishing
+that time is a full Palomar preflight on the new commit. This archive is a candidate for
+that test. It has not been submitted.
 
-| Measure | Previous | Current |
-|---|---:|---:|
-| Child visits, all cases | 55,655,658 | 4,344,796 |
-| Generated modules in Run and Paged | 18,982 | 9,925 |
-| Recovered bytes in these two trees | 3,287,309,101 | 165,507,800 |
-| Occurrences of `decide +kernel` in these trees | 1,241,844 | 133,672 |
+## Work removed
 
-The 1,177 cases outside those two trees account for 61,576 visits.
-The other 9,925 keep their original import paths, with all checkpoints
-for a board now in one module. The historical page names in paths identify
-the original cases. The new segment bound is 192 child visits.
+| Quantity | Timed-out submission | Previous optimized version | This version |
+| --- | ---: | ---: | ---: |
+| Cases | 11,102 | 11,102 | 11,102 |
+| Groups used in the proof | 791 | 791 | 791 |
+| Initial gates covered | 292,912 | 292,912 | 292,912 |
+| Initial gates traversed explicitly | 292,912 | 292,912 | 114,138 |
+| Recursive child visits | 4,344,796 | 2,062,660 | 1,372,634 |
+| Cells in those children | 39,305,076 | 17,690,221 | 10,552,253 |
+| Generated modules | 10,317 | 2,150 | 2,150 |
 
-## Why the work decreases
+The baseline is [21388f4](https://github.com/sheilman77/one_third_two_thirds_formalv2/tree/21388f4731717ddd841ffc9ae70391e352048105).
+The previous optimized version was distributed as OneThird_Palomar_Faster.zip.
+The data in the last two columns use the same case keys, coefficient packets, site
+tables and image definitions. The current proof chooses different traversals.
+It saves 61.0% of explicit initial gates and 33.5% of child visits compared with the
+previous version. The number of child visits decreased for 8,366 cases, stayed the
+same for 2,713 and increased for 23. The search prioritized the number of cells
+processed. R02513 has the most child visits at 6,057. There are 2,094 cases where
+the first test certifies all admissible gates without any traversal.
 
-### Shorter certificates by reweighting valid inequalities
+## Why the faster check suffices
 
-A nonnegative integer linear combination of the ordinary rules already checked by the proof can change the work needed to verify a case. For a fixed prefix we keep its ideals, gates, transitions, denominator and strict slack. We allow the weight of each eligible ordinary row to change by an integer multiple of the denominator, subject to nonnegative final weights. This can introduce an additional row if its hypotheses hold. The other rules retain their weights.
+1. [First.lean](../NOTT/First.lean) proves that admissibility is upward closed. When
+   the board permits the intersection argument, all failing coordinates above a gate
+   lie above their intersection. A tested move at that intersection covers this part
+   of the state. The potential argument handles the rest. Lean checks the hypotheses,
+   including the price condition, and retains the original gate list when needed.
+   An initial move may now be a difference or a full step. The proof recovers the
+   required full-step conclusion by induction. See also [GateMerge](../NOTT/GateMerge.lean),
+   [GatePrune](../NOTT/GatePrune.lean) and [GateSound](../NOTT/GateSound.lean).
+2. [FastBoard.lean](../NOTT/KProof/FastBoard.lean) constructs the order and coefficient
+   data from the packet. It groups the fees, checks predecessor edges and verifies
+   each upper cone using a predecessor's checked cone when possible.
+3. [Rapid.lean](../NOTT/KProof/Rapid.lean) builds two columns in one ordered pass.
+   The full value goes to successors. The selected value, either the full value or
+   its difference, goes to the next recursive call. The pass also records all failing
+   coordinates. The proof of `next_ok` establishes both facts. A natural number
+   records each gate's proof choices, with one final sentinel bit. A failed sign test
+   or exhausted depth returns zero, which propagates through the traversal.
+   `run_ok` turns successful evaluation into a mathematical witness.
+4. [Swift.lean](../NOTT/KProof/Swift.lean) computes the initial values directly from
+   the board. Each generated case proves `Rapid.certify row view qs = true` by
+   `decide +kernel`. One computation checks the board, remaining cost bounds, initial
+   list and recursive decisions. `FastBoard.certified` turns this result into the
+   exclusion used in [Progress.lean](../NOTT/KProof/Progress.lean).
+5. [FastMesh.lean](../NOTT/FastMesh.lean) gives equality proofs for the reduced
+   arithmetic used by all 116 rectangle files. The shared charge and skip tables
+   also use primitive natural-number operations with proved equivalences.
 
-If a coefficient has original numerator \(a\) and denominator \(d>0\), a change by \(d b\) changes its rounded coefficient by exactly \(b\). The identity \(\lfloor (a+d b)/d\rfloor=\lfloor a/d\rfloor+b\) holds also for negative numerators. This makes every gate price, edge cost and initial charge affine in the proposed changes. For any fixed sequence of full and difference steps, the counts are independent of the weights and the propagated costs are also affine.
+The input format is in [data/README.md](../data/README.md). Source validation
+reconstructs each initial column and gate list from the Lean literals and compares
+the evidence with the reference archive. The mathematical argument uses Lean
+proofs throughout. No Python output, timing result or external evaluator is a premise.
 
-The search uses linear programming to find weights favoring early termination. For each site \(z\) it introduces a lower bound \(C_z\) on the cost of completing a path. The terminal bound is zero, and an edge from \(z\) to \(y\) of cost \(e\) imposes \(C_z\leq e+C_y\). A nonnegative deficit measures how far a state's normalized residual cost \(b_z/a_z+C_z\) can fall below zero over selected test states with \(a_z>0\). We can take either the largest deficit or the sum of the deficits at each site. The objective minimizes a weighted sum across sites, emphasizing those whose failure would trigger many recursive calls. Searches consider states after the initial full move or after one further move and can add constraints for paths whose terminal signs failed.
+## Replay measurements
 
-The optimization uses floating point only to propose candidate certificates. Some candidates interpolate the proposed weights with the originals before rounding. The search rounds the weight changes to integers, reconstructs the wire using integer arithmetic, chooses full and difference step hints, and retains improvements that pass the exact sign check. The original Lean verifier's checks of each packet, board and recursive sign proof remain the authority. Neither an LP solver's result nor a search hint serves as a new axiom.
+The sample benchmark selects one case at the midpoint of each of 96 equal bins
+of the ordered inventory. A second sample uses the quarter point in each bin.
+Each export includes the complete case computation. In the earlier package
+this was reached through the `passBoard` and `passSigns` declarations, and here
+through `checked`. These timings exclude the full application of the mathematical
+proof. They use Lean 4.37.0 on x86-64 Linux and four jobs for con-ron.
 
-The search changed the packet weights on 9,232 boards and reduced the visit
-count on 9,620. For each board, the change in every integer charge was also
-checked against the old board with exact arithmetic. The search kept the
-same case key, denominator, slack and multiplicities. A zero visit count
-means that the initial gate test closed without recursively testing children.
+| 96-case numerical export | Lean default kernel | con-ron |
+| --- | ---: | ---: |
+| Previous version, midpoint, historical run | 177.001 s | 23.313 s |
+| Previous version, midpoint, historical repeat | 171.511 s | 25.185 s |
+| Current midpoint, fresh build | 57.216 s | 15.255 s |
+| Current quarter, shared machine during other builds | 110.211 s | 15.146 s |
+| Current quarter, second run | 78.272 s | 11.390 s |
+| Current midpoint, final paired test | 55.939 s | 9.863 s |
+| Current quarter, final paired test | 62.188 s | 11.253 s |
 
-### Faster calculations inside Lean
+Both checkers accepted every export shown. The final paired test replayed the two
+samples consecutively after the other builds finished. The midpoint and quarter
+samples include 94,453 and 115,432 cell evaluations respectively. Their combined
+209,885 cells are close to the 210,575 expected by proportional sampling.
+The two groups have 13,808 and 14,178 recursive child visits. Case difficulty,
+parallel activity and hardware affect the times. The earlier version's measurements
+are from its own release report. They were not made side by side with this run.
 
-1. [Natural.lean](../NOTT/KProof/Natural.lean) stores a nonnegative count
-   and two nonnegative integer totals per cell. The signed cost is their
-   difference. It proves that the encoded steps decode to the existing sparse
-   recurrences. It checks the nonnegativity condition when reading saved states.
-   Direct recursion over lists and natural numbers reduces the work done
-   by the kernel on each cell.
-2. [NaturalStart.lean](../NOTT/KProof/NaturalStart.lean) checks one initial
-   state per board, with the site index tied to the actual image by the
-   existing refresh theorem. Batches of short gate checks reuse the state.
-   For long gates Lean checks both ends of every segment, including the
-   cursor and the full remaining stack, then joins the proofs.
-3. [FastBoard.lean](../NOTT/KProof/FastBoard.lean) skips zero coefficients
-   under a proved equality. It checks the image directly against the inspected
-   packet and the ordered ideals. Its link theorem establishes the same
-   hypotheses consumed by the existing gate soundness proof. This removes a
-   redundant serialization and parse. The original header check still
-   requires valid bounds for remaining costs. The proof combines Link.tests,
-   OrderData.clear, Approved.numeric and the same closure argument as
-   Direct.impossible.
+Both checkers also accepted separate exports for the eight development cases and
+for R09139, R02513, R05912, R01567 and R05827. The latter set includes the largest
+individual proof word and the case with the most total visits.
 
-### Independent checks of the generated data
+| Shared computations exported separately | Lean default kernel | con-ron |
+| --- | ---: | ---: |
+| All 116 rectangle results | 997.975 s | 132.404 s |
+| Three charge results and 650 skip theorems | 660.215 s | 59.741 s |
 
-A second traversal used C++ with overflow trapping on signed integer operations and 128-bit state variables to replay the 9,925 regenerated cases. A separate decoder compared the compressed Lean commands against the resulting states. All 9,925 initial states, 13,679 stored checkpoints containing 31,685 frames, and 574,892 full-step hints matched. A check of all 306,732 sites compared the generated arrays and search indexes to the wire. The case keys, packets, and choice lists also matched the regenerated evidence file. The evidence for the other 1,177 cases is byte-for-byte unchanged after decompression.
+The rectangles and the charge and skip tables passed both checkers. These are
+separate large groups, with some shared Lean dependencies. Their sum gives a
+rough allowance for those groups in a joint run. It does not include all
+remaining mathematical proofs.
 
-The traversal measured the following operation counts in the regenerated cases, excluding the initial gate steps.
+## Estimating the four-hour budget
 
-| Operation | Before | After | Reduction factor |
-|---|---:|---:|---:|
-| Recursive child visits | 55,594,082 | 4,283,220 | 12.98× |
-| Cells in the visited cones | 301,504,889 | 38,981,536 | 7.73× |
-| Active predecessor edges | 390,743,966 | 62,938,169 | 6.21× |
+This **planning calculation** estimates part of the runtime.
+It uses measurements on this Linux host and assumes the same per-core speed
+for the numerical work on Palomar.
 
-Each remaining visit touches more cells on average. The visit count therefore cannot establish the reduction in kernel runtime by itself. The data checks are independent of Lean's kernel and give no assurance about successful elaboration or the Palomar resource limit.
+| Component | Approximate minutes | Calculation |
+| --- | ---: | --- |
+| Numerical replay with both checkers | 134.2 | Sum the final paired rows and multiply by 11,102 / 192 |
+| Two shared replay groups | 30.8 | Sum the four shared timings |
+| Fresh shared build | 7.6 | 455.194 seconds with seven Lake workers, without Mathlib |
+| Build of case modules | 22.3 | 105.381 CPU seconds for a build covering 125 cases, scaled to seven effective cores |
+| **Subtotal** | **194.9** | **About 45 minutes remain before four hours** |
 
+The case-build estimate uses the incremental build of the 96 midpoint cases plus
+the first two groups covering 29 cases. That build also compiled proof helpers and
+some additional rows in shared files. The sample's grouping differs from the full
+source tree. The previous Palomar report recorded 61,336 CPU seconds in 8,432
+elapsed seconds for the solution build on a 16-CPU runner, motivating the assumption of
+seven effective cores. The default kernel itself runs largely on one core.
 
-The original executable gate checker also accepted all 9,925 regenerated
-traversals. The entire Lean build and independent Palomar verification remain
-outstanding. See the main README for full verification commands.
+Unmeasured costs include dependency setup, the Mathlib portion of the project,
+other shared proof checks, assembling the whole solution, the full export, and
+Palomar's additional checks. The earlier timeout report showed about 80 seconds for
+solution export alone. Running the estimate with the fresh midpoint and the second
+quarter timings gives a subtotal of 217.0 minutes. Resource contention could
+exhaust the remaining allowance. Only a complete run can establish the margin.
 
-## Inspect or expand the Lean commands
+## What passed
 
-Each module imports its dependencies and uses [the original reader](../NOTT/Certificates.lean)
-to decompress its own bounded UTF-8 command stream. Lean parses the commands
-and checks the proof terms. The reader accepts no serialized proof objects.
-Use Python 3.10 or later with the standard lzma module.
+- All 2,856 Lean import headers parsed. Lean's parser accepted the complete syntax of
+  all 2,150 generated modules. The import graph, source digests, all 11,102 case
+  applications, group assignments, gate lists and evidence rows passed the source checks.
+- The endpoint, reduction, `Challenge.lean`, `Solution.lean`, comparator configuration,
+  toolchain and dependency pins matched the previous candidate byte for byte. The
+  comparator configuration also matched the hash in the failed Palomar report.
+- A separate executable Lean implementation of the board check, proved equivalent
+  to `FastBoard.check`, accepted all 11,102 inputs. An auxiliary executable implementation
+  of the sign traversal using structural recursion checked the initial states, suffixes,
+  gate lists and proof choices on all 11,102 cases. These are data checks. No
+  executable diagnostic supplies a theorem to the submission.
+- A fresh build with the standard Lean library compiled the revised shared dependencies,
+  the checking proofs and the midpoint sample. The first two original group proofs
+  also compiled against the regenerated modules. The axiom reports for these proofs
+  and the sampled exclusions contain only `propext`, `Classical.choice` and `Quot.sound`.
+- **Still required** — a full Mathlib build, the complete `Solution` and statement
+  audit, and a full Palomar preflight. This environment blocked the Bubblewrap
+  network namespace setup used for the sandboxed comparator. The exported samples
+  were checked directly by the two Lean 4.37.0 checkers. The logs in `reports/`
+  concern a historical release.
+
+## Reproduce the timing test
+
+From this project's root on x86-64 Linux with the pinned Lean executables available,
+run one of the following commands. Each uses its own temporary build directory.
 
 ```sh
-python3 verify.py
-python3 inspect_certificates.py NOTT/KProof/Run/R00010.lean
-python3 inspect_certificates.py NOTT/KProof/Paged/R00091/L96P1/End.lean
-python3 inspect_certificates.py --jobs 2
+python3 sample_replay.py --count 96 --jobs 6
+python3 sample_replay.py --count 96 --quarter --jobs 6
 ```
 
-The inspection script hashes the uncompressed commands preceded by their
-ordinary import list. It compares these hashes with the [optimized source
-inventory](../data/optimized-SHA256SUMS). The root manifest covers the
-exact compressed bytes and module wrappers. The old formalv2 inventory
-is retained solely for provenance.
-
-For an independent build from plain source, use a new directory outside this
-checkout. This export writes ordinary Lean 4.37 modules and omits the reader.
-
-```sh
-python3 inspect_certificates.py --expand ../balance-plain --jobs 2
-cd ../balance-plain
-lake exe cache get
-lake build +Verify:olean +Challenge:olean +Solution:olean
-```
-
-Retain the compact tree for preflight. Rebuild from a clean output directory
-after any change to a payload. The wrapper digest and both manifests must
-correspond to the new contents.
-
-## Local kernel measurements
-
-The same eight keys from Run were profiled on both versions using Lean 4.37.0.
-For each compiled module the harness loaded its imports and then replayed the
-module declarations through Lean's kernel. These are summed process CPU times.
-The times exclude compilation, import loading, export and external checkers.
-
-| Paired workload | Previous CPU seconds | New CPU seconds | Ratio |
-|---|---:|---:|---:|
-| Sign computations including initialization | 596.91 | 29.59 | 20.17× |
-| Complete case modules through the exclusion theorem | 761.29 | 46.83 | 16.26× |
-
-The eight boards cover several ranges of original child counts. Results
-depend on the mix of boards. The selection excludes the original Paged
-cases and all original cases with 10,000 or more child visits. The ratio is
-the total old time divided by total new time. It does not predict the
-wall-clock time for the complete project.
-
-Five additional optimized proofs passed compilation and replay. They include
-the largest remaining traversal R05912 (147.73 CPU seconds),
-the longest input packet R01567 (62.54 CPU seconds), and
-the largest serialized graph R05827 (95.90 CPU seconds).
-All 13 exclusions reported only propext, Classical.choice and Quot.sound.
-These additional cases are outside the paired totals.
-
-The interpreter checked all 9,925 optimized inputs against the existing
-packet inspection, rounding, board construction, order and link checks.
-This separate test used the integer data directly. It cannot certify the
-full set of generated Lean declarations. A full build and independent Palomar
-run are still needed.
+The first command uses the midpoint sample and the second uses the disjoint quarter
+sample. Both print times for the numerical part and the amount of the four-hour target
+left for other work under straight-line scaling. A slower local machine can exceed
+the target even if the Palomar runner meets it. For a full test use the
+[Palomar instructions](Palomar.md).

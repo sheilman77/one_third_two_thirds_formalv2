@@ -1,6 +1,6 @@
 module
 
-public import NOTT.Strips
+public import NOTT.FastMesh
 public import NOTT.SlotTables
 
 @[expose] public section
@@ -20,23 +20,98 @@ def p : Primitive :=
 
 theorem primitive_ok : matchPrice row040 p = true := by decide +kernel
 
+open Fast
+
+def sleft (a b c : Nat) : Z :=
+  surfaceF (income 60000000000 60000000000 15000000000 15000000000 a c 0)
+    (fees 0 0 0 0 a c 0) (Nat.mul 0 a)
+    (atSide p.hi (Nat.add (Nat.add a b) c)) (atSide p.hi b) (atSide p.hi (Nat.add b c)) (atSide p.hi (Nat.add a b)) (triF (Nat.add b c)) (triF b)
+
+def rleft (a b c u v w : Nat) : Bool :=
+  can 0 0 0 0 0 0 0 0
+    a c (Nat.add (Nat.add a b) c) b (Nat.add b c) (Nat.add a b) u w (Nat.add (Nat.add u v) w) v (Nat.add v w) (Nat.add u v)
+
+theorem certleft : Good r p .left sleft rleft :=
+  ⟨quick_eq r p .left,canRun_eq r p .left⟩
+
+def scross (a b c : Nat) : Z :=
+  surfaceF (income 60000000000 60000000000 15000000000 15000000000 (Nat.add a b) (Nat.add b c) b)
+    (fees 0 0 0 0 (Nat.add a b) (Nat.add b c) b) (Nat.mul 0 (Nat.add a b))
+    (atSide p.hi (Nat.add (Nat.add a b) c)) (atSide p.lo b) (atSide p.hi c) (atSide p.hi a) (triF c) 0
+
+def rcross (a b c u v w : Nat) : Bool :=
+  can 0 0 0 0 0 0 0 0
+    (Nat.add a b) (Nat.add b c) (Nat.add (Nat.add a b) c) b c a (Nat.add u v) (Nat.add v w) (Nat.add (Nat.add u v) w) v w u
+
+theorem certcross : Good r p .cross scross rcross :=
+  ⟨quick_eq r p .cross,canRun_eq r p .cross⟩
+
+def sinner (a b c : Nat) : Z :=
+  surfaceF (income 60000000000 60000000000 15000000000 15000000000 (Nat.add (Nat.add a b) c) b b)
+    (fees 0 0 0 0 (Nat.add (Nat.add a b) c) b b) (Nat.mul 0 (Nat.add (Nat.add a b) c))
+    (atSide p.hi (Nat.add a b)) (atSide p.lo (Nat.add b c)) (atSide p.lo c) (atSide p.hi a) 0 0
+
+def rinner (a b c u v w : Nat) : Bool :=
+  can 0 0 0 0 0 0 0 0
+    (Nat.add (Nat.add a b) c) b (Nat.add a b) (Nat.add b c) c a (Nat.add (Nat.add u v) w) v (Nat.add u v) (Nat.add v w) w u
+
+theorem certinner : Good r p .inner sinner rinner :=
+  ⟨quick_eq r p .inner,canRun_eq r p .inner⟩
+
+def souter (a b c : Nat) : Z :=
+  surfaceF (income 60000000000 60000000000 15000000000 15000000000 b (Nat.add (Nat.add a b) c) b)
+    (fees 0 0 0 0 b (Nat.add (Nat.add a b) c) b) (Nat.mul 0 b)
+    (atSide p.hi (Nat.add b c)) (atSide p.lo (Nat.add a b)) (atSide p.hi c) (atSide p.lo a) (triF c) 0
+
+def router (a b c u v w : Nat) : Bool :=
+  can 0 0 0 0 0 0 0 0
+    b (Nat.add (Nat.add a b) c) (Nat.add b c) (Nat.add a b) c a v (Nat.add (Nat.add u v) w) (Nat.add v w) (Nat.add u v) w u
+
+theorem certouter : Good r p .outer souter router :=
+  ⟨quick_eq r p .outer,canRun_eq r p .outer⟩
+
+def sreverse (a b c : Nat) : Z :=
+  surfaceF (income 60000000000 60000000000 15000000000 15000000000 (Nat.add b c) (Nat.add a b) b)
+    (fees 0 0 0 0 (Nat.add b c) (Nat.add a b) b) (Nat.mul 0 (Nat.add b c))
+    (atSide p.hi b) (atSide p.lo (Nat.add (Nat.add a b) c)) (atSide p.lo c) (atSide p.lo a) 0 0
+
+def rreverse (a b c u v w : Nat) : Bool :=
+  can 0 0 0 0 0 0 0 0
+    (Nat.add b c) (Nat.add a b) b (Nat.add (Nat.add a b) c) c a (Nat.add v w) (Nat.add u v) v (Nat.add (Nat.add u v) w) w u
+
+theorem certreverse : Good r p .reverse sreverse rreverse :=
+  ⟨quick_eq r p .reverse,canRun_eq r p .reverse⟩
+
+def sright (a b c : Nat) : Z :=
+  surfaceF (income 60000000000 60000000000 15000000000 15000000000 c a 0)
+    (fees 0 0 0 0 c a 0) (Nat.mul 0 c)
+    (atSide p.lo b) (atSide p.lo (Nat.add (Nat.add a b) c)) (atSide p.lo (Nat.add b c)) (atSide p.lo (Nat.add a b)) 0 0
+
+def rright (a b c u v w : Nat) : Bool :=
+  can 0 0 0 0 0 0 0 0
+    c a b (Nat.add (Nat.add a b) c) (Nat.add b c) (Nat.add a b) w u v (Nat.add (Nat.add u v) w) (Nat.add v w) (Nat.add u v)
+
+theorem certright : Good r p .right sright rright :=
+  ⟨quick_eq r p .right,canRun_eq r p .right⟩
+
+
 theorem c1 : Claim r p .left 0 0 0 1 1 1 :=
-  done r p .left (.z 1 .leaf (.x 1 .leaf .leaf)) 0 0 0 1 1 1 (by decide +kernel)
+  Fast.done certleft (.z 1 .leaf (.x 1 .leaf .leaf)) 0 0 0 1 1 1 (by decide +kernel)
 
 theorem c2 : Claim r p .cross 0 0 0 1 1 1 :=
-  done r p .cross (.z 1 (.y 1 .leaf .leaf) (.x 1 (.y 1 .leaf .leaf) .leaf)) 0 0 0 1 1 1 (by decide +kernel)
+  Fast.done certcross (.z 1 (.y 1 .leaf .leaf) (.x 1 (.y 1 .leaf .leaf) .leaf)) 0 0 0 1 1 1 (by decide +kernel)
 
 theorem c3 : Claim r p .inner 0 0 0 1 1 1 :=
-  done r p .inner (.z 1 (.y 1 .leaf .leaf) (.y 1 .leaf .leaf)) 0 0 0 1 1 1 (by decide +kernel)
+  Fast.done certinner (.z 1 (.y 1 .leaf .leaf) (.y 1 .leaf .leaf)) 0 0 0 1 1 1 (by decide +kernel)
 
 theorem c4 : Claim r p .outer 0 0 0 1 1 1 :=
-  done r p .outer (.z 1 (.y 1 .leaf .leaf) (.y 1 .leaf .leaf)) 0 0 0 1 1 1 (by decide +kernel)
+  Fast.done certouter (.z 1 (.y 1 .leaf .leaf) (.y 1 .leaf .leaf)) 0 0 0 1 1 1 (by decide +kernel)
 
 theorem c5 : Claim r p .reverse 0 0 0 1 1 1 :=
-  done r p .reverse (.z 1 (.y 1 .leaf .leaf) (.x 1 (.y 1 .leaf .leaf) (.z 1 (.y 1 .leaf .leaf) (.x 1 .leaf .leaf)))) 0 0 0 1 1 1 (by decide +kernel)
+  Fast.done certreverse (.z 1 (.y 1 .leaf .leaf) (.x 1 (.y 1 .leaf .leaf) (.z 1 (.y 1 .leaf .leaf) (.x 1 .leaf .leaf)))) 0 0 0 1 1 1 (by decide +kernel)
 
 theorem c6 : Claim r p .right 0 0 0 1 1 1 :=
-  done r p .right (.z 1 .leaf (.x 1 .leaf (.z 1 .leaf (.x 1 .leaf .leaf)))) 0 0 0 1 1 1 (by decide +kernel)
+  Fast.done certright (.z 1 .leaf (.x 1 .leaf (.z 1 .leaf (.x 1 .leaf .leaf)))) 0 0 0 1 1 1 (by decide +kernel)
 
 theorem valid : Valid row040 :=
   six primitive_ok (by rfl) c1 c2 c3 c4 c5 c6

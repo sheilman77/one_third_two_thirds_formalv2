@@ -33,47 +33,55 @@ namespace Link
 variable (p : Link d r h v) (g : OrderData d)
 include p
 
-theorem suffix (b : v.validRest=true) : Suffix d h (rest v) := by
-  simp only [Image.validRest,Bool.and_eq_true,beq_iff_eq,List.all_eq_true,decide_eq_true_eq] at b
+theorem suffix {paid : Bool} (b : v.enough paid=true) :
+    Suffix d h (fun y => (v.atKey y).budget paid) := by
+  simp only [Image.enough,Bool.and_eq_true,beq_iff_eq,List.all_eq_true,decide_eq_true_eq] at b
   constructor
-  · unfold rest
-    rw [←p.endKey]
+  · rw [←p.endKey]
     exact b.1
   intro y n i t
   have e := b.2 _ (p.key n)
   rw [p.pred _ (p.key n)] at e
   exact e (prev y i,h.step (prev y i) i) (List.mem_map.mpr ⟨i,t,rfl⟩)
 
-theorem children (w : Represents v t s) (z u : Vertex d)
-    (b : (g.net h).le z u) (f : u≠(g.net h).last)
-    (a : ¬Clean (g.net h) (fun y => rest v y.val) u s) :
-    u.val∈v.kids z.val t := by
-  let ys := (v.cone z.val).filter (v.bad t)
-  have e : ∃ x∈ys, Gate.below u.val x=true := by
-    apply Classical.byContradiction
-    intro l
-    apply a
-    intro x m
-    have k : v.bad t x.val ≠ true := by
-      intro j
-      have o : x.val∈v.cone z.val :=
-        (p.in_cone z.property).mpr ⟨x.property,(g.net h).trans b m⟩
-      exact l ⟨x.val,List.mem_filter.mpr ⟨o,j⟩,(below ..).mpr m⟩
-    simp only [ne_eq,Image.bad,Bool.or_eq_true,decide_eq_true_eq,w x,
-      p.gap _ (p.key x.property),not_or,Int.not_lt] at k
-    exact ⟨k.1.1,k.1.2,k.2⟩
-  obtain ⟨x,l,m⟩ := e
-  have k : ys.isEmpty≠true := by
-    intro j
-    rw [List.isEmpty_iff.mp j] at l
-    contradiction
-  have q : u.val≠v.last := by
-    rw [p.endKey]
-    exact fun r => f (Subtype.ext r)
-  unfold Image.kids
-  rw [if_neg k]
-  exact List.mem_filter.mpr ⟨(p.in_cone z.property).mpr ⟨u.property,b⟩,
-    by simp only [Bool.and_eq_true]; exact ⟨by simp [q],List.any_eq_true.mpr ⟨x,l,m⟩⟩⟩
+/-- A path from a to b pays the gap price at a, in addition to the
+ordinary edge costs. At a clean source this pays the extra threshold.
+At b the threshold is always at least the certified residual bound,
+even when b lies outside the clean cone. -/
+theorem potential (ok : v.validRest=true) (z : Vertex d)
+    (clean : ∀ a, (g.net h).le z a → 0 ≤ (g.net h).price a) :
+    (g.net h).Potential (fun y => rest v y.val) z := by
+  simp only [Image.validRest,Bool.and_eq_true,Bool.or_eq_true,beq_iff_eq] at ok
+  replace ok := ok.1
+  obtain ⟨paid,b⟩ : ∃ paid : Bool, v.enough paid = true := by
+    rcases ok.2 with b|b
+    · exact ⟨true,b⟩
+    · exact ⟨false,b⟩
+  let C := fun y => (v.atKey y).budget paid
+  have suf : Suffix d h C := p.suffix b
+  refine ⟨?_,clean,?_⟩
+  · change (v.atKey (top d)).rest = 0
+    rw [←p.endKey]
+    exact ok.1
+  intro a _ m f
+  have src : rest v a.val ≤ C a.val + h.price a.val := by
+    have hp : 0 ≤ h.price a.val := clean a m
+    cases paid <;> simp only [C,rest,Gate.Site.budget,Bool.cond_true,Bool.cond_false,
+      p.gap _ (p.key a.property)] <;> omega
+  have dst : C f.val ≤ rest v f.val := by
+    cases paid <;> simp only [C,rest,Gate.Site.budget,Bool.cond_true,Bool.cond_false] <;> omega
+  have n := g.nonneg h a.val f.property
+  have i := Int.mul_le_mul_of_nonneg_left src n
+  have j := Int.mul_le_mul_of_nonneg_right dst n
+  have t := g.path_bound suf a.val f.property
+  rw [Int.mul_add] at i
+  change (if a.val=f.val then 0 else count d h a.val f.val)*rest v a.val ≤
+    (if a.val=f.val then 0 else
+      count d h a.val f.val*h.price a.val+cost d h a.val f.val) +
+    rest v f.val*(if a.val=f.val then 0 else count d h a.val f.val)
+  split
+  · simp
+  · omega
 
 theorem still (w : Represents v t s) (z : Vertex d) (c : Concentrated z s)
     (u : v.still z.val t=true) :
@@ -88,6 +96,6 @@ theorem still (w : Represents v t s) (z : Vertex d) (c : Concentrated z s)
   exact c a b
 
 end Link
-#print axioms Insertion.Rows.Graph.Link.children
+#print axioms Insertion.Rows.Graph.Link.potential
 #print axioms Insertion.Rows.Graph.Link.suffix
 end Insertion.Rows.Graph

@@ -9,6 +9,25 @@ set_option maxHeartbeats 4000000
 set_option maxRecDepth 64000
 set_option synthInstance.maxSize 4096
 
+def fetchQuick (v : Image) : Index → Nat → Site :=
+  Index.rec (motive := fun _ => Nat → Site) v.atKey (fun k a _ _ l r x =>
+    bif Nat.beq x k then a else bif Nat.ble k x then r x else l x)
+
+theorem fetchQuick_eq {v : Image} {idx : Index} (ok : refresh v idx = idx) :
+    fetchQuick v idx = v.atKey := by
+  suffices e : fetchQuick v idx = fetch v idx from e.trans (fetch_eq ok)
+  clear ok
+  induction idx with
+  | empty => funext x; rfl
+  | node k a l r hl hr =>
+    funext x
+    change (bif Nat.beq x k then a else bif Nat.ble k x then fetchQuick v r x else fetchQuick v l x) = _
+    rw [hl,hr,fetch]
+    simp only [Bool.cond_eq_ite,Nat.beq_eq,Nat.ble_eq,beq_iff_eq]
+    split
+    · rfl
+    split <;> split <;> first | rfl | omega
+
 structure Val where
   n : Nat
   p : Nat
@@ -49,6 +68,9 @@ def plus (x y : Val) : Val := ⟨Nat.add x.n y.n,Nat.add x.p y.p,Nat.add x.m y.m
 def old (v : Image) (f : Reader) (whole : Bool) (g : Nat) (s : State) (z : Nat) (b : Val) : Val :=
   bif whole || !below g z then b else plus (rd v f s z) b
 
+def watch (f : Reader) (g z : Nat) : Bool :=
+  Nat.beq (Nat.land z g) g || ex (fun y => Nat.beq (f z).pos (f y).pos) (f g).above
+
 def sumAux (v : Image) (f : Reader) (whole : Bool) (g : Nat) (s : State) (t : State) :
     List (Nat × Int) → Val → Val :=
   List.rec (motive := fun _ => Val → Val) (fun a => a) (fun e _ h a =>
@@ -62,27 +84,81 @@ def change (v : Image) (f : Reader) (whole : Bool) (g : Nat) (s : State) (y : Na
   let price := (f y).price
   let x := Nat.mul (pos price) p.n
   let z := Nat.mul (neg price) p.n
-  sumAux v f whole g s t (filt (fun a => neededAt f g a.1) (f y).pred)
+  sumAux v f whole g s t (filt (fun a => watch f g a.1) (f y).pred)
     (bif whole then ⟨p.n,Nat.add p.p x,Nat.add p.m z⟩ else ⟨0,x,z⟩)
+
+/-- Keep the three integers separate through an entire incoming-edge fold. -/
+def totals (v : Image) (f : Reader) (whole : Bool) (g : Nat) (s : State) (t : State) :
+    List (Nat × Int) → Nat → Nat → Nat → Val :=
+  List.rec (motive := fun _ => Nat → Nat → Nat → Val) Val.mk (fun e _ h n p m =>
+    Val.casesOn (old v f whole g s e.1 (rd v f t e.1)) fun i j k =>
+    h (Nat.add n i) (Nat.add p (Nat.add j (Nat.mul i (pos e.2))))
+      (Nat.add m (Nat.add k (Nat.mul i (neg e.2)))))
+
+def compute (v : Image) (f : Reader) (whole : Bool) (g : Nat) (s : State) (y : Nat) (t : State) : Val :=
+  Val.casesOn (rd v f s y) fun n p m =>
+    let price := (f y).price
+    let x := Nat.mul (pos price) n
+    let z := Nat.mul (neg price) n
+    let h := totals v f whole g s t (filt (fun a => watch f g a.1) (f y).pred)
+    bif whole then h n (Nat.add p x) (Nat.add m z) else h 0 x z
+
+theorem compute_eq (v : Image) (f : Reader) (b : Bool) (g : Nat) (s : State) (y : Nat) (t : State) :
+    compute v f b g s y t = change v f b g s y t := by
+  have h (es : List (Nat × Int)) (n p m : Nat) :
+      totals v f b g s t es n p m = sumAux v f b g s t es ⟨n,p,m⟩ := by
+    induction es generalizing n p m with
+    | nil => rfl
+    | cons e es ih =>
+      change Val.casesOn (old v f b g s e.1 (rd v f t e.1)) (fun i j k =>
+        totals v f b g s t es (Nat.add n i) (Nat.add p (Nat.add j (Nat.mul i (pos e.2))))
+          (Nat.add m (Nat.add k (Nat.mul i (neg e.2))))) =
+        sumAux v f b g s t es (let u := old v f b g s e.1 (rd v f t e.1)
+                               ⟨Nat.add n u.n, Nat.add p (Nat.add u.p (Nat.mul u.n (pos e.2))),
+                                Nat.add m (Nat.add u.m (Nat.mul u.n (neg e.2)))⟩)
+      cases old v f b g s e.1 (rd v f t e.1)
+      exact ih _ _ _
+  unfold compute change
+  cases rd v f s y
+  cases b <;> exact h _ _ _ _
 
 def write (v : Image) (f : Reader) (b : Bool) (g : Nat) (s : State) :
     List Nat → State → State :=
-  List.rec (motive := fun _ => State → State) (fun t => t) (fun y _ h t => h (((f y).pos, change v f b g s y t)::t))
+  List.rec (motive := fun _ => State → State) (fun t => t) (fun y _ h t => h (((f y).pos, compute v f b g s y t)::t))
 
 def nextCells (v : Image) (f : Reader) (b : Bool) (g : Nat) (s : State) : State :=
   write v f b g s (f g).above []
 
 def badAt (v : Image) (f : Reader) (s : State) (y : Nat) : Bool :=
   let a := f y
-  let p := rd v f s y
-  !(Nat.beq (neg a.price) 0) || 
-    !(Nat.ble (Nat.add p.m (Nat.mul (neg a.rest) p.n)) (Nat.add p.p (Nat.mul (pos a.rest) p.n)))
+  Val.casesOn (rd v f s y) fun n p m =>
+    !(Nat.beq (neg a.price) 0) ||
+    !(Nat.ble (Nat.add m (Nat.mul (neg a.rest) n)) (Nat.add p (Nat.mul (pos a.rest) n)))
+
+/-- A primitive recursion for the computational part of the intersection.
+For a fixed mask this avoids constructing another filtered list. -/
+def meetMask (l x : Nat) : List Nat → Nat :=
+  List.rec (motive := fun _ => Nat) l fun y _ r =>
+    bif Nat.beq (Nat.land y x) x then Nat.land y r else r
+
+theorem meetMask_eq (l x : Nat) (ys : List Nat) :
+    meetMask l x ys = Insertion.Gate.intersection l x ys := by
+  induction ys with
+  | nil => rfl
+  | cons y ys ih =>
+    change (bif Nat.beq (Nat.land y x) x then Nat.land y (meetMask l x ys) else meetMask l x ys) = _
+    rw [ih]
+    rfl
+
+def retain (b : Bool) (l x : Nat) (ys : List Nat) : Bool :=
+  !(Nat.beq x l) && (bif b then Nat.beq (meetMask l x ys) x
+    else ex (fun z => below x z) ys)
 
 def children (v : Image) (f : Reader) (g : Nat) (s : State) : List Nat :=
   let c := (f g).above
   let b := filt (badAt v f s) c
   bif b.isEmpty then [] else
-    filt (fun y => !(Nat.beq y v.last) && ex (fun z => below y z) b) c
+    filt (fun y => retain v.merge v.last y b) c
 
 def push (n : Nat) (s : State) (ys : List Nat) (rest : Stack) : Stack :=
   match ys with
@@ -245,7 +321,8 @@ theorem sum_eq (v : Image) (f : Reader) (b : Bool) (g : Nat) (s t : State)
 
 theorem change_eq (v : Image) (f : Reader) (b : Bool) (g : Nat) (s : State) (y : Nat) (t : State) :
     val (change v f b g s y t) = SiteCache.change v f b g (dec s) y (dec t) := by
-  simp only [change,sum_eq,seed_eq,rd_eq,f_eq,SiteCache.change]
+  simp only [watch,neededAt,ex_eq,change,sum_eq,seed_eq,rd_eq,f_eq,SiteCache.change,neededAt]
+  <;> rfl
 
 theorem write_eq (v : Image) (f : Reader) (b : Bool) (g : Nat) (s : State)
     (ys : List Nat) (t : State) :
@@ -254,7 +331,8 @@ theorem write_eq (v : Image) (f : Reader) (b : Bool) (g : Nat) (s : State)
   induction ys generalizing t with
   | nil => rfl
   | cons y ys ih =>
-    change dec (write v f b g s ys (((f y).pos, change v f b g s y t)::t)) = _
+    change dec (write v f b g s ys (((f y).pos, compute v f b g s y t)::t)) = _
+    rw [compute_eq]
     rw [ih,List.foldl_cons]
 
     have e : dec (((f y).pos, change v f b g s y t)::t) =
@@ -283,13 +361,13 @@ theorem bad_eq (v : Image) (f : Reader) (s : State) (y : Nat) :
      Nat.add_eq,Nat.mul_eq]
   dsimp [p] at e
   rw [e,nr]
+  cases rd v f s y
   omega
 
 theorem children_eq (v : Image) (f : Reader) (g : Nat) (s : State) :
     children v f g s = SiteCache.children v f g (dec s) := by
   have e : badAt v f s = SiteCache.badAt v f (dec s) := funext (bad_eq v f s)
-  simp only [children,SiteCache.children,f_eq,e,ex_eq,Bool.cond_eq_ite]
-  rfl
+  simp only [children,SiteCache.children,f_eq,e,Bool.cond_eq_ite,retain,Insertion.Gate.needed,meetMask_eq,ex_eq]
 
 theorem still_eq (v : Image) (f : Reader) (s : State) (y : Nat) :
     (Nat.beq y v.last || (Nat.beq (rd v f s y).n 0 &&
@@ -358,9 +436,10 @@ theorem segment {v : Image} {idx : Index} (indexOK : refresh v idx = idx)
     (j : Jobs) (i : Nat) (xs : List Nat) (j' : Jobs) (count : Nat)
     (lower : xs.all (fun x => decide (i < x)) = true)
     (startOK : valid j = true)
-    (ok : runAt v (fetch v idx) count j ⟨i,xs⟩ = some (j',⟨i+count,[]⟩)) :
+    (ok : runAt v (fetchQuick v idx) count j ⟨i,xs⟩ = some (j',⟨i+count,[]⟩)) :
     Segment v j i xs j' (i+count) := by
   rw [run_eq _ _ _ _ _ startOK] at ok
+  rw [fetchQuick_eq indexOK, ← SiteCache.fetch_eq indexOK] at ok
   exact SiteCache.segment indexOK j i xs j' count lower ok
 
 def launch (v : Image) (f : Reader) (s : Cells) (q : Choice) : Option (Jobs × Cursor) :=
@@ -395,10 +474,10 @@ theorem launch_eq (v : Image) (f : Reader) (s : Cells) (q : Choice)
 theorem one_ok {v : Image} {idx : Index} {s : Cells} {q : Choice}
     (indexOK : refresh v idx = idx) (startEq : start v = s)
     (initial : validCells s = true)
-    (ok : one v (fetch v idx) s q = true) : runOne v (start v) q = true := by
+    (ok : one v (fetchQuick v idx) s q = true) : runOne v (start v) q = true := by
   unfold one at ok
   have h := of_decide_eq_true ok
-  rw [launch_eq _ _ _ _ initial, fetch_eq indexOK, ← startEq] at h
+  rw [launch_eq _ _ _ _ initial, fetchQuick_eq indexOK, ← startEq] at h
   have initEq : SiteCache.expandAt v v.atKey 128 q.gate
         (SiteCache.nextCells v v.atKey true q.gate (start v)) [] =
       beginGate v q.gate := by
@@ -427,7 +506,7 @@ theorem one_ok {v : Image} {idx : Index} {s : Cells} {q : Choice}
 theorem batch {v : Image} {idx : Index} {s : Cells} {qs : List Choice}
     (indexOK : refresh v idx = idx) (startEq : start v = s)
     (initial : validCells s = true)
-    (ok : every (one v (fetch v idx) s) qs = true) :
+    (ok : every (one v (fetchQuick v idx) s) qs = true) :
     qs.all (runOne v (start v)) = true := by
   rw [e_eq,List.all_eq_true] at ok
   exact List.all_eq_true.mpr (fun q hq => one_ok indexOK startEq initial (ok q hq))

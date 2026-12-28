@@ -13,7 +13,7 @@ deriving instance BEq, ReflBEq, LawfulBEq for Site
 
 def same (a b : Image) : Bool :=
   a.keys == b.keys && a.size == b.size && a.last == b.last &&
-  a.root == b.root && a.gates == b.gates && a.sites.toList == b.sites.toList
+  a.root == b.root && a.gates == b.gates && a.sites.toList == b.sites.toList && a.merge == b.merge && a.index.blank && b.index.blank
 
 def matchGraph (wire : List Int) (b : Image) : Bool :=
   match build wire with
@@ -29,8 +29,8 @@ theorem graph_ok {wire : List Int} {b : Image} (h : matchGraph wire b = true) :
     rw [he] at h
     cases a
     cases b
-    simp only [same, Bool.and_eq_true, beq_iff_eq, Array.toList_inj] at h
-    rcases h with ⟨⟨⟨⟨⟨rfl,rfl⟩,rfl⟩,rfl⟩,rfl⟩,rfl⟩
+    simp only [same, Bool.and_eq_true, beq_iff_eq, Array.toList_inj,SiteCache.Index.blank_iff] at h
+    rcases h with ⟨⟨⟨⟨⟨⟨⟨⟨rfl,rfl⟩,rfl⟩,rfl⟩,rfl⟩,rfl⟩,rfl⟩,rfl⟩,rfl⟩
     rfl
 
 def header (v : Image) (qs : List Choice) : Bool :=

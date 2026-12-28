@@ -1,115 +1,122 @@
 module
 
-public import NOTT.KProof.CaseTools
+public import NOTT.KProof.SharedStart
+public import NOTT.KProof.Replay2
+public import NOTT.KProof.Codec
+public import NOTT.KProof.Prices
+public import NOTT.KProof.FastBoard
+public import NOTT.KProof.NaturalStart
+
+public import NOTT.KProof.Swift
 
 @[expose] public section
 
 namespace NOTTKernel.R07968
-open Insertion.Tree Insertion.Rows.Graph
+open Insertion.Gate Insertion.Tree Insertion.Rows.Graph
 set_option autoImplicit false
 set_option Elab.async false
 set_option maxHeartbeats 0
 set_option maxRecDepth 64000
+set_option synthInstance.maxSize 4096
 
-noncomputable section
-def key : Node := ([0,0,1,7,15,31,1],3)
-def packet : Insertion.Rows.Replay.Packet := ⟨1000000000,10032698379497,[],[[51492288735620000,7,5,6],[485077112643800000,6,6],[46711970710000000,1,0],[46711970710000000,1,1],[46711970710000000,1,2],[46711970710000000,1,3],[46711970710000000,1,4],[46711970710000000,1,5],[46711970710000000,1,6]]⟩
-def row : Evidence := ⟨key, packet, [⟨1,0,[]⟩,⟨2,0,[]⟩,⟨3,0,[]⟩,⟨5,0,[]⟩,⟨7,0,[]⟩,⟨15,0,[]⟩,⟨31,0,[]⟩,⟨63,6,[1,2,3,4,5]⟩,⟨65,0,[]⟩,⟨67,0,[]⟩,⟨69,0,[]⟩,⟨71,0,[]⟩,⟨79,0,[]⟩,⟨95,0,[]⟩]⟩
-theorem checked : Direct.single row = true := by decide +kernel
+noncomputable def key : Node := ([0,0,1,7,15,31,1],3)
+noncomputable def packet : Insertion.Rows.Replay.Packet := ⟨1000000000,10032698379497,[],[[51492288735620000,7,5,6],[485077112643800000,6,6],[46711970710000000,1,0],[46711970710000000,1,1],[46711970710000000,1,2],[46711970710000000,1,3],[46711970710000000,1,4],[46711970710000000,1,5],[46711970710000000,1,6]]⟩
 
+noncomputable def catalog : SiteCache.Index := (.node 63 ⟨8,157335164705,0,1258681317640,[(31,38602445442936)],[63,127]⟩ (.node 5 ⟨4,6605089663074,0,46364935623797,[(1,9342394142)],[5,7,15,31,63,69,71,79,95,127]⟩ (.node 2 ⟨2,4878798308862,0,41186061561161,[(0,4671197071)],[2,3,7,15,31,63,67,71,79,95,127]⟩ (.node 1 ⟨1,6609760860145,0,46378949215010,[(0,-1726291354212)],[1,3,5,7,15,31,63,65,67,69,71,79,95,127]⟩ (.node 0 ⟨0,4883469505933,0,41195403955303,[],[0,1,2,3,5,7,15,31,63,65,67,69,71,79,95,127]⟩ .empty .empty) .empty) (.node 3 ⟨3,6605089663074,0,46364935623797,[(2,-3452582708424),(1,9342394142)],[3,7,15,31,63,67,71,79,95,127]⟩ .empty .empty)) (.node 15 ⟨6,6595747268932,0,46322894850158,[(7,18684788284)],[15,31,63,79,95,127]⟩ (.node 7 ⟨5,6600418466003,0,46346250835513,[(5,14013591213),(3,14013591213)],[7,15,31,63,71,79,95,127]⟩ .empty .empty) (.node 31 ⟨7,6591076071861,0,46294867667732,[(15,23355985355)],[31,63,95,127]⟩ .empty .empty))) (.node 71 ⟨12,6443083301298,0,51530652819171,[(69,18684788284),(67,18684788284),(7,629340658820)],[71,79,95,127]⟩ (.node 67 ⟨10,6447754498369,0,51554008804526,[(65,14013591213),(3,472005494115)],[67,71,79,95,127]⟩ (.node 65 ⟨9,6452425695440,0,51572693592810,[(1,314670329410)],[65,67,69,71,79,95,127]⟩ .empty .empty) (.node 69 ⟨11,6447754498369,0,51554008804526,[(65,14013591213),(5,472005494115)],[69,71,79,95,127]⟩ .empty .empty)) (.node 95 ⟨14,6433740907156,0,51469927257248,[(79,28027182426),(31,944010988230)],[95,127]⟩ (.node 79 ⟨13,6438412104227,0,51502625636745,[(71,23355985355),(15,786675823525)],[79,95,127]⟩ .empty .empty) (.node 127 ⟨15,0,0,0,[(95,45036186350092),(63,1101346152935)],[127]⟩ .empty .empty))))
+noncomputable def view : Image := ⟨[0,1,2,3,5,7,15,31,63,65,67,69,71,79,95,127],16,127,-38503161815846,#[],[1,2,3,5,7,15,31,63,65,67,69,71,79,95],true,catalog⟩
+noncomputable def q0 : List (Nat × Nat) := [(63,127)]
+noncomputable def qs : List (Nat × Nat) := q0
+noncomputable def row : Evidence := ⟨key,packet,[]⟩
+theorem checked : Rapid.certify row view qs = true := by decide +kernel
 theorem excluded : Impossible ([0,0,1,7,15,31,1],3) := by
   intro α R A L g
-  exact Direct.impossible row checked
-
-#print axioms checked
-#print axioms excluded
-end
+  exact FastBoard.certified row checked
 end NOTTKernel.R07968
 
 namespace NOTTKernel.R07969
-open Insertion.Tree Insertion.Rows.Graph
+open Insertion.Gate Insertion.Tree Insertion.Rows.Graph
 set_option autoImplicit false
 set_option Elab.async false
 set_option maxHeartbeats 0
 set_option maxRecDepth 64000
+set_option synthInstance.maxSize 4096
 
-noncomputable section
-def key : Node := ([0,0,1,7,15,31,2],1)
-def packet : Insertion.Rows.Replay.Packet := ⟨1000000000,10031844471568,[],[[49274069305570000,7,5,6],[253629653472150000000,25,6,20,157],[45492102240000000,1,0],[45492102240000000,1,1],[45492102240000000,1,2],[45492102240000000,1,3],[45492102240000000,1,4],[45492102240000000,1,5],[45492102240000000,1,6]]⟩
-def row : Evidence := ⟨key, packet, [⟨1,0,[]⟩,⟨2,0,[]⟩,⟨3,0,[]⟩,⟨5,0,[]⟩,⟨7,0,[]⟩,⟨15,0,[]⟩,⟨31,0,[]⟩,⟨63,4,[1,2,3]⟩,⟨66,0,[]⟩,⟨67,0,[]⟩,⟨71,0,[]⟩,⟨79,0,[]⟩,⟨95,0,[]⟩]⟩
-theorem checked : Direct.single row = true := by decide +kernel
+noncomputable def key : Node := ([0,0,1,7,15,31,2],1)
+noncomputable def packet : Insertion.Rows.Replay.Packet := ⟨1000000000,10031844471568,[],[[49274069305570000,7,5,6],[253629653472150000000,25,6,20,157],[45492102240000000,1,0],[45492102240000000,1,1],[45492102240000000,1,2],[45492102240000000,1,3],[45492102240000000,1,4],[45492102240000000,1,5],[45492102240000000,1,6]]⟩
 
+noncomputable def catalog : SiteCache.Index := (.node 31 ⟨7,6306398482480,0,44294524726470,[(15,22746051120)],[31,63,95,127]⟩ (.node 3 ⟨3,6320046113152,0,44362762879830,[(2,9098420448),(1,-2440315564732)],[3,7,15,31,63,67,71,79,95,127]⟩ (.node 1 ⟨1,5099888330786,0,39477582540142,[(0,4549210224)],[1,3,5,7,15,31,63,67,71,79,95,127]⟩ (.node 0 ⟨0,5104437541010,0,39486680960590,[],[0,1,2,3,5,7,15,31,63,66,67,71,79,95,127]⟩ .empty .empty) (.node 2 ⟨2,6324595323376,0,44376410510502,[(0,-1220157782366)],[2,3,7,15,31,63,66,67,71,79,95,127]⟩ .empty .empty)) (.node 7 ⟨5,6315496902928,0,44344566038934,[(5,-3660473347098),(3,13647630672)],[7,15,31,63,71,79,95,127]⟩ (.node 5 ⟨4,5095339120562,0,39463934909470,[(1,9098420448)],[5,7,15,31,63,71,79,95,127]⟩ .empty .empty) (.node 15 ⟨6,6310947692704,0,44321819987814,[(7,18196840896)],[15,31,63,79,95,127]⟩ .empty .empty))) (.node 71 ⟨11,6165761553818,0,49312444799872,[(67,18196840896),(7,598941396440)],[71,79,95,127]⟩ (.node 66 ⟨9,6174859974266,0,49353387691888,[(2,299470698220)],[66,67,71,79,95,127]⟩ (.node 63 ⟨8,149735349110,0,1197882792880,[(31,36939978800220)],[63,127]⟩ .empty .empty) (.node 67 ⟨10,6170310764042,0,49335190850992,[(66,13647630672),(3,449206047330)],[67,71,79,95,127]⟩ .empty .empty)) (.node 95 ⟨13,6156663133370,0,49253305066960,[(79,27295261344),(31,898412094660)],[95,127]⟩ (.node 79 ⟨12,6161212343594,0,49285149538528,[(71,22746051120),(15,748676745550)],[79,95,127]⟩ .empty .empty) (.node 127 ⟨14,0,0,0,[(95,43096641933590),(63,1048147443770)],[127]⟩ .empty .empty))))
+noncomputable def view : Image := ⟨[0,1,2,3,5,7,15,31,63,66,67,71,79,95,127],15,127,-36296218626579,#[],[1,2,3,5,7,15,31,63,66,67,71,79,95],true,catalog⟩
+noncomputable def q0 : List (Nat × Nat) := [(63,31)]
+noncomputable def qs : List (Nat × Nat) := q0
+noncomputable def row : Evidence := ⟨key,packet,[]⟩
+theorem checked : Rapid.certify row view qs = true := by decide +kernel
 theorem excluded : Impossible ([0,0,1,7,15,31,2],1) := by
   intro α R A L g
-  exact Direct.impossible row checked
-
-#print axioms checked
-#print axioms excluded
-end
+  exact FastBoard.certified row checked
 end NOTTKernel.R07969
 
 namespace NOTTKernel.R07970
-open Insertion.Tree Insertion.Rows.Graph
+open Insertion.Gate Insertion.Tree Insertion.Rows.Graph
 set_option autoImplicit false
 set_option Elab.async false
 set_option maxHeartbeats 0
 set_option maxRecDepth 64000
+set_option synthInstance.maxSize 4096
 
-noncomputable section
-def key : Node := ([0,0,1,7,15,31,3],1)
-def packet : Insertion.Rows.Replay.Packet := ⟨1000000000,10021692764849,[],[[48446637814500000,7,5,6],[257766810927500000000,25,6,20,157],[30989664070000000,1,0],[30989664070000000,1,1],[30989664070000000,1,2],[30989664070000000,1,3],[30989664070000000,1,4],[30989664070000000,1,5],[30989664070000000,1,6]]⟩
-def row : Evidence := ⟨key, packet, [⟨1,0,[]⟩,⟨2,0,[]⟩,⟨3,0,[]⟩,⟨5,0,[]⟩,⟨7,0,[]⟩,⟨15,0,[]⟩,⟨31,0,[]⟩,⟨63,3,[1,2]⟩,⟨67,0,[]⟩,⟨71,0,[]⟩,⟨79,0,[]⟩,⟨95,0,[]⟩]⟩
-theorem checked : Direct.single row = true := by decide +kernel
+noncomputable def key : Node := ([0,0,1,7,15,31,3],1)
+noncomputable def packet : Insertion.Rows.Replay.Packet := ⟨1000000000,10021692764849,[],[[48446637814500000,7,5,6],[257766810927500000000,25,6,20,157],[30989664070000000,1,0],[30989664070000000,1,1],[30989664070000000,1,2],[30989664070000000,1,3],[30989664070000000,1,4],[30989664070000000,1,5],[30989664070000000,1,6]]⟩
 
+noncomputable def catalog : SiteCache.Index := (.node 31 ⟨7,6365675334243,0,44873498743208,[(15,15494832035)],[31,63,95,127]⟩ (.node 3 ⟨3,6374972233464,0,44919983239313,[(2,-2402084432946),(1,-2402084432946)],[3,7,15,31,63,67,71,79,95,127]⟩ (.node 1 ⟨1,5173930016991,0,40112715407014,[(0,3098966407)],[1,3,5,7,15,31,63,67,71,79,95,127]⟩ (.node 0 ⟨0,5177028983398,0,40118913339828,[],[0,1,2,3,5,7,15,31,63,67,71,79,95,127]⟩ .empty .empty) (.node 2 ⟨2,5173930016991,0,41316856589894,[(0,3098966407)],[2,3,7,15,31,63,67,71,79,95,127]⟩ .empty .empty)) (.node 7 ⟨5,6371873267057,0,44907587373685,[(5,-3603126649419),(3,9296899221)],[7,15,31,63,71,79,95,127]⟩ (.node 5 ⟨4,5170831050584,0,40103418507793,[(1,6197932814)],[5,7,15,31,63,71,79,95,127]⟩ .empty .empty) (.node 15 ⟨6,6368774300650,0,44892092541650,[(7,12395865628)],[15,31,63,79,95,127]⟩ .empty .empty))) (.node 79 ⟨11,6055002897143,0,48436924210737,[(71,15494832035),(15,1568857017535)],[79,95,127]⟩ (.node 67 ⟨9,6061200829957,0,48471012841214,[(3,941314210521)],[67,71,79,95,127]⟩ (.node 63 ⟨8,313771403507,0,2510171228056,[(31,36311423584416)],[63,127]⟩ .empty .empty) (.node 71 ⟨10,6058101863550,0,48455518009179,[(67,12395865628),(7,1255085614028)],[71,79,95,127]⟩ .empty .empty)) (.node 127 ⟨13,0,0,0,[(95,42363327515152),(63,2196399824549)],[127]⟩ (.node 95 ⟨12,6051903930736,0,48415231445888,[(79,18593798442),(31,1882628421042)],[95,127]⟩ .empty .empty) .empty)))
+noncomputable def view : Image := ⟨[0,1,2,3,5,7,15,31,63,67,71,79,95,127],14,127,-36953375875088,#[],[1,2,3,5,7,15,31,63,67,71,79,95],true,catalog⟩
+noncomputable def q0 : List (Nat × Nat) := [(63,15)]
+noncomputable def qs : List (Nat × Nat) := q0
+noncomputable def row : Evidence := ⟨key,packet,[]⟩
+theorem checked : Rapid.certify row view qs = true := by decide +kernel
 theorem excluded : Impossible ([0,0,1,7,15,31,3],1) := by
   intro α R A L g
-  exact Direct.impossible row checked
-
-#print axioms checked
-#print axioms excluded
-end
+  exact FastBoard.certified row checked
 end NOTTKernel.R07970
 
 namespace NOTTKernel.R07971
-open Insertion.Tree Insertion.Rows.Graph
+open Insertion.Gate Insertion.Tree Insertion.Rows.Graph
 set_option autoImplicit false
 set_option Elab.async false
 set_option maxHeartbeats 0
 set_option maxRecDepth 64000
+set_option synthInstance.maxSize 4096
 
-noncomputable section
-def key : Node := ([0,0,1,7,15,31,5],1)
-def packet : Insertion.Rows.Replay.Packet := ⟨1000000000,10013654497563,[],[[47783142247440000,7,5,6],[261084288762800000000,25,6,20,157],[19506425090000000,1,0],[19506425090000000,1,1],[19506425090000000,1,2],[19506425090000000,1,3],[19506425090000000,1,4],[19506425090000000,1,5],[19506425090000000,1,6]]⟩
-def row : Evidence := ⟨key, packet, [⟨1,0,[]⟩,⟨2,0,[]⟩,⟨3,0,[]⟩,⟨5,0,[]⟩,⟨7,0,[]⟩,⟨15,0,[]⟩,⟨31,0,[]⟩,⟨63,3,[1,2]⟩,⟨69,0,[]⟩,⟨71,0,[]⟩,⟨79,0,[]⟩,⟨95,0,[]⟩]⟩
-theorem checked : Direct.single row = true := by decide +kernel
+noncomputable def key : Node := ([0,0,1,7,15,31,5],1)
+noncomputable def packet : Insertion.Rows.Replay.Packet := ⟨1000000000,10013654497563,[],[[47783142247440000,7,5,6],[261084288762800000000,25,6,20,157],[19506425090000000,1,0],[19506425090000000,1,1],[19506425090000000,1,2],[19506425090000000,1,3],[19506425090000000,1,4],[19506425090000000,1,5],[19506425090000000,1,6]]⟩
 
+noncomputable def catalog : SiteCache.Index := (.node 31 ⟨7,6413237060834,0,45337981618859,[(15,9753212545)],[31,63,95,127]⟩ (.node 3 ⟨3,5231438987800,0,40616641254250,[(2,3901285018),(1,3901285018)],[3,7,15,31,63,71,79,95,127]⟩ (.node 1 ⟨1,5233389630309,0,40622493181777,[(0,1950642509)],[1,3,5,7,15,31,63,69,71,79,95,127]⟩ (.node 0 ⟨0,5235340272818,0,40626394466795,[],[0,1,2,3,5,7,15,31,63,69,71,79,95,127]⟩ .empty .empty) (.node 2 ⟨2,5233389630309,0,40622493181777,[(0,1950642509)],[2,3,7,15,31,63,71,79,95,127]⟩ .empty .empty)) (.node 7 ⟨5,6417138345852,0,45359438686458,[(5,5851927527),(3,-3557098074156)],[7,15,31,63,71,79,95,127]⟩ (.node 5 ⟨4,6419088988361,0,45367241256494,[(1,-2371398716104)],[5,7,15,31,63,69,71,79,95,127]⟩ .empty .empty) (.node 15 ⟨6,6415187703343,0,45349685473913,[(7,7802570036)],[15,31,63,79,95,127]⟩ .empty .empty))) (.node 79 ⟨11,5969865510322,0,47756973440067,[(71,9753212545),(15,2226610965105)],[79,95,127]⟩ (.node 69 ⟨9,5973766795340,0,47778430507666,[(5,1335966579063)],[69,71,79,95,127]⟩ (.node 63 ⟨8,445322193021,0,3562577544168,[(31,35807489206878)],[63,127]⟩ .empty .empty) (.node 71 ⟨10,5971816152831,0,47768677295121,[(69,7802570036),(7,1781288772084)],[71,79,95,127]⟩ .empty .empty)) (.node 127 ⟨13,0,0,0,[(95,41775404074691),(63,3117255351147)],[127]⟩ (.node 95 ⟨12,5967914867813,0,47743318942504,[(79,11703855054),(31,2671933158126)],[95,127]⟩ .empty .empty) .empty)))
+noncomputable def view : Image := ⟨[0,1,2,3,5,7,15,31,63,69,71,79,95,127],14,127,-37480880362710,#[],[1,2,3,5,7,15,31,63,69,71,79,95],true,catalog⟩
+noncomputable def q0 : List (Nat × Nat) := [(63,15)]
+noncomputable def qs : List (Nat × Nat) := q0
+noncomputable def row : Evidence := ⟨key,packet,[]⟩
+theorem checked : Rapid.certify row view qs = true := by decide +kernel
 theorem excluded : Impossible ([0,0,1,7,15,31,5],1) := by
   intro α R A L g
-  exact Direct.impossible row checked
-
-#print axioms checked
-#print axioms excluded
-end
+  exact FastBoard.certified row checked
 end NOTTKernel.R07971
 
 namespace NOTTKernel.R07972
-open Insertion.Tree Insertion.Rows.Graph
+open Insertion.Gate Insertion.Tree Insertion.Rows.Graph
 set_option autoImplicit false
 set_option Elab.async false
 set_option maxHeartbeats 0
 set_option maxRecDepth 64000
+set_option synthInstance.maxSize 4096
 
-noncomputable section
-def key : Node := ([0,0,1,7,15,31,7],1)
-def packet : Insertion.Rows.Replay.Packet := ⟨1000000000,10008757893627,[],[[47368421052630000,8,5,6],[263157894736850000000,25,6,20,157],[12511276610000000,1,0],[12511276610000000,1,1],[12511276610000000,1,2],[12511276610000000,1,3],[12511276610000000,1,4],[12511276610000000,1,5],[12511276610000000,1,6]]⟩
-def row : Evidence := ⟨key, packet, [⟨1,0,[]⟩,⟨2,0,[]⟩,⟨3,0,[]⟩,⟨5,0,[]⟩,⟨7,0,[]⟩,⟨15,0,[]⟩,⟨31,0,[]⟩,⟨63,2,[1]⟩,⟨71,0,[]⟩,⟨79,0,[]⟩,⟨95,0,[]⟩]⟩
-theorem checked : Direct.single row = true := by decide +kernel
+noncomputable def key : Node := ([0,0,1,7,15,31,7],1)
+noncomputable def packet : Insertion.Rows.Replay.Packet := ⟨1000000000,10008757893627,[],[[47368421052630000,8,5,6],[263157894736850000000,25,6,20,157],[12511276610000000,1,0],[12511276610000000,1,1],[12511276610000000,1,2],[12511276610000000,1,3],[12511276610000000,1,4],[12511276610000000,1,5],[12511276610000000,1,6]]⟩
 
+noncomputable def catalog : SiteCache.Index := (.node 15 ⟨6,5266911277720,0,37394694733514,[(7,5004510644)],[15,31,63,79,95,127]⟩ (.node 3 ⟨3,5269413533042,0,37405954882463,[(2,2502255322),(1,2502255322)],[3,7,15,31,63,71,79,95,127]⟩ (.node 1 ⟨1,5270664660703,0,37409708265446,[(0,1251127661)],[1,3,5,7,15,31,63,71,79,95,127]⟩ (.node 0 ⟨0,5271915788364,0,37412210520768,[],[0,1,2,3,5,7,15,31,63,71,79,95,127]⟩ .empty .empty) (.node 2 ⟨2,5270664660703,0,37409708265446,[(0,1251127661)],[2,3,7,15,31,63,71,79,95,127]⟩ .empty .empty)) (.node 7 ⟨5,5268162405381,0,37400950371819,[(5,3753382983),(3,3753382983)],[7,15,31,63,71,79,95,127]⟩ (.node 5 ⟨4,5269413533042,0,37405954882463,[(1,2502255322)],[5,7,15,31,63,71,79,95,127]⟩ .empty .empty) .empty)) (.node 79 ⟨10,4739344360585,0,37913503757019,[(71,6255638305),(15,2637834585675)],[79,95,127]⟩ (.node 63 ⟨8,527566917135,0,4220535337080,[(31,28428559397544)],[63,127]⟩ (.node 31 ⟨7,5265660150059,0,37387187967548,[(15,6255638305)],[31,63,95,127]⟩ .empty .empty) (.node 71 ⟨9,4740595488246,0,37921010522985,[(7,2110267668540)],[71,79,95,127]⟩ .empty .empty)) (.node 127 ⟨12,0,0,0,[(95,33166652630468),(63,3692968419945)],[127]⟩ (.node 95 ⟨11,4738093232924,0,37904745863392,[(79,7506765966),(31,3165401502810)],[95,127]⟩ .empty .empty) .empty)))
+noncomputable def view : Image := ⟨[0,1,2,3,5,7,15,31,63,71,79,95,127],13,127,-33493179161957,#[],[1,2,3,5,7,15,31,63,71,79,95],true,catalog⟩
+noncomputable def q0 : List (Nat × Nat) := [(63,7)]
+noncomputable def qs : List (Nat × Nat) := q0
+noncomputable def row : Evidence := ⟨key,packet,[]⟩
+theorem checked : Rapid.certify row view qs = true := by decide +kernel
 theorem excluded : Impossible ([0,0,1,7,15,31,7],1) := by
   intro α R A L g
-  exact Direct.impossible row checked
-
-#print axioms checked
-#print axioms excluded
-end
+  exact FastBoard.certified row checked
 end NOTTKernel.R07972

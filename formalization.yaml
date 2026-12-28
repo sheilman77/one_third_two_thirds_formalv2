@@ -80,10 +80,13 @@ automation:
         dependencies, grouped imports and prepared the Palomar interface.
         Reweighted ordinary inequalities, optimized the branch choices and
         added Lean proofs for the faster arithmetic, charge accumulation
-        and direct board checks. The generated Lean commands use lossless
-        XZ compression. Python's
-        standard library decompresses the commands, which Lean parses and
-        elaborates. See NOTT/Certificates.lean and docs/Certificates.md.
+        and direct board checks. The new candidate proves a stronger
+        suffix bound and an intersection rule for reusing branches, revises
+        the order and coefficient checks, regenerates the traversal data
+        and groups the plain Lean source files. It also reduces the first
+        gate list, combines value and sign calculations, packs traversal
+        choices into natural numbers and speeds up the shared rectangle,
+        charge and skip proofs. See docs/Certificates.md.
   notes: >-
     The project author and maintainer roles concern the Lean project.
     The original formalv2 repository includes the counting proofs and

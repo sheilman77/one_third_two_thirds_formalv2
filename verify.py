@@ -17,8 +17,6 @@ PROOF = "NOTT.KProof.ProgressTheorem"
 PUBLIC = "BalanceSubmission.main_result"
 ENDPOINT = "Conjecture_1_3_to_2_3.conjecture_1_3_to_2_3"
 IMPORT = re.compile(rb"^[ \t]*(?:(?:public|private|meta|all|protected)[ \t]+)*import[ \t]+([\w.]+)[ \t]*\r?$", re.M)
-PAYLOAD = re.compile(rb'^-- XZ SHA-256 ([0-9a-f]{64})\r?\n'
-                     rb'nott_certificates "([^"\r\n]+)"[ \t]*\r?$', re.M)
 COUNT = 11102
 GROUPS = [f"G{i:04}" for i in range(791)]
 IMPORT_GROUPS = {f"NOTT.KProof.ImportGroups.G{i:03}" for i in range(30)}
@@ -62,7 +60,7 @@ def check_statements():
 
 def check_files():
     manifest = Path("SHA256SUMS").read_bytes()
-    files, paths, refs, payloads = {}, {}, {}, {}
+    files, paths, refs = {}, {}, {}
     for line in manifest.decode("utf-8").splitlines():
         digest, name = line.split("  ", 1)
         path = Path(name)
@@ -81,13 +79,6 @@ def check_files():
             paths[module] = path
             # These files use one simple import per line. Lean checks the imports at build time.
             refs[module] = {x.decode("ascii") for x in IMPORT.findall(data)}
-            if "NOTT.Certificates" in refs[module] or b"-- XZ SHA-256 " in data:
-                fields = PAYLOAD.findall(data)
-                require(len(fields) == 1 and "NOTT.Certificates" in refs[module],
-                        f"Missing or ambiguous certificate in {name}")
-                checksum, payload = (v.decode("ascii") for v in fields[0])
-                require(payload == name + ".xz", f"Certificate path mismatch: {name}")
-                payloads[payload] = checksum
     actual = set()
     for directory, dirs, names in os.walk("."):
         dirs[:] = [d for d in dirs if d not in {".git", ".lake"}]
@@ -95,8 +86,7 @@ def check_files():
                       if n.endswith((".lean", ".lean.xz")))
     require(actual == {n for n in files if n.endswith((".lean", ".lean.xz"))},
             "Unlisted or missing Lean sources or certificates")
-    require(payloads and payloads == {n: h for n, h in files.items() if n.endswith(".lean.xz")},
-            "The compressed certificates do not match the paths and SHA-256 digests in the Lean files")
+    require(not any(n.endswith(".lean.xz") for n in actual), "Obsolete compressed Lean source")
     graph = {}
     for m, names in refs.items():
         external = names - paths.keys()
@@ -105,7 +95,7 @@ def check_files():
         graph[m] = names & paths.keys()
     graphlib.TopologicalSorter(graph).prepare()
     core = closure(graph, [TARGET])
-    require(len(core) == 10919 + len(IMPORT_GROUPS) + 1 and
+    require(len(core) == 2851 and
             set(graph) - core == {"KeyAudit", "WindowProof", "Verify", "Challenge", "Solution"},
             "Unexpected local import graph")
     require(graph["NOTT.KProof.Progress"] == IMPORT_GROUPS,
@@ -117,7 +107,7 @@ def check_files():
             "Unexpected audit imports")
     check_statements()
     print(f"Verified {len(files):,} file hashes, {len(graph):,} Lean modules and "
-          f"{len(payloads):,} compressed certificate digests.")
+          f"{len(IMPORT_GROUPS)} certificate import groups.")
     return sha(manifest), paths, graph, core
 
 
@@ -139,7 +129,7 @@ def check_cases(core):
             and state["closed_groups"] == GROUPS and sorted(map(int, state["modules"])) == ids,
             "Checkpoint inventory")
     require(sum(r[2] for r in records) == state["gates"] == 292912 and
-            sum(r[3] for r in records) == state["visits"] == 4344796, "Totals")
+            sum(r[3] for r in records) == state["visits"] == 1372634, "Totals")
     body = Path("NOTT/KProof/Progress.lean").read_bytes()
     used = sorted(map(int, re.findall(rb"\bR(\d{5})\.excluded\b", body)))
     require(used == ids, "Case applications in Progress.lean")
@@ -155,7 +145,7 @@ def check_cases(core):
         require(module in core and module == row["module"] and case_groups.get(i) == row["group"]
                 and (i, gates, visits) ==
                 tuple(int(row[k]) for k in ("id", "gates", "visits")), f"Mismatch for row {i}")
-    print("Verified the inventory of 11,102 cases, 791 groups and 4,344,796 child visits. Zero outstanding.")
+    print("Verified the inventory of 11,102 cases, 791 groups and 1,372,634 child visits. Zero outstanding.")
 
 
 def main():

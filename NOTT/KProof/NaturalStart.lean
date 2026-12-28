@@ -71,8 +71,8 @@ theorem initialAt_eq (v : Image) : initialAt v v.atKey = start v := by
 
 theorem start_eq {v : Image} {idx : Index} {s : Cells}
     (indexOK : refresh v idx = idx)
-    (ok : initialAt v (fetch v idx) = s) : start v = s := by
-  rw [fetch_eq indexOK,initialAt_eq] at ok
+    (ok : initialAt v (fetchQuick v idx) = s) : start v = s := by
+  rw [fetchQuick_eq indexOK,initialAt_eq] at ok
   exact ok
 
 def startRoot (v : Image) (f : Reader) (s : Cells) (g : Nat) : Option Jobs :=
@@ -81,25 +81,30 @@ def startRoot (v : Image) (f : Reader) (s : Cells) (g : Nat) : Option Jobs :=
 theorem root {v : Image} {idx : Index} {s : Cells} {g : Nat} {j : Jobs}
     (indexOK : refresh v idx = idx) (startEq : start v = s)
     (initial : validCells s = true)
-    (ok : startRoot v (fetch v idx) s g = some j) : beginGate v g = some j := by
-  rw [startRoot,fetch_eq indexOK,expand_eq,nextCells_eq,initCells initial,
+    (ok : startRoot v (fetchQuick v idx) s g = some j) : beginGate v g = some j := by
+  rw [startRoot,fetchQuick_eq indexOK,expand_eq,nextCells_eq,initCells initial,
     SiteCache.expand_eq,← startEq] at ok
   change expand v 128 g (FilterStep.advanceFast v true g (start v)) [] = some j at ok
   rw [FilterStep.advance_eq] at ok
   exact ok
 
+def enoughAt (v : Image) (f : Reader) (paid : Bool) : Bool :=
+  (f v.last).budget paid == 0 && every (fun y =>
+    every (fun e : Nat × Int => decide
+      ((f e.1).budget paid ≤ e.2 + (f y).budget paid)) (f y).pred) v.keys
+
 def validRestAt (v : Image) (f : Reader) : Bool :=
-  (f v.last).rest == 0 && every (fun y =>
-    every (fun e : Nat × Int => decide ((f e.1).rest ≤ e.2 + (f y).rest)) (f y).pred) v.keys
+  ((f v.last).rest == 0 && (enoughAt v f true || enoughAt v f false)) &&
+    (!v.merge || every (fun y => decide (0 ≤ (f y).price)) v.keys)
 
 def headerAt (v : Image) (f : Reader) (s : Cells) (qs : List Choice) : Bool :=
   validRestAt v f && 0 ≤ (readAt v f s v.last).2 && qs.map Choice.gate == v.gates
 
 theorem header {v : Image} {idx : Index} {s : Cells} {qs : List Choice}
     (indexOK : refresh v idx = idx) (startEq : start v = s)
-    (ok : headerAt v (fetch v idx) s qs = true) : Sparse.header v qs = true := by
-  rw [fetch_eq indexOK,← startEq] at ok
-  simp only [headerAt,validRestAt,e_eq] at ok
+    (ok : headerAt v (fetchQuick v idx) s qs = true) : Sparse.header v qs = true := by
+  rw [fetchQuick_eq indexOK,← startEq] at ok
+  simp only [headerAt,validRestAt,enoughAt,e_eq] at ok
   exact ok
 
 #print axioms start_eq

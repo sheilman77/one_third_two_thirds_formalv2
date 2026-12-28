@@ -51,7 +51,7 @@ def kids (v : Image) (g : Nat) (s : Cells) : List Nat :=
   let c := v.cone g
   let b := c.filter (bad v s)
   if b.isEmpty then [] else
-    c.filter fun y => y != v.last && b.any (fun z => below y z)
+    c.filter fun y => Insertion.Gate.needed v.merge v.last y b
 
 def still (v : Image) (g : Nat) (s : Cells) : Bool :=
   (v.cone g).all fun y => y==v.last || (read v s y == (0,0))

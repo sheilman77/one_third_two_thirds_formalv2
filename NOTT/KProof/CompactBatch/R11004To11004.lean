@@ -1,27 +1,34 @@
 module
 
-public import NOTT.KProof.CaseTools
+public import NOTT.KProof.SharedStart
+public import NOTT.KProof.Replay2
+public import NOTT.KProof.Codec
+public import NOTT.KProof.Prices
+public import NOTT.KProof.FastBoard
+public import NOTT.KProof.NaturalStart
+
+public import NOTT.KProof.Swift
 
 @[expose] public section
 
 namespace NOTTKernel.R11004
-open Insertion.Tree Insertion.Rows.Graph
+open Insertion.Gate Insertion.Tree Insertion.Rows.Graph
 set_option autoImplicit false
 set_option Elab.async false
 set_option maxHeartbeats 0
 set_option maxRecDepth 64000
+set_option synthInstance.maxSize 4096
 
-noncomputable section
-def key : Node := ([0,1,3,3,7,0],0)
-def packet : Insertion.Rows.Replay.Packet := ⟨121471176917000000000,1222897060600601711584819,[],[[15472481990543506159793500000,3,3,4,3],[5299934746323432047894910000,7,4,5],[436312126122300000,24,5,1214711769170000,7714446721778647],[13642152384133734013170000000,1,0],[13642152384133734013170000000,1,1],[13642152384133734013170000000,1,2],[13642152384133734013170000000,1,3],[13642152384133734013170000000,1,4],[13642152384133734013170000000,1,5]]⟩
-def row : Evidence := ⟨key, packet, [⟨0,0,[]⟩,⟨1,0,[]⟩,⟨3,0,[]⟩,⟨7,0,[]⟩,⟨11,0,[]⟩,⟨15,0,[]⟩,⟨23,0,[]⟩,⟨31,0,[]⟩,⟨32,0,[]⟩,⟨33,0,[]⟩,⟨35,0,[]⟩,⟨39,0,[]⟩,⟨43,0,[]⟩,⟨47,0,[]⟩,⟨55,0,[]⟩]⟩
-theorem checked : Direct.single row = true := by decide +kernel
+noncomputable def key : Node := ([0,1,3,3,7,0],0)
+noncomputable def packet : Insertion.Rows.Replay.Packet := ⟨121471176917000000000,1222897060600601711584819,[],[[15472481990543506159793500000,3,3,4,3],[5299934746323432047894910000,7,4,5],[436312126122300000,24,5,1214711769170000,7714446721778647],[13642152384133734013170000000,1,0],[13642152384133734013170000000,1,1],[13642152384133734013170000000,1,2],[13642152384133734013170000000,1,3],[13642152384133734013170000000,1,4],[13642152384133734013170000000,1,5]]⟩
 
+noncomputable def catalog : SiteCache.Index := (.node 32 ⟨8,5503728916703,0,34595355448006,[(0,11230773201)],[32,33,35,39,43,47,55,63]⟩ (.node 11 ⟨4,4207509892747,0,25245059356482,[(3,4210343088504)],[11,15,31,43,47,63]⟩ (.node 3 ⟨2,5610957588915,0,29469466413944,[(1,-214457344424)],[3,7,11,15,23,31,35,39,43,47,55,63]⟩ (.node 1 ⟨1,5503728916703,0,29147780397308,[(0,11230773201)],[1,3,7,11,15,23,31,33,35,39,43,47,55,63]⟩ (.node 0 ⟨0,5514959689904,0,29170241943710,[],[0,1,3,7,11,15,23,31,32,33,35,39,43,47,55,63]⟩ .empty .empty) .empty) (.node 7 ⟨3,5599726815714,0,29424543321140,[(3,33692319603)],[7,15,23,31,39,47,55,63]⟩ .empty .empty)) (.node 23 ⟨6,1414678469369,0,8499301589415,[(7,16740193385380)],[23,31,55,63]⟩ (.node 15 ⟨5,4196279119546,0,25188905490477,[(11,44923092804),(7,5613790784672)],[15,31,47,63]⟩ .empty .empty) (.node 31 ⟨7,11230773201,0,78615412407,[(23,7017238480840),(15,20925241731725)],[31,63]⟩ .empty .empty))) (.node 43 ⟨12,4196279119546,0,29362723063621,[(35,5613790784672),(11,44923092804)],[43,47,63]⟩ (.node 35 ⟨10,5599726815714,0,34990577817251,[(33,-321686016636),(3,33692319603)],[35,39,43,47,55,63]⟩ (.node 33 ⟨9,5492498143502,0,34561663128403,[(32,22461546402),(1,22461546402)],[33,35,39,43,47,55,63]⟩ .empty .empty) (.node 39 ⟨11,5588496042513,0,34934423951246,[(35,44923092804),(7,44923092804)],[39,47,55,63]⟩ .empty .empty)) (.node 55 ⟨14,1403447696168,0,9824133873176,[(39,20925241731725),(23,56153866005)],[55,63]⟩ (.node 47 ⟨13,4185048346345,0,29295338424415,[(43,56153866005),(39,7017238480840),(15,56153866005)],[47,63]⟩ .empty .empty) (.node 63 ⟨15,0,0,0,[(55,8420686177008),(47,25110290078070),(31,67384639206)],[63]⟩ .empty .empty))))
+noncomputable def view : Image := ⟨[0,1,3,7,11,15,23,31,32,33,35,39,43,47,55,63],16,63,-23294418573908,#[],[0,1,3,7,11,15,23,31,32,33,35,39,43,47,55],true,catalog⟩
+noncomputable def q0 : List (Nat × Nat) := []
+noncomputable def qs : List (Nat × Nat) := q0
+noncomputable def row : Evidence := ⟨key,packet,[]⟩
+theorem checked : Rapid.certify row view qs = true := by decide +kernel
 theorem excluded : Impossible ([0,1,3,3,7,0],0) := by
   intro α R A L g
-  exact Direct.impossible row checked
-
-#print axioms checked
-#print axioms excluded
-end
+  exact FastBoard.certified row checked
 end NOTTKernel.R11004

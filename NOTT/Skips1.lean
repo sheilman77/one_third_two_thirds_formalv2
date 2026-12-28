@@ -141,6 +141,132 @@ def opening (p : Stage) : List Row → Nat → Bool
     let v := match xs with | [] => p.top | y :: _ => y.u
     decide (x.u = u ∧ u < v ∧ x.y = 0 ∧ 55000*(v-H) ≤ x.s*v) && opening p xs v
 
+/- Reduce the search, arithmetic and row folds with the primitive natural
+   comparisons. The public statement of every row proof remains part. -/
+namespace Scan
+noncomputable section
+
+def search : Arrivals → Nat → Nat → Bool :=
+  Arrivals.rec (motive := fun _ => Nat → Nat → Bool) (fun _ _ => false)
+    fun y s _ _ l r t a => bif Nat.ble a s then
+      (bif Nat.ble y t then true else l t a) else r t a
+
+theorem search_eq (f : Arrivals) (t a : Nat) : search f t a = covers t a f := by
+  induction f with
+  | empty => rfl
+  | node y s l r il ir =>
+    change (bif Nat.ble a s then (bif Nat.ble y t then true else search l t a)
+      else search r t a) = _
+    rw [il,ir,covers]
+    simp only [Bool.cond_eq_ite,Nat.ble_eq]
+
+def high (x y : Nat) := bif Nat.ble x y then y else x
+def small (x y : Nat) := bif Nat.ble x y then x else y
+
+theorem high_eq (x y : Nat) : high x y = max x y := by
+  simp only [high,Bool.cond_eq_ite,Nat.ble_eq]
+  split <;> omega
+theorem small_eq (x y : Nat) : small x y = min x y := by
+  simp only [small,Bool.cond_eq_ite,Nat.ble_eq]
+  split <;> omega
+
+def item : List Nat → Nat → Nat :=
+  List.rec (motive := fun _ => Nat → Nat) (fun _ => 0)
+    (fun x _ rest i => bif Nat.beq i 0 then x else rest (Nat.sub i 1))
+
+theorem item_eq (xs : List Nat) (i : Nat) : item xs i = xs[i]?.getD 0 := by
+  induction xs generalizing i with
+  | nil => cases i <;> rfl
+  | cons x xs ih =>
+    cases i with
+    | zero => rfl
+    | succ i =>
+      change (bif Nat.beq (Nat.succ i) 0 then x else item xs (Nat.sub (Nat.succ i) 1)) = _
+      simp only [Bool.cond_eq_ite,Nat.beq_eq,Nat.succ_ne_zero,ite_false,Nat.sub_eq,
+        Nat.add_one_sub_one,List.getElem?_cons_succ]
+      exact ih _
+
+def advanceN (f : Nat → Nat → Nat) (q : Nat) : Nat → Nat :=
+  Nat.rec (motive := fun _ => Nat) q (fun i z => f z i)
+
+theorem advanceN_eq (f : Nat → Nat → Nat) (q n : Nat) :
+    advanceN f q n = (List.range n).foldl f q := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    change f (advanceN f q n) n = _
+    rw [ih,List.range_succ,List.foldl_append]; rfl
+
+def better (u g n : Nat) :=
+  let q := high (item hard n) (Nat.add g (item hard (Nat.sub n 1)))
+  advanceN (fun z i =>
+    let a := bonus (Nat.add i 2)
+    let v := Nat.add (basic (Nat.add i 2)) (small (Nat.add g (Nat.mul 2 a)) (Nat.add (high g 1164300) a))
+    high z (Nat.add (small u v) (item hard (Nat.sub (Nat.sub n i) 3)))) q (small 8 (Nat.sub n 2))
+
+theorem better_eq (u g n : Nat) : better u g n = improved u g n := by
+  simp only [better,item_eq,small_eq,high_eq,advanceN_eq]
+  rfl
+
+def weakN (i : Nat) := Nat.add (Nat.mul (Nat.div i 3) 2212500) (Nat.mul (Nat.mod i 3) 664650)
+
+def lowN (p : Stage) (i : Nat) :=
+  high (weakN i) (Nat.sub (Nat.mul i H) p.twiceD)
+
+def reachN (p : Stage) (r g k : Nat) (x : Row) :=
+  let n := Nat.sub k r
+  let inc := bif p.late then better x.u g n else high (weakN n) (Nat.add g (weakN (Nat.sub n 1)))
+  high (lowN p k) (Nat.add x.y inc)
+
+theorem reachN_eq (p : Stage) (r g k : Nat) (x : Row) : reachN p r g k x = reach p r g k x := by
+  simp only [reachN,lowN,high_eq,better_eq,Bool.cond_eq_ite]
+  rfl
+
+def check (p : Stage) (r : Nat) (x : Row) (g : Nat) : List Arrivals → Nat → Bool :=
+  List.rec (motive := fun _ => Nat → Bool) (fun _ => true) fun f _ next k =>
+    let t := reachN p r g k x
+    (Nat.ble (Nat.succ (Nat.mul k H)) t || Nat.ble (cutoff p) t || search f t x.s) &&
+      next (Nat.succ k)
+
+theorem check_eq (p : Stage) (r : Nat) (x : Row) (g : Nat) (fs : List Arrivals) (k : Nat) :
+    check p r x g fs k = test p r x g k fs := by
+  induction fs generalizing k with
+  | nil => rfl
+  | cons f fs ih =>
+    change ((Nat.ble (Nat.succ (Nat.mul k H)) (reachN p r g k x) ||
+      Nat.ble (cutoff p) (reachN p r g k x) || search f (reachN p r g k x) x.s) &&
+      check p r x g fs (Nat.succ k)) = _
+    rw [test, reachN_eq, ih, search_eq, Bool.eq_iff_iff]
+    simp only [Bool.and_eq_true,Bool.or_eq_true,Nat.ble_eq,Nat.succ_le_iff,
+      decide_eq_true_eq,Nat.mul_eq]
+    <;> rfl
+
+def valid (p : Stage) (r : Nat) (x : Row) :=
+  Nat.ble H x.u && Nat.ble (Nat.succ x.u) p.top && Nat.ble x.s p.bound &&
+    Nat.ble x.y (Nat.mul r H) && Nat.ble x.y p.top
+
+theorem valid_eq (p : Stage) (r : Nat) (x : Row) : valid p r x = chargeReady p r x := by
+  rw [Bool.eq_iff_iff]
+  simp only [valid,chargeReady,Bool.and_eq_true,Nat.ble_eq,Nat.succ_le_iff,decide_eq_true_eq,
+    Nat.mul_eq,and_assoc]
+
+def partN (p : Stage) (r : Nat) (fs : List Arrivals) : List Row → Bool :=
+  List.rec (motive := fun _ => Bool) true fun x _ next =>
+    valid p r x && check p r x (gap x.u) fs (Nat.succ r) && next
+
+theorem partN_eq (p : Stage) (r : Nat) (fs : List Arrivals) (xs : List Row) :
+    partN p r fs xs = part p r fs xs := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+    change (valid p r x && check p r x (gap x.u) fs (Nat.succ r) &&
+      partN p r fs xs) = _
+    rw [ih, check_eq, valid_eq]
+    exact (List.all_cons ..).symm
+
+end
+end Scan
+
 def a0 : Arrivals := .empty
 def a1 : Arrivals := (.node 650000 62237 .empty .empty)
 def a2 : Arrivals := (.node 1500000 91111 (.node 1300000 81199 .empty .empty) .empty)
@@ -441,923 +567,1229 @@ theorem levels :
 
 def r0x0 : List Row := [⟨1000000,0,28383⟩,⟨2000000,0,32498⟩,⟨2431012,0,35764⟩,⟨2814199,0,38161⟩,⟨3257785,0,40097⟩,⟨3591707,0,41835⟩,⟨4157848,0,44675⟩,⟨5306583,0,52475⟩,⟨20802462,0,155303⟩]
 theorem ok_r0x0 : part step1 0 (intermediate.drop 1) r0x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 theorem first : opening step1 r0x0 H = true := by decide +kernel
 #print axioms first
 def r1x0 : List Row := [⟨1200000,650000,62678⟩,⟨1600000,650000,64015⟩,⟨1600000,750000,70903⟩,⟨1800000,700000,66994⟩,⟨1800000,800000,75628⟩,⟨1900000,700000,68414⟩,⟨1900000,850000,79819⟩,⟨2100000,700000,69353⟩]
 theorem ok_r1x0 : part step1 1 (intermediate.drop 2) r1x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r1x1 : List Row := [⟨2100000,750000,73319⟩,⟨2205000,900000,83125⟩,⟨2431012,750000,74596⟩,⟨2431012,800000,77503⟩,⟨2431012,900000,84147⟩,⟨2552562,850000,81726⟩,⟨2680190,800000,78943⟩,⟨2680190,950000,87271⟩]
 theorem ok_r1x1 : part step1 1 (intermediate.drop 2) r1x1 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r1x2 : List Row := [⟨3102653,900000,85463⟩]
 theorem ok_r1x2 : part step1 1 (intermediate.drop 2) r1x2 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r2x0 : List Row := [⟨1800000,1300000,82126⟩,⟨2000000,1450000,90006⟩,⟨2205000,1400000,86696⟩,⟨2205000,1550000,96730⟩,⟨2315250,1500000,93815⟩,⟨2431012,1600000,99552⟩,⟨2680190,1350000,86333⟩,⟨2680190,1400000,89437⟩]
 theorem ok_r2x0 : part step1 2 (intermediate.drop 3) r2x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r2x1 : List Row := [⟨2680190,1450000,92313⟩,⟨2680190,1650000,103518⟩,⟨2680190,1750000,108189⟩,⟨2814199,1550000,98334⟩,⟨2954908,1350000,87187⟩,⟨2954908,1400000,90840⟩,⟨2954908,1500000,96421⟩,⟨2954908,1600000,101739⟩]
 theorem ok_r2x1 : part step1 2 (intermediate.drop 3) r2x1 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r2x2 : List Row := [⟨2954908,1700000,106861⟩,⟨2954908,1800000,111225⟩,⟨3102653,1450000,93448⟩,⟨3257785,1450000,94249⟩,⟨3257785,1700000,107504⟩,⟨3257785,1850000,113517⟩,⟨3420674,1500000,97800⟩,⟨3420674,1550000,100294⟩]
 theorem ok_r2x2 : part step1 2 (intermediate.drop 3) r2x2 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r2x3 : List Row := [⟨3420674,1600000,103053⟩,⟨3420674,1650000,105547⟩,⟨3591707,1550000,101211⟩,⟨3591707,1600000,103859⟩,⟨3591707,1750000,110244⟩,⟨3591707,1800000,112666⟩,⟨3591707,1850000,114615⟩,⟨3771292,1650000,106587⟩]
 theorem ok_r2x3 : part step1 2 (intermediate.drop 3) r2x3 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r2x4 : List Row := [⟨3771292,1700000,108652⟩,⟨3771292,1900000,117151⟩,⟨3959856,1500000,98638⟩,⟨3959856,1850000,115704⟩,⟨3959856,1950000,120012⟩,⟨4365740,1700000,109792⟩,⟨4365740,1750000,111882⟩,⟨4365740,1800000,113968⟩]
 theorem ok_r2x4 : part step1 2 (intermediate.drop 3) r2x4 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r2x5 : List Row := [⟨5053889,1900000,120263⟩]
 theorem ok_r2x5 : part step1 2 (intermediate.drop 3) r2x5 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r3x0 : List Row := [⟨2680190,2200000,101429⟩,⟨2814199,2350000,109811⟩,⟨2954908,2200000,102892⟩,⟨2954908,2250000,105236⟩,⟨2954908,2300000,108663⟩,⟨2954908,2400000,111983⟩,⟨2954908,2500000,116369⟩,⟨3102653,2600000,120911⟩]
 theorem ok_r3x0 : part step1 3 (intermediate.drop 4) r3x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r3x1 : List Row := [⟨3420674,2200000,104651⟩,⟨3420674,2300000,109811⟩,⟨3420674,2350000,111983⟩,⟨3420674,2400000,113532⟩,⟨3420674,2450000,116369⟩,⟨3420674,2500000,118169⟩,⟨3420674,2550000,120911⟩,⟨3420674,2650000,124842⟩]
 theorem ok_r3x1 : part step1 3 (intermediate.drop 4) r3x1 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r3x2 : List Row := [⟨3420674,2750000,128977⟩,⟨3591707,2250000,107947⟩,⟨3771292,2600000,123645⟩,⟨3959856,2200000,106738⟩,⟨3959856,2250000,109811⟩,⟨3959856,2300000,111454⟩,⟨3959856,2350000,113532⟩,⟨3959856,2400000,115941⟩]
 theorem ok_r3x2 : part step1 3 (intermediate.drop 4) r3x2 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r3x3 : List Row := [⟨3959856,2450000,118169⟩,⟨3959856,2500000,120881⟩,⟨3959856,2550000,122739⟩,⟨3959856,2600000,124842⟩,⟨3959856,2700000,128769⟩,⟨3959856,2800000,132259⟩,⟨4365740,2300000,113102⟩,⟨4365740,2350000,114733⟩]
 theorem ok_r3x3 : part step1 3 (intermediate.drop 4) r3x3 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r3x4 : List Row := [⟨4365740,2650000,127527⟩,⟨4365740,2750000,131620⟩,⟨4365740,2850000,135173⟩,⟨4584027,2400000,117355⟩,⟨4584027,2450000,120368⟩,⟨4584027,2500000,122261⟩,⟨4584027,2550000,123822⟩,⟨4584027,2600000,125774⟩]
 theorem ok_r3x4 : part step1 3 (intermediate.drop 4) r3x4 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r3x5 : List Row := [⟨4813228,2400000,118322⟩,⟨4813228,2950000,138334⟩,⟨5053889,2650000,128375⟩,⟨5053889,2700000,131152⟩,⟨5053889,2750000,132259⟩,⟨5053889,2800000,134760⟩,⟨5053889,2900000,138334⟩,⟨5306583,2350000,116011⟩]
 theorem ok_r3x5 : part step1 3 (intermediate.drop 4) r3x5 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r3x6 : List Row := [⟨5306583,2500000,122952⟩,⟨5306583,2550000,124658⟩,⟨5306583,2600000,127167⟩,⟨5306583,2650000,129890⟩,⟨5306583,2700000,131801⟩,⟨5571912,2450000,121498⟩,⟨5850507,2750000,134398⟩,⟨5850507,2850000,138334⟩]
 theorem ok_r3x6 : part step1 3 (intermediate.drop 4) r3x6 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r3x7 : List Row := [⟨6143032,2600000,128576⟩]
 theorem ok_r3x7 : part step1 3 (intermediate.drop 4) r3x7 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r4x0 : List Row := [⟨3420674,2950000,109435⟩,⟨3420674,3000000,111209⟩,⟨3591707,3100000,114404⟩,⟨3771292,3200000,120780⟩,⟨3959856,3300000,125327⟩,⟨3959856,3400000,128977⟩,⟨3959856,3500000,132259⟩,⟨4157848,3100000,115791⟩]
 theorem ok_r4x0 : part step1 4 (intermediate.drop 5) r4x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r4x1 : List Row := [⟨4157848,3150000,118644⟩,⟨4157848,3250000,123760⟩,⟨4157848,3350000,127329⟩,⟨4157848,3550000,133576⟩,⟨4157848,3600000,135487⟩,⟨4157848,3650000,138056⟩,⟨4365740,3850000,142753⟩,⟨4584027,3750000,140624⟩]
 theorem ok_r4x1 : part step1 4 (intermediate.drop 5) r4x1 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r4x2 : List Row := [⟨4584027,3950000,145970⟩,⟨4813228,3300000,127329⟩,⟨4813228,3400000,130460⟩,⟨4813228,3500000,133576⟩,⟨5053889,3250000,125442⟩,⟨5053889,3350000,129866⟩,⟨5053889,3450000,132636⟩,⟨5053889,3550000,135487⟩]
 theorem ok_r4x2 : part step1 4 (intermediate.drop 5) r4x2 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r4x3 : List Row := [⟨5053889,3600000,138056⟩,⟨5053889,3700000,140624⟩,⟨5053889,3800000,143198⟩,⟨5053889,3900000,145970⟩,⟨5306583,3200000,123161⟩,⟨5306583,3650000,140002⟩,⟨5306583,3750000,142708⟩,⟨5306583,3800000,144342⟩]
 theorem ok_r4x3 : part step1 4 (intermediate.drop 5) r4x3 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r4x4 : List Row := [⟨5571912,3300000,128447⟩,⟨5571912,3400000,132636⟩,⟨5571912,3500000,135487⟩,⟨5571912,3550000,138056⟩,⟨5571912,3650000,140624⟩,⟨5571912,3850000,145970⟩,⟨5571912,3900000,148039⟩,⟨5571912,3950000,148692⟩]
 theorem ok_r4x4 : part step1 4 (intermediate.drop 5) r4x4 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r4x5 : List Row := [⟨5850507,3400000,133534⟩,⟨5850507,3600000,140002⟩,⟨5850507,3700000,142708⟩,⟨5850507,3750000,144342⟩,⟨5850507,3850000,146803⟩,⟨6143032,3350000,130859⟩,⟨6143032,3650000,141940⟩,⟨6143032,3800000,145970⟩]
 theorem ok_r4x5 : part step1 4 (intermediate.drop 5) r4x5 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r4x6 : List Row := [⟨6143032,3850000,148039⟩,⟨6143032,3900000,148692⟩,⟨6450183,3350000,131938⟩,⟨6450183,3450000,136107⟩,⟨6450183,3500000,138056⟩,⟨6450183,3550000,139829⟩,⟨6450183,3600000,140624⟩,⟨6450183,3650000,142753⟩]
 theorem ok_r4x6 : part step1 4 (intermediate.drop 5) r4x6 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r4x7 : List Row := [⟨6450183,3700000,144342⟩,⟨6450183,3750000,145321⟩,⟨6450183,3800000,147404⟩,⟨6450183,3850000,148692⟩,⟨7111326,3450000,137715⟩,⟨7111326,3600000,143198⟩,⟨7111326,3650000,144342⟩,⟨7111326,3700000,145970⟩]
 theorem ok_r4x7 : part step1 4 (intermediate.drop 5) r4x7 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r4x8 : List Row := [⟨7111326,3750000,148039⟩,⟨7466892,3800000,148692⟩,⟨7840236,3650000,146803⟩,⟨7840236,3700000,148039⟩,⟨8232247,3600000,145970⟩]
 theorem ok_r4x8 : part step1 4 (intermediate.drop 5) r4x8 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r5x0 : List Row := [⟨4157848,3700000,111769⟩,⟨4157848,3750000,115924⟩,⟨4365740,3850000,117320⟩,⟨4365740,3900000,120741⟩,⟨4584027,3950000,123493⟩,⟨4584027,4000000,124943⟩,⟨4584027,4150000,128977⟩,⟨4813228,4250000,132537⟩]
 theorem ok_r5x0 : part step1 5 (intermediate.drop 6) r5x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r5x1 : List Row := [⟨4813228,4300000,135173⟩,⟨5053889,4050000,126563⟩,⟨5053889,4100000,127823⟩,⟨5053889,4200000,131685⟩,⟨5053889,4450000,140639⟩,⟨5306583,4600000,145495⟩,⟨5306583,4750000,147930⟩,⟨5306583,4800000,148793⟩]
 theorem ok_r5x1 : part step1 5 (intermediate.drop 6) r5x1 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r5x2 : List Row := [⟨5571912,4400000,140639⟩,⟨5571912,4550000,142183⟩,⟨5571912,4850000,152102⟩,⟨5571912,4900000,153288⟩,⟨5850507,4350000,136833⟩,⟨6143032,4500000,145428⟩,⟨6143032,4700000,148692⟩,⟨6143032,4800000,152102⟩]
 theorem ok_r5x2 : part step1 5 (intermediate.drop 6) r5x2 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r5x3 : List Row := [⟨6450183,4600000,147930⟩,⟨6450183,4750000,150473⟩,⟨6450183,4800000,152724⟩,⟨6772692,4050000,127985⟩,⟨6772692,4100000,130067⟩,⟨6772692,4150000,132464⟩,⟨6772692,4250000,135443⟩,⟨6772692,4300000,138196⟩]
 theorem ok_r5x3 : part step1 5 (intermediate.drop 6) r5x3 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r5x4 : List Row := [⟨6772692,4450000,145174⟩,⟨7111326,4600000,148692⟩,⟨7111326,4700000,152102⟩,⟨7111326,4750000,153288⟩,⟨7466892,4550000,147930⟩,⟨7466892,4700000,152724⟩,⟨7466892,4750000,154355⟩,⟨7466892,4800000,155303⟩]
 theorem ok_r5x4 : part step1 5 (intermediate.drop 6) r5x4 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r5x5 : List Row := [⟨7840236,4150000,135042⟩,⟨7840236,4350000,142629⟩,⟨7840236,4400000,145495⟩,⟨7840236,4600000,150120⟩,⟨7840236,4650000,152724⟩,⟨7840236,4700000,153288⟩,⟨8232247,4600000,152102⟩,⟨8232247,4700000,155303⟩]
 theorem ok_r5x5 : part step1 5 (intermediate.drop 6) r5x5 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r5x6 : List Row := [⟨8643859,4650000,155303⟩,⟨9076051,4550000,152724⟩,⟨9076051,4600000,154355⟩,⟨9529853,4500000,152724⟩]
 theorem ok_r5x6 : part step1 5 (intermediate.drop 6) r5x6 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r6x0 : List Row := [⟨4813228,4400000,113665⟩,⟨5053889,4550000,119963⟩,⟨5053889,4600000,123572⟩,⟨5306583,4700000,126271⟩,⟨5306583,4900000,131873⟩,⟨5306583,4950000,133626⟩,⟨5306583,5000000,134603⟩,⟨5571912,5150000,138922⟩]
 theorem ok_r6x0 : part step1 6 (intermediate.drop 7) r6x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r6x1 : List Row := [⟨5571912,5250000,142753⟩,⟨5850507,5450000,148884⟩,⟨6143032,4800000,130259⟩,⟨6143032,5250000,143151⟩,⟨6143032,5350000,147724⟩,⟨6143032,5700000,153517⟩,⟨6450183,5100000,139528⟩,⟨6772692,5600000,151164⟩]
 theorem ok_r6x1 : part step1 6 (intermediate.drop 7) r6x1 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r6x2 : List Row := [⟨7840236,5000000,139316⟩,⟨7840236,5150000,145321⟩,⟨7840236,5300000,148884⟩,⟨7840236,5500000,152102⟩,⟨7840236,5550000,153851⟩,⟨7840236,5600000,155303⟩,⟨8643859,5450000,153517⟩,⟨9076051,5400000,152102⟩]
 theorem ok_r6x2 : part step1 6 (intermediate.drop 7) r6x2 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r6x3 : List Row := [⟨10506662,5050000,146930⟩]
 theorem ok_r6x3 : part step1 6 (intermediate.drop 7) r6x3 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r7x0 : List Row := [⟨5850507,5400000,127090⟩,⟨5850507,5450000,128007⟩,⟨5850507,5550000,129673⟩,⟨6143032,5700000,136327⟩,⟨6143032,5750000,138094⟩,⟨6450183,5900000,143031⟩,⟨6450183,6200000,148793⟩,⟨7111326,6350000,155303⟩]
 theorem ok_r7x0 : part step1 7 (intermediate.drop 8) r7x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r7x1 : List Row := [⟨7466892,5950000,146398⟩,⟨8232247,6150000,152102⟩,⟨8232247,6700000,157329⟩,⟨8643859,6650000,157329⟩,⟨9076051,6600000,157329⟩,⟨10006345,6050000,154136⟩,⟨10006345,6500000,157329⟩,⟨10506662,6450000,157329⟩]
 theorem ok_r7x1 : part step1 7 (intermediate.drop 8) r7x1 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r7x2 : List Row := [⟨11031995,6400000,157329⟩]
 theorem ok_r7x2 : part step1 7 (intermediate.drop 8) r7x2 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r8x0 : List Row := [⟨6450183,6150000,127423⟩,⟨6772692,6300000,132282⟩,⟨7111326,6600000,141672⟩,⟨7111326,6700000,143996⟩,⟨7466892,6800000,148324⟩,⟨7466892,6950000,153288⟩,⟨7466892,7050000,155303⟩,⟨8232247,7650000,160062⟩]
 theorem ok_r8x0 : part step1 8 (intermediate.drop 9) r8x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r8x1 : List Row := [⟨9076051,7450000,157329⟩,⟨9529853,7400000,157329⟩,⟨9529853,7500000,160054⟩,⟨9529853,7550000,161217⟩,⟨10006345,7350000,157329⟩,⟨10006345,7450000,160054⟩,⟨10506662,7300000,157329⟩,⟨10506662,7400000,160054⟩]
 theorem ok_r8x1 : part step1 8 (intermediate.drop 9) r8x1 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r8x2 : List Row := [⟨10506662,7450000,161217⟩,⟨11031995,7350000,160054⟩]
 theorem ok_r8x2 : part step1 8 (intermediate.drop 9) r8x2 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r9x0 : List Row := [⟨7111326,6850000,130133⟩,⟨7466892,7100000,137371⟩,⟨7840236,7500000,145604⟩,⟨8232247,7800000,155303⟩,⟨8643859,8450000,160818⟩,⟨9076051,8150000,157329⟩,⟨10506662,8300000,161217⟩]
 theorem ok_r9x0 : part step1 9 (intermediate.drop 10) r9x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r10x0 : List Row := [⟨8232247,7850000,137964⟩,⟨8643859,8100000,144346⟩,⟨8643859,8500000,155303⟩,⟨9076051,8850000,157329⟩,⟨9529853,9050000,160054⟩,⟨10506662,9000000,161217⟩,⟨12162773,9350000,162790⟩]
 theorem ok_r10x0 : part step1 10 (intermediate.drop 11) r10x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r11x0 : List Row := [⟨9076051,8600000,137649⟩,⟨9076051,8700000,139379⟩,⟨9529853,9150000,153496⟩,⟨9529853,9250000,155303⟩,⟨10006345,9750000,161217⟩,⟨11583594,10250000,162790⟩,⟨12162773,10350000,164126⟩,⟨13409456,10100000,162790⟩]
 theorem ok_r11x0 : part step1 11 (intermediate.drop 12) r11x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r11x1 : List Row := [⟨13409456,10200000,164004⟩,⟨14079928,10100000,163947⟩]
 theorem ok_r11x1 : part step1 11 (intermediate.drop 12) r11x1 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r12x0 : List Row := [⟨9529853,9300000,138141⟩,⟨10506662,9950000,154735⟩,⟨11031995,10450000,160818⟩,⟨11583594,10950000,162790⟩,⟨12770911,11100000,164126⟩,⟨13409456,11050000,164126⟩,⟨13409456,11150000,165267⟩,⟨14079928,11100000,165267⟩]
 theorem ok_r12x0 : part step1 12 (intermediate.drop 13) r12x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r13x0 : List Row := [⟨10506662,10250000,145962⟩,⟨11031995,10650000,154557⟩,⟨11583594,11100000,160983⟩,⟨12162773,11850000,164004⟩,⟨14079928,11750000,164925⟩]
 theorem ok_r13x0 : part step1 13 (intermediate.drop 14) r13x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r14x0 : List Row := [⟨11031995,11000000,144631⟩,⟨12162773,11750000,161217⟩,⟨12770911,12550000,164126⟩,⟨13409456,12700000,165267⟩,⟨15523120,12900000,166701⟩,⟨16299276,12850000,166701⟩,⟨16299276,12950000,167565⟩,⟨17969950,12700000,166701⟩]
 theorem ok_r14x0 : part step1 14 (intermediate.drop 15) r14x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r15x0 : List Row := [⟨12162773,11750000,146369⟩,⟨12162773,12000000,152891⟩,⟨13409456,13050000,162927⟩,⟨14079928,13300000,165267⟩,⟨16299276,13700000,166887⟩,⟨17114239,13650000,166887⟩,⟨17114239,13700000,167565⟩,⟨17114239,13750000,168147⟩]
 theorem ok_r15x0 : part step1 15 (intermediate.drop 16) r15x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r15x1 : List Row := [⟨17969950,13750000,169174⟩]
 theorem ok_r15x1 : part step1 15 (intermediate.drop 16) r15x1 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r16x0 : List Row := [⟨12770911,12700000,151458⟩,⟨13409456,13100000,159548⟩,⟨14079928,14150000,165132⟩,⟨15523120,14450000,166770⟩,⟨17969950,14600000,169174⟩]
 theorem ok_r16x0 : part step1 16 (intermediate.drop 17) r16x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r17x0 : List Row := [⟨13409456,13400000,153190⟩,⟨14079928,14000000,161217⟩,⟨14783924,14400000,162790⟩,⟨16299276,15050000,166701⟩,⟨17969950,15300000,169174⟩]
 theorem ok_r17x0 : part step1 17 (intermediate.drop 18) r17x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r18x0 : List Row := [⟨14079928,14150000,151631⟩,⟨14783924,14300000,156118⟩,⟨15523120,15400000,165267⟩,⟨17114239,16650000,169174⟩,⟨18868447,16050000,169174⟩,⟨21842585,16350000,171557⟩]
 theorem ok_r18x0 : part step1 18 (intermediate.drop 19) r18x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r19x0 : List Row := [⟨15523120,15150000,156509⟩,⟨15523120,15250000,159089⟩,⟨15523120,15600000,161359⟩,⟨17114239,16700000,167565⟩,⟨17969950,16850000,169174⟩,⟨21842585,17250000,171557⟩]
 theorem ok_r19x0 : part step1 19 (intermediate.drop 20) r19x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r20x0 : List Row := [⟨16299276,15900000,156370⟩,⟨16299276,16000000,158918⟩,⟨16299276,16450000,162790⟩,⟨17969950,17500000,169174⟩,⟨21842585,17900000,171557⟩]
 theorem ok_r20x0 : part step1 20 (intermediate.drop 21) r20x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r21x0 : List Row := [⟨17114239,16650000,156158⟩,⟨17114239,16900000,161217⟩,⟨17969950,18200000,169174⟩,⟨21842585,18600000,171557⟩,⟨26549797,19000000,172546⟩]
 theorem ok_r21x0 : part step1 21 (intermediate.drop 22) r21x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r22x0 : List Row := [⟨17969950,17600000,158574⟩,⟨17969950,18050000,164925⟩,⟨20802462,19300000,169259⟩,⟨21842585,19450000,171557⟩]
 theorem ok_r22x0 : part step1 22 (intermediate.drop 23) r22x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r23x0 : List Row := [⟨17969950,18250000,159288⟩,⟨18868447,18450000,162420⟩,⟨19811869,19600000,169174⟩,⟨22934714,20200000,171557⟩,⟨26549797,20650000,172546⟩,⟨29271150,20750000,174091⟩]
 theorem ok_r23x0 : part step1 23 (intermediate.drop 24) r23x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r24x0 : List Row := [⟨18868447,19000000,158345⟩,⟨19811869,19300000,164126⟩,⟨21842585,20800000,171557⟩,⟨25285521,21850000,172997⟩,⟨27877286,21350000,172546⟩,⟨30734707,21600000,174091⟩]
 theorem ok_r24x0 : part step1 24 (intermediate.drop 25) r24x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r25x0 : List Row := [⟨19811869,20000000,160771⟩,⟨19811869,20100000,163709⟩,⟨21842585,21650000,171557⟩,⟨22934714,22500000,172546⟩,⟨29271150,22300000,174091⟩]
 theorem ok_r25x0 : part step1 25 (intermediate.drop 26) r25x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r26x0 : List Row := [⟨20802462,20750000,160606⟩,⟨20802462,21000000,165181⟩,⟨21842585,22350000,171557⟩,⟨22934714,23150000,172546⟩,⟨29271150,23000000,174091⟩]
 theorem ok_r26x0 : part step1 26 (intermediate.drop 27) r26x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r27x0 : List Row := [⟨21842585,21500000,163510⟩,⟨22934714,22900000,171557⟩,⟨29271150,23650000,172997⟩,⟨30734707,23800000,174091⟩,⟨30734707,24550000,175053⟩]
 theorem ok_r27x0 : part step1 27 (intermediate.drop 28) r27x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r28x0 : List Row := [⟨22934714,22500000,165418⟩,⟨24081449,23700000,171557⟩,⟨25285521,24900000,174091⟩]
 theorem ok_r28x0 : part step1 28 (intermediate.drop 29) r28x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r29x0 : List Row := [⟨22934714,23150000,165267⟩,⟨24081449,23600000,169174⟩,⟨24081449,24350000,171557⟩,⟨25285521,25550000,174091⟩,⟨35579264,25800000,175053⟩]
 theorem ok_r29x0 : part step1 29 (intermediate.drop 30) r29x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r30x0 : List Row := [⟨24081449,23950000,163830⟩,⟨24081449,24350000,169174⟩,⟨25285521,24900000,171557⟩,⟨26549797,26350000,174091⟩,⟨30734707,26800000,175053⟩]
 theorem ok_r30x0 : part step1 30 (intermediate.drop 31) r30x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r31x0 : List Row := [⟨25285521,24950000,168147⟩,⟨25285521,25000000,169174⟩,⟨26549797,27150000,174091⟩,⟨35579264,28100000,176170⟩]
 theorem ok_r31x0 : part step1 31 (intermediate.drop 32) r31x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r32x0 : List Row := [⟨25285521,25600000,163237⟩,⟨25285521,25800000,168836⟩,⟨29271150,27400000,174091⟩,⟨30734707,28350000,175053⟩,⟨37358227,29000000,176170⟩]
 theorem ok_r32x0 : part step1 32 (intermediate.drop 33) r32x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r33x0 : List Row := [⟨26549797,26400000,162514⟩,⟨26549797,27000000,171557⟩,⟨30734707,29000000,175053⟩,⟨37358227,29650000,176170⟩,⟨39226138,29800000,177293⟩,⟨41187444,29200000,176170⟩]
 theorem ok_r33x0 : part step1 33 (intermediate.drop 34) r33x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r34x0 : List Row := [⟨26549797,27250000,163780⟩,⟨27877286,27800000,171557⟩,⟨30734707,29850000,175053⟩,⟨39226138,30200000,176170⟩,⟨45409156,30350000,177973⟩]
 theorem ok_r34x0 : part step1 34 (intermediate.drop 35) r34x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r35x0 : List Row := [⟨27877286,28050000,163584⟩,⟨27877286,28650000,171557⟩,⟨30734707,30550000,175053⟩,⟨39226138,31350000,177293⟩,⟨45409156,31000000,177293⟩]
 theorem ok_r35x0 : part step1 35 (intermediate.drop 36) r35x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r36x0 : List Row := [⟨29271150,28850000,162987⟩,⟨29271150,29500000,171294⟩,⟨30734707,31200000,175053⟩,⟨32271442,32200000,176170⟩,⟨37358227,32350000,177293⟩,⟨45409156,31700000,177293⟩]
 theorem ok_r36x0 : part step1 36 (intermediate.drop 37) r36x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r37x0 : List Row := [⟨29271150,29700000,163137⟩,⟨30734707,30650000,172546⟩,⟨30734707,31000000,173178⟩,⟨35579264,32550000,176170⟩,⟨39226138,32900000,177293⟩,⟨45409156,33350000,180708⟩,⟨47679613,33300000,180293⟩,⟨50063593,32500000,177769⟩]
 theorem ok_r37x0 : part step1 37 (intermediate.drop 38) r37x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r37x1 : List Row := [⟨55195110,32950000,180293⟩]
 theorem ok_r37x1 : part step1 37 (intermediate.drop 38) r37x1 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r38x0 : List Row := [⟨30734707,30550000,163185⟩,⟨32271442,31750000,174091⟩,⟨32271442,32850000,175053⟩,⟨37358227,33400000,176170⟩,⟨41187444,33750000,177973⟩,⟨45409156,34000000,180096⟩,⟨50063593,34200000,180708⟩,⟨52566772,33400000,177973⟩]
 theorem ok_r38x0 : part step1 38 (intermediate.drop 39) r38x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r38x1 : List Row := [⟨52566772,34150000,181236⟩]
 theorem ok_r38x1 : part step1 38 (intermediate.drop 39) r38x1 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r39x0 : List Row := [⟨30734707,31200000,163436⟩,⟨32271442,32500000,174091⟩,⟨37358227,34050000,176170⟩,⟨41187444,34400000,177973⟩,⟨45409156,33900000,177293⟩,⟨45409156,34650000,180096⟩,⟨52566772,34800000,180776⟩,⟨52566772,35200000,181236⟩]
 theorem ok_r39x0 : part step1 39 (intermediate.drop 40) r39x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r39x1 : List Row := [⟨55195110,34300000,180096⟩]
 theorem ok_r39x1 : part step1 39 (intermediate.drop 40) r39x1 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r40x0 : List Row := [⟨32271442,32200000,164403⟩,⟨32271442,32950000,172546⟩,⟨35579264,34750000,176170⟩,⟨39226138,35100000,177252⟩,⟨41187444,35300000,177973⟩,⟨45409156,35550000,180293⟩,⟨47679613,35700000,180708⟩,⟨52566772,35400000,180293⟩]
 theorem ok_r40x0 : part step1 40 (intermediate.drop 41) r40x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r40x1 : List Row := [⟨52566772,35700000,181236⟩]
 theorem ok_r40x1 : part step1 40 (intermediate.drop 41) r40x1 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r41x0 : List Row := [⟨32271442,32900000,163740⟩,⟨33885014,34350000,174091⟩,⟨33885014,34950000,175053⟩,⟨39226138,35750000,177252⟩,⟨41187444,35950000,177973⟩,⟨41187444,36800000,181236⟩,⟨43246816,36550000,180708⟩,⟨45409156,36200000,180096⟩]
 theorem ok_r41x0 : part step1 41 (intermediate.drop 42) r41x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r42x0 : List Row := [⟨33885014,33700000,164236⟩,⟨33885014,34850000,174091⟩,⟨35579264,35200000,175053⟩,⟨37358227,36300000,176170⟩,⟨41187444,36650000,177973⟩,⟨45409156,36900000,180096⟩,⟨45409156,37250000,180776⟩,⟨47679613,37550000,181236⟩]
 theorem ok_r42x0 : part step1 42 (intermediate.drop 43) r42x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r43x0 : List Row := [⟨33885014,34600000,164960⟩,⟨35579264,36050000,175053⟩,⟨39226138,37300000,177252⟩,⟨41187444,38350000,181236⟩,⟨45409156,37750000,180293⟩]
 theorem ok_r43x0 : part step1 43 (intermediate.drop 44) r43x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r44x0 : List Row := [⟨35579264,35400000,164418⟩,⟨37358227,36950000,174597⟩,⟨41187444,38700000,180096⟩,⟨41187444,39000000,181236⟩,⟨45409156,37850000,177973⟩]
 theorem ok_r44x0 : part step1 44 (intermediate.drop 45) r44x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r45x0 : List Row := [⟨35579264,36050000,164882⟩,⟨37358227,38400000,176170⟩,⟨41187444,38050000,176170⟩,⟨43246816,39750000,181236⟩,⟨45409156,39100000,180096⟩,⟨52566772,41150000,182607⟩]
 theorem ok_r45x0 : part step1 45 (intermediate.drop 46) r45x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r46x0 : List Row := [⟨37358227,37100000,165927⟩,⟨39226138,39500000,177252⟩,⟨41187444,38950000,176170⟩,⟨41187444,40250000,180293⟩,⟨41187444,40550000,181236⟩,⟨52566772,41950000,182607⟩,⟨57954865,41500000,182607⟩,⟨63895238,41150000,182607⟩]
 theorem ok_r46x0 : part step1 46 (intermediate.drop 47) r46x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r47x0 : List Row := [⟨37358227,37800000,166170⟩,⟨37358227,38250000,168060⟩,⟨39226138,39850000,176170⟩,⟨41187444,40350000,177973⟩,⟨41187444,41250000,181236⟩,⟨52566772,42700000,182607⟩,⟨55195110,42550000,182607⟩,⟨57954865,42400000,182607⟩]
 theorem ok_r47x0 : part step1 47 (intermediate.drop 48) r47x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r47x1 : List Row := [⟨60852608,42300000,182607⟩,⟨63895238,41850000,182607⟩]
 theorem ok_r47x1 : part step1 47 (intermediate.drop 48) r47x1 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r48x0 : List Row := [⟨37358227,38450000,165349⟩,⟨37358227,38500000,166466⟩,⟨39226138,40100000,173388⟩,⟨41187444,41000000,177769⟩,⟨41187444,41850000,180708⟩,⟨43246816,43850000,182607⟩,⟨55195110,43300000,182607⟩,⟨57954865,43000000,182607⟩]
 theorem ok_r48x0 : part step1 48 (intermediate.drop 49) r48x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r48x1 : List Row := [⟨63895238,42500000,182607⟩]
 theorem ok_r48x1 : part step1 48 (intermediate.drop 49) r48x1 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r49x0 : List Row := [⟨39226138,39500000,167322⟩,⟨41187444,41050000,172511⟩,⟨41187444,41850000,177973⟩,⟨43246816,42850000,181236⟩,⟨43246816,44550000,182607⟩,⟨55195110,44200000,182607⟩,⟨57954865,43700000,182607⟩,⟨57954865,44550000,183537⟩]
 theorem ok_r49x0 : part step1 49 (intermediate.drop 50) r49x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r49x1 : List Row := [⟨63895238,43400000,182607⟩]
 theorem ok_r49x1 : part step1 49 (intermediate.drop 50) r49x1 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r50x0 : List Row := [⟨39226138,40150000,167327⟩,⟨41187444,41700000,172984⟩,⟨41187444,42550000,176423⟩,⟨43246816,43500000,181236⟩,⟨55195110,44750000,182607⟩,⟨63895238,44050000,182607⟩]
 theorem ok_r50x0 : part step1 50 (intermediate.drop 51) r50x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r51x0 : List Row := [⟨41187444,41000000,167875⟩,⟨43246816,42650000,173852⟩,⟨43246816,44200000,181236⟩,⟨52566772,43650000,177588⟩,⟨55195110,45750000,182607⟩,⟨60852608,45250000,182607⟩,⟨60852608,45900000,183537⟩]
 theorem ok_r51x0 : part step1 51 (intermediate.drop 52) r51x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r52x0 : List Row := [⟨41187444,41900000,166456⟩,⟨41187444,41950000,167791⟩,⟨43246816,43400000,173592⟩,⟨43246816,44800000,178655⟩,⟨45409156,45150000,181236⟩,⟨55195110,46400000,182607⟩,⟨57954865,45900000,182607⟩,⟨57954865,46750000,183518⟩]
 theorem ok_r52x0 : part step1 52 (intermediate.drop 53) r52x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r52x1 : List Row := [⟨63895238,46450000,183537⟩]
 theorem ok_r52x1 : part step1 52 (intermediate.drop 53) r52x1 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r53x0 : List Row := [⟨41187444,42550000,167577⟩,⟨41187444,42600000,167657⟩,⟨43246816,44650000,175681⟩,⟨45409156,45850000,181236⟩,⟨47679613,45550000,179386⟩,⟨55195110,46950000,182607⟩,⟨55195110,48100000,183537⟩,⟨63895238,48150000,184457⟩]
 theorem ok_r53x0 : part step1 53 (intermediate.drop 54) r53x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r54x0 : List Row := [⟨43246816,43400000,168232⟩,⟨43246816,43600000,168534⟩,⟨45409156,46550000,180373⟩,⟨47679613,45600000,176526⟩,⟨47679613,47200000,181236⟩,⟨52566772,47800000,182607⟩,⟨60852608,48100000,183537⟩]
 theorem ok_r54x0 : part step1 54 (intermediate.drop 55) r54x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r55x0 : List Row := [⟨43246816,44300000,168478⟩,⟨43246816,44400000,169798⟩,⟨45409156,46600000,175724⟩,⟨47679613,47400000,178573⟩,⟨47679613,48150000,181236⟩,⟨52566772,47600000,181236⟩,⟨55195110,48600000,182607⟩,⟨60852608,49100000,183537⟩]
 theorem ok_r55x0 : part step1 55 (intermediate.drop 56) r55x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r55x1 : List Row := [⟨67089999,49750000,184457⟩]
 theorem ok_r55x1 : part step1 55 (intermediate.drop 56) r55x1 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r56x0 : List Row := [⟨45409156,45050000,168820⟩,⟨45409156,46500000,174240⟩,⟨47679613,48100000,180916⟩,⟨57954865,47950000,181140⟩,⟨60852608,49650000,183537⟩,⟨63895238,50400000,184457⟩]
 theorem ok_r56x0 : part step1 56 (intermediate.drop 57) r56x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r57x0 : List Row := [⟨45409156,45700000,169100⟩,⟨47679613,47850000,174487⟩,⟨47679613,48700000,179283⟩,⟨47679613,49450000,181236⟩,⟨52566772,50000000,182607⟩,⟨60852608,50350000,183537⟩,⟨67089999,51300000,184457⟩,⟨70444498,51600000,185378⟩]
 theorem ok_r57x0 : part step1 57 (intermediate.drop 58) r57x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r58x0 : List Row := [⟨45409156,46600000,168435⟩,⟨47679613,47950000,174410⟩,⟨50063593,49600000,178712⟩,⟨50063593,50400000,181236⟩,⟨50063593,51250000,182607⟩,⟨63895238,50850000,183537⟩,⟨67089999,51900000,184457⟩,⟨70444498,52500000,185378⟩]
 theorem ok_r58x0 : part step1 58 (intermediate.drop 59) r58x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r59x0 : List Row := [⟨47679613,47250000,168784⟩,⟨47679613,49150000,174499⟩,⟨50063593,50600000,179769⟩,⟨50063593,51100000,181236⟩,⟨60852608,51900000,183537⟩,⟨63895238,52600000,184457⟩]
 theorem ok_r59x0 : part step1 59 (intermediate.drop 60) r59x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r60x0 : List Row := [⟨47679613,47950000,167783⟩,⟨47679613,49350000,174524⟩,⟨50063593,51250000,178973⟩,⟨52566772,52200000,181404⟩,⟨60852608,52650000,183537⟩,⟨67089999,53200000,184457⟩,⟨67089999,54250000,185378⟩,⟨73966722,54100000,185378⟩]
 theorem ok_r60x0 : part step1 60 (intermediate.drop 61) r60x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r61x0 : List Row := [⟨47679613,48800000,168217⟩,⟨50063593,50700000,174728⟩,⟨52566772,52050000,180029⟩,⟨57954865,53400000,183537⟩,⟨67089999,54100000,184457⟩,⟨67089999,55000000,185378⟩]
 theorem ok_r61x0 : part step1 61 (intermediate.drop 62) r61x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r62x0 : List Row := [⟨47679613,49500000,169374⟩,⟨50063593,51600000,175507⟩,⟨52566772,52700000,178421⟩,⟨55195110,53600000,182607⟩,⟨63895238,54800000,184457⟩]
 theorem ok_r62x0 : part step1 62 (intermediate.drop 63) r62x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r63x0 : List Row := [⟨50063593,50150000,168466⟩,⟨52566772,52350000,175928⟩,⟨52566772,54000000,179475⟩,⟨55195110,54600000,182607⟩,⟨67089999,55650000,184457⟩,⟨67089999,56450000,185378⟩]
 theorem ok_r63x0 : part step1 63 (intermediate.drop 64) r63x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r64x0 : List Row := [⟨50063593,51050000,168991⟩,⟨52566772,53350000,177624⟩,⟨55195110,55200000,182607⟩,⟨67089999,56350000,184457⟩,⟨73966722,56950000,185378⟩]
 theorem ok_r64x0 : part step1 64 (intermediate.drop 65) r64x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r65x0 : List Row := [⟨50063593,51700000,169100⟩,⟨52566772,54550000,178518⟩,⟨55195110,55800000,181862⟩,⟨63895238,57000000,184457⟩,⟨67089999,58000000,185378⟩,⟨77665058,58950000,187126⟩,⟨81548310,58550000,187126⟩]
 theorem ok_r65x0 : part step1 65 (intermediate.drop 66) r65x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r66x0 : List Row := [⟨52566772,52500000,168395⟩,⟨52566772,52600000,169607⟩,⟨52566772,53350000,171860⟩,⟨55195110,55750000,176985⟩,⟨55195110,56600000,179851⟩,⟨57954865,57150000,183537⟩,⟨67089999,58700000,185378⟩]
 theorem ok_r66x0 : part step1 66 (intermediate.drop 67) r66x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r67x0 : List Row := [⟨52566772,53400000,170502⟩,⟨52566772,53600000,171612⟩,⟨55195110,56650000,180066⟩,⟨55195110,57350000,180879⟩,⟨67089999,58500000,184457⟩,⟨70444498,59650000,185378⟩]
 theorem ok_r67x0 : part step1 67 (intermediate.drop 68) r67x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r68x0 : List Row := [⟨52566772,54050000,170451⟩,⟨55195110,57050000,177098⟩,⟨57954865,58400000,180269⟩,⟨57954865,58700000,183537⟩,⟨67089999,60250000,185378⟩,⟨81548310,60800000,187126⟩]
 theorem ok_r68x0 : part step1 68 (intermediate.drop 69) r68x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r69x0 : List Row := [⟨55195110,54950000,171182⟩,⟨57954865,58200000,177296⟩,⟨57954865,58950000,182115⟩,⟨70444498,60450000,185378⟩,⟨81548310,62200000,187126⟩,⟨85625725,61750000,187126⟩]
 theorem ok_r69x0 : part step1 69 (intermediate.drop 70) r69x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r70x0 : List Row := [⟨55195110,55850000,171702⟩,⟨57954865,57550000,176494⟩,⟨57954865,59950000,181618⟩,⟨60852608,61000000,183537⟩,⟨73966722,61400000,185378⟩,⟨81548310,62850000,187126⟩,⟨85625725,62500000,187126⟩,⟨85625725,63250000,188369⟩]
 theorem ok_r70x0 : part step1 70 (intermediate.drop 71) r70x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r70x1 : List Row := [⟨89907011,62850000,188369⟩,⟨94402361,61550000,187126⟩]
 theorem ok_r70x1 : part step1 70 (intermediate.drop 71) r70x1 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r71x0 : List Row := [⟨55195110,56500000,170729⟩,⟨57954865,57600000,174501⟩,⟨60852608,60350000,182267⟩,⟨70444498,62050000,185378⟩,⟨77665058,63400000,187126⟩]
 theorem ok_r71x0 : part step1 71 (intermediate.drop 72) r71x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r72x0 : List Row := [⟨55195110,57150000,170745⟩,⟨57954865,57750000,172829⟩,⟨60852608,60700000,182607⟩,⟨67089999,63100000,185378⟩,⟨81548310,64400000,187126⟩,⟨85625725,64050000,187126⟩]
 theorem ok_r72x0 : part step1 72 (intermediate.drop 73) r72x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r73x0 : List Row := [⟨57954865,58300000,171723⟩,⟨60852608,60450000,178403⟩,⟨60852608,62350000,183537⟩,⟨63895238,65050000,185378⟩,⟨70444498,65600000,187126⟩,⟨85625725,64650000,187126⟩,⟨85625725,65500000,188369⟩]
 theorem ok_r73x0 : part step1 73 (intermediate.drop 74) r73x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r74x0 : List Row := [⟨57954865,58950000,170660⟩,⟨57954865,59050000,171913⟩,⟨57954865,59850000,174160⟩,⟨60852608,62950000,182476⟩,⟨67089999,64650000,185378⟩,⟨73966722,66200000,187126⟩,⟨89907011,65900000,187449⟩]
 theorem ok_r74x0 : part step1 74 (intermediate.drop 75) r74x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r75x0 : List Row := [⟨57954865,59600000,172031⟩,⟨60852608,60850000,176018⟩,⟨63895238,63900000,182223⟩,⟨67089999,65300000,185378⟩,⟨81548310,66600000,187126⟩]
 theorem ok_r75x0 : part step1 75 (intermediate.drop 76) r75x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r76x0 : List Row := [⟨60852608,60750000,172742⟩,⟨60852608,61850000,176632⟩,⟨63895238,64850000,182844⟩,⟨63895238,65750000,184457⟩,⟨77665058,67300000,187126⟩,⟨85625725,67700000,188369⟩]
 theorem ok_r76x0 : part step1 76 (intermediate.drop 77) r76x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r77x0 : List Row := [⟨60852608,61450000,172950⟩,⟨63895238,63650000,176731⟩,⟨67089999,65700000,184410⟩,⟨77665058,67800000,187126⟩,⟨85625725,68550000,188369⟩]
 theorem ok_r77x0 : part step1 77 (intermediate.drop 78) r77x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r78x0 : List Row := [⟨60852608,62100000,171972⟩,⟨60852608,62200000,173223⟩,⟨60852608,62700000,173763⟩,⟨63895238,66100000,182455⟩,⟨67089999,67550000,185378⟩,⟨85625725,69250000,188369⟩]
 theorem ok_r78x0 : part step1 78 (intermediate.drop 79) r78x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r79x0 : List Row := [⟨60852608,63000000,171450⟩,⟨63895238,66350000,181008⟩,⟨70444498,68500000,185378⟩,⟨85625725,69900000,188369⟩]
 theorem ok_r79x0 : part step1 79 (intermediate.drop 80) r79x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r80x0 : List Row := [⟨63895238,63900000,172773⟩,⟨63895238,65050000,176665⟩,⟨67089999,68050000,183763⟩,⟨77665058,70050000,187126⟩,⟨77665058,71350000,187449⟩]
 theorem ok_r80x0 : part step1 80 (intermediate.drop 81) r80x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r81x0 : List Row := [⟨63895238,64600000,172971⟩,⟨63895238,66050000,177250⟩,⟨67089999,68700000,184199⟩,⟨67089999,69750000,185378⟩,⟨85625725,71450000,188369⟩]
 theorem ok_r81x0 : part step1 81 (intermediate.drop 82) r81x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r82x0 : List Row := [⟨63895238,65450000,173337⟩,⟨63895238,66200000,175456⟩,⟨67089999,69450000,182616⟩,⟨70444498,70700000,185378⟩,⟨77665058,72900000,188369⟩,⟨81548310,71700000,187126⟩]
 theorem ok_r82x0 : part step1 82 (intermediate.drop 83) r82x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r83x0 : List Row := [⟨63895238,66150000,173554⟩,⟨67089999,69750000,182654⟩,⟨70444498,70750000,183293⟩,⟨77665058,72250000,187126⟩,⟨81548310,73450000,188369⟩]
 theorem ok_r83x0 : part step1 83 (intermediate.drop 84) r83x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r84x0 : List Row := [⟨67089999,67100000,173032⟩,⟨67089999,69150000,179077⟩,⟨70444498,71450000,183741⟩,⟨70444498,72250000,185378⟩,⟨81548310,73250000,187126⟩,⟨81548310,74600000,188369⟩,⟨104078602,75300000,189741⟩,⟨109282532,75000000,189741⟩]
 theorem ok_r84x0 : part step1 84 (intermediate.drop 85) r84x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r85x0 : List Row := [⟨67089999,67950000,173139⟩,⟨67089999,69300000,177214⟩,⟨73966722,72400000,183428⟩,⟨73966722,73300000,185378⟩,⟨85625725,74350000,188369⟩,⟨104078602,76000000,188600⟩]
 theorem ok_r85x0 : part step1 85 (intermediate.drop 86) r85x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r86x0 : List Row := [⟨67089999,68650000,173728⟩,⟨67089999,69300000,175309⟩,⟨70444498,72650000,184457⟩,⟨85625725,75200000,188369⟩]
 theorem ok_r86x0 : part step1 86 (intermediate.drop 87) r86x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r87x0 : List Row := [⟨67089999,69300000,172541⟩,⟨67089999,69350000,173771⟩,⟨70444498,71650000,178574⟩,⟨73966722,73650000,185378⟩,⟨81548310,76350000,188369⟩,⟨104078602,77500000,188762⟩]
 theorem ok_r87x0 : part step1 87 (intermediate.drop 88) r87x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r88x0 : List Row := [⟨70444498,70500000,175164⟩,⟨70444498,71300000,177347⟩,⟨73966722,74600000,185378⟩,⟨77665058,77350000,188369⟩,⟨104078602,78200000,188600⟩]
 theorem ok_r88x0 : part step1 88 (intermediate.drop 89) r88x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r89x0 : List Row := [⟨70444498,71150000,174458⟩,⟨70444498,71350000,175929⟩,⟨73966722,75200000,184616⟩,⟨81548310,77900000,188369⟩,⟨99122479,79500000,189341⟩]
 theorem ok_r89x0 : part step1 89 (intermediate.drop 90) r89x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r90x0 : List Row := [⟨70444498,71800000,173455⟩,⟨70444498,73100000,175936⟩,⟨73966722,76000000,185081⟩,⟨81548310,79000000,188369⟩,⟨99122479,80600000,189741⟩]
 theorem ok_r90x0 : part step1 90 (intermediate.drop 91) r90x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r91x0 : List Row := [⟨70444498,72700000,174976⟩,⟨73966722,76850000,185378⟩,⟨81548310,79900000,188369⟩,⟨104078602,80400000,188600⟩]
 theorem ok_r91x0 : part step1 91 (intermediate.drop 92) r91x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r92x0 : List Row := [⟨70444498,73350000,175129⟩,⟨73966722,74350000,177454⟩,⟨77665058,78050000,185378⟩,⟨81548310,80100000,188369⟩,⟨99122479,81750000,189741⟩]
 theorem ok_r92x0 : part step1 92 (intermediate.drop 93) r92x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r93x0 : List Row := [⟨73966722,74350000,174474⟩,⟨73966722,75350000,176821⟩,⟨77665058,78500000,184341⟩,⟨85625725,80300000,188369⟩,⟨104078602,81950000,189741⟩]
 theorem ok_r93x0 : part step1 93 (intermediate.drop 94) r93x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r94x0 : List Row := [⟨73966722,75200000,174661⟩,⟨77665058,79250000,185378⟩,⟨81548310,81450000,188369⟩,⟨99122479,83050000,188600⟩,⟨120483990,84050000,191971⟩]
 theorem ok_r94x0 : part step1 94 (intermediate.drop 95) r94x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r95x0 : List Row := [⟨73966722,75900000,174840⟩,⟨77665058,79200000,183987⟩,⟨81548310,82800000,188369⟩,⟨85625725,85150000,189741⟩,⟨120483990,84950000,191971⟩]
 theorem ok_r95x0 : part step1 95 (intermediate.drop 96) r95x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r96x0 : List Row := [⟨73966722,76550000,174982⟩,⟨81548310,81050000,185378⟩,⟨81548310,83000000,188369⟩,⟨85625725,86500000,189741⟩,⟨99122479,85050000,189741⟩,⟨120483990,85600000,191971⟩]
 theorem ok_r96x0 : part step1 96 (intermediate.drop 97) r96x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r97x0 : List Row := [⟨77665058,77750000,175609⟩,⟨77665058,78350000,177559⟩,⟨81548310,84300000,188369⟩,⟨85625725,82300000,186449⟩,⟨104078602,85700000,189741⟩]
 theorem ok_r97x0 : part step1 97 (intermediate.drop 98) r97x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r98x0 : List Row := [⟨77665058,78450000,175811⟩,⟨77665058,80550000,180627⟩,⟨81548310,83650000,187126⟩,⟨81548310,84550000,188369⟩,⟨99122479,86600000,189741⟩]
 theorem ok_r98x0 : part step1 98 (intermediate.drop 99) r98x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r99x0 : List Row := [⟨77665058,79100000,175977⟩,⟨81548310,81500000,181100⟩,⟨81548310,84300000,187126⟩,⟨85625725,84700000,188369⟩,⟨99122479,87250000,189741⟩,⟨120483990,87800000,190424⟩]
 theorem ok_r99x0 : part step1 99 (intermediate.drop 100) r99x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r100x0 : List Row := [⟨77665058,80000000,175456⟩,⟨81548310,81350000,179017⟩,⟨85625725,85400000,188168⟩,⟨85625725,88900000,189341⟩,⟨104078602,87900000,189741⟩,⟨120483990,88500000,191971⟩]
 theorem ok_r100x0 : part step1 100 (intermediate.drop 101) r100x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r101x0 : List Row := [⟨77665058,80650000,177377⟩,⟨81548310,82900000,179851⟩,⟨85625725,86250000,188369⟩,⟨99122479,88800000,189741⟩,⟨114746658,89750000,190187⟩]
 theorem ok_r101x0 : part step1 101 (intermediate.drop 102) r101x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r102x0 : List Row := [⟨81548310,81650000,177808⟩,⟨81548310,84550000,182616⟩,⟨89907011,87300000,188369⟩,⟨99122479,89450000,189741⟩,⟨114746658,90750000,191971⟩]
 theorem ok_r102x0 : part step1 102 (intermediate.drop 103) r102x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r103x0 : List Row := [⟨81548310,82550000,176376⟩,⟨81548310,83350000,178484⟩,⟨89907011,87200000,186847⟩,⟨99122479,90350000,189741⟩,⟨114746658,91750000,191971⟩]
 theorem ok_r103x0 : part step1 103 (intermediate.drop 104) r103x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r104x0 : List Row := [⟨81548310,83200000,177010⟩,⟨85625725,87300000,186055⟩,⟨85625725,88500000,188369⟩,⟨99122479,91000000,189741⟩,⟨114746658,91950000,190187⟩]
 theorem ok_r104x0 : part step1 104 (intermediate.drop 105) r104x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r105x0 : List Row := [⟨81548310,83850000,177134⟩,⟨81548310,83900000,177174⟩,⟨85625725,85350000,180872⟩,⟨89907011,89500000,188064⟩,⟨89907011,93500000,189741⟩,⟨120483990,92250000,191971⟩]
 theorem ok_r105x0 : part step1 105 (intermediate.drop 106) r105x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r106x0 : List Row := [⟨81548310,84750000,177074⟩,⟨85625725,85400000,179351⟩,⟨85625725,86500000,181749⟩,⟨94402361,90550000,188369⟩,⟨99122479,92550000,189741⟩,⟨114746658,93950000,191971⟩]
 theorem ok_r106x0 : part step1 106 (intermediate.drop 107) r106x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r107x0 : List Row := [⟨85625725,85800000,177905⟩,⟨89907011,89500000,187126⟩,⟨99122479,93250000,189741⟩,⟨104078602,95650000,191971⟩]
 theorem ok_r107x0 : part step1 107 (intermediate.drop 108) r107x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r108x0 : List Row := [⟨85625725,86450000,178049⟩,⟨85625725,86800000,178310⟩,⟨94402361,91300000,188072⟩,⟨94402361,97000000,191971⟩,⟨114746658,95100000,191971⟩]
 theorem ok_r108x0 : part step1 108 (intermediate.drop 109) r108x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r109x0 : List Row := [⟨85625725,87350000,178387⟩,⟨89907011,92400000,188369⟩,⟨99122479,94750000,189741⟩,⟨109282532,96500000,191971⟩]
 theorem ok_r109x0 : part step1 109 (intermediate.drop 110) r109x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r110x0 : List Row := [⟨85625725,88000000,177204⟩,⟨85625725,88100000,178619⟩,⟨85625725,88650000,179017⟩,⟨94402361,93650000,188369⟩,⟨94402361,96050000,189741⟩,⟨114746658,96850000,191971⟩]
 theorem ok_r110x0 : part step1 110 (intermediate.drop 111) r110x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r111x0 : List Row := [⟨85625725,88650000,177325⟩,⟨89907011,89650000,179425⟩,⟨94402361,94300000,188369⟩,⟨99122479,96100000,189741⟩,⟨109282532,98050000,191971⟩]
 theorem ok_r111x0 : part step1 111 (intermediate.drop 112) r111x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r112x0 : List Row := [⟨89907011,89950000,177927⟩,⟨89907011,90100000,179461⟩,⟨89907011,92650000,184371⟩,⟨99122479,97000000,189741⟩,⟨109282532,98750000,191971⟩]
 theorem ok_r112x0 : part step1 112 (intermediate.drop 113) r112x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r113x0 : List Row := [⟨89907011,90600000,178062⟩,⟨89907011,91100000,179883⟩,⟨94402361,98250000,189741⟩,⟨99122479,96300000,188369⟩,⟨114746658,99050000,191971⟩]
 theorem ok_r113x0 : part step1 113 (intermediate.drop 114) r113x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r114x0 : List Row := [⟨89907011,91250000,178202⟩,⟨94402361,95350000,187839⟩,⟨109282532,100300000,191971⟩]
 theorem ok_r114x0 : part step1 114 (intermediate.drop 115) r114x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r115x0 : List Row := [⟨89907011,92150000,178526⟩,⟨94402361,95250000,183694⟩,⟨99122479,99200000,189741⟩,⟨104078602,101600000,191971⟩]
 theorem ok_r115x0 : part step1 115 (intermediate.drop 116) r115x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r116x0 : List Row := [⟨89907011,92800000,177324⟩,⟨89907011,92900000,178749⟩,⟨89907011,93050000,178854⟩,⟨99122479,98550000,187976⟩,⟨114746658,101250000,191971⟩]
 theorem ok_r116x0 : part step1 116 (intermediate.drop 117) r116x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r117x0 : List Row := [⟨89907011,93450000,177442⟩,⟨99122479,98350000,188369⟩,⟨109282532,102500000,191971⟩]
 theorem ok_r117x0 : part step1 117 (intermediate.drop 118) r117x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r118x0 : List Row := [⟨94402361,94750000,178014⟩,⟨94402361,94900000,179552⟩,⟨94402361,97500000,184631⟩,⟨99122479,101400000,189741⟩,⟨104078602,103850000,191971⟩]
 theorem ok_r118x0 : part step1 118 (intermediate.drop 119) r118x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r119x0 : List Row := [⟨94402361,95400000,178144⟩,⟨99122479,99700000,187640⟩,⟨99122479,100750000,188369⟩,⟨114746658,103500000,191971⟩]
 theorem ok_r119x0 : part step1 119 (intermediate.drop 120) r119x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r120x0 : List Row := [⟨94402361,96100000,178313⟩,⟨99122479,100350000,187925⟩,⟨109282532,104700000,191971⟩]
 theorem ok_r120x0 : part step1 120 (intermediate.drop 121) r120x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r121x0 : List Row := [⟨94402361,96950000,178587⟩,⟨99122479,99300000,183344⟩,⟨104078602,103400000,189741⟩,⟨104078602,106050000,191971⟩]
 theorem ok_r121x0 : part step1 121 (intermediate.drop 122) r121x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r122x0 : List Row := [⟨94402361,97650000,180356⟩,⟨99122479,101400000,187845⟩,⟨114746658,105700000,191971⟩]
 theorem ok_r122x0 : part step1 122 (intermediate.drop 123) r122x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r123x0 : List Row := [⟨94402361,98300000,177524⟩,⟨99122479,98950000,179342⟩,⟨99122479,99900000,181560⟩,⟨104078602,108100000,191971⟩,⟨109282532,104500000,189741⟩,⟨114746658,110150000,193560⟩]
 theorem ok_r123x0 : part step1 123 (intermediate.drop 124) r123x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r124x0 : List Row := [⟨99122479,99600000,178066⟩,⟨99122479,99650000,179532⟩,⟨99122479,100650000,180133⟩,⟨104078602,108250000,191971⟩,⟨109282532,105200000,189741⟩]
 theorem ok_r124x0 : part step1 124 (intermediate.drop 125) r124x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r125x0 : List Row := [⟨99122479,100250000,178190⟩,⟨99122479,101000000,180125⟩,⟨109282532,106050000,189741⟩,⟨109282532,109350000,191971⟩]
 theorem ok_r125x0 : part step1 125 (intermediate.drop 126) r125x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r126x0 : List Row := [⟨99122479,100950000,180795⟩,⟨99122479,101000000,180827⟩,⟨104078602,106300000,189741⟩,⟨109282532,109150000,191971⟩]
 theorem ok_r126x0 : part step1 126 (intermediate.drop 127) r126x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r127x0 : List Row := [⟨99122479,101800000,181055⟩,⟨104078602,105300000,188220⟩,⟨114746658,109450000,191971⟩,⟨114746658,112800000,194416⟩]
 theorem ok_r127x0 : part step1 127 (intermediate.drop 128) r127x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r128x0 : List Row := [⟨99122479,102500000,181225⟩,⟨104078602,106250000,188369⟩,⟨114746658,110100000,191971⟩,⟨114746658,113700000,194416⟩]
 theorem ok_r128x0 : part step1 128 (intermediate.drop 129) r128x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r129x0 : List Row := [⟨99122479,103150000,179986⟩,⟨99122479,103350000,181494⟩,⟨104078602,106550000,186680⟩,⟨109282532,111350000,191971⟩,⟨114746658,114550000,194416⟩]
 theorem ok_r129x0 : part step1 129 (intermediate.drop 130) r129x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r130x0 : List Row := [⟨104078602,104500000,181949⟩,⟨104078602,107250000,186949⟩,⟨114746658,111650000,191971⟩,⟨114746658,115000000,194416⟩]
 theorem ok_r130x0 : part step1 130 (intermediate.drop 131) r130x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r131x0 : List Row := [⟨104078602,105150000,180645⟩,⟨109282532,109650000,189741⟩,⟨109282532,113800000,191971⟩,⟨120483990,115500000,194416⟩]
 theorem ok_r131x0 : part step1 131 (intermediate.drop 132) r131x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r132x0 : List Row := [⟨104078602,105800000,180766⟩,⟨109282532,110350000,189741⟩,⟨109282532,113550000,191971⟩,⟨120483990,116150000,194416⟩]
 theorem ok_r132x0 : part step1 132 (intermediate.drop 133) r132x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r133x0 : List Row := [⟨104078602,106700000,181312⟩,⟨104078602,108050000,183598⟩,⟨114746658,113850000,191971⟩,⟨114746658,117200000,194416⟩]
 theorem ok_r133x0 : part step1 133 (intermediate.drop 134) r133x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r134x0 : List Row := [⟨104078602,107350000,181678⟩,⟨104078602,108350000,183824⟩,⟨114746658,114550000,191971⟩,⟨114746658,118100000,194687⟩]
 theorem ok_r134x0 : part step1 134 (intermediate.drop 135) r134x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r135x0 : List Row := [⟨104078602,108000000,181812⟩,⟨109282532,109350000,184188⟩,⟨114746658,115200000,191971⟩,⟨114746658,118750000,194923⟩]
 theorem ok_r135x0 : part step1 135 (intermediate.drop 136) r135x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r136x0 : List Row := [⟨109282532,109350000,182360⟩,⟨109282532,110350000,184553⟩,⟨114746658,116100000,191971⟩,⟨114746658,119450000,194923⟩]
 theorem ok_r136x0 : part step1 136 (intermediate.drop 137) r136x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r137x0 : List Row := [⟨109282532,110050000,182533⟩,⟨114746658,116750000,191971⟩,⟨120483990,119950000,194923⟩]
 theorem ok_r137x0 : part step1 137 (intermediate.drop 138) r137x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r138x0 : List Row := [⟨109282532,110700000,181207⟩,⟨109282532,110950000,182824⟩,⟨114746658,117400000,191971⟩,⟨120483990,120600000,194923⟩]
 theorem ok_r138x0 : part step1 138 (intermediate.drop 139) r138x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r139x0 : List Row := [⟨109282532,111600000,182498⟩,⟨114746658,115150000,189388⟩,⟨120483990,121600000,194923⟩]
 theorem ok_r139x0 : part step1 139 (intermediate.drop 140) r139x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r140x0 : List Row := [⟨109282532,112250000,182618⟩,⟨114746658,116050000,189713⟩,⟨120483990,122150000,195955⟩]
 theorem ok_r140x0 : part step1 140 (intermediate.drop 141) r140x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r141x0 : List Row := [⟨109282532,112900000,182743⟩,⟨114746658,119650000,191971⟩,⟨120483990,122800000,195955⟩]
 theorem ok_r141x0 : part step1 141 (intermediate.drop 142) r141x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r142x0 : List Row := [⟨109282532,113800000,183013⟩,⟨120483990,119450000,191971⟩,⟨120483990,123450000,195955⟩]
 theorem ok_r142x0 : part step1 142 (intermediate.drop 143) r142x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r143x0 : List Row := [⟨114746658,114950000,183421⟩,⟨120483990,120350000,191971⟩,⟨120483990,124350000,195955⟩]
 theorem ok_r143x0 : part step1 143 (intermediate.drop 144) r143x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r144x0 : List Row := [⟨114746658,115600000,183560⟩,⟨120483990,121000000,191971⟩,⟨120483990,125000000,195955⟩]
 theorem ok_r144x0 : part step1 144 (intermediate.drop 145) r144x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r145x0 : List Row := [⟨114746658,116500000,183837⟩,⟨120483990,122550000,191971⟩,⟨120483990,125700000,195955⟩]
 theorem ok_r145x0 : part step1 145 (intermediate.drop 146) r145x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r146x0 : List Row := [⟨114746658,117150000,182476⟩,⟨120483990,122550000,191971⟩,⟨126508189,126400000,195955⟩]
 theorem ok_r146x0 : part step1 146 (intermediate.drop 147) r146x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r147x0 : List Row := [⟨114746658,117850000,182617⟩,⟨126508189,122950000,191971⟩,⟨126508189,127800000,195955⟩]
 theorem ok_r147x0 : part step1 147 (intermediate.drop 148) r147x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r148x0 : List Row := [⟨114746658,118700000,182851⟩,⟨120483990,123900000,191971⟩,⟨126508189,128450000,195955⟩]
 theorem ok_r148x0 : part step1 148 (intermediate.drop 149) r148x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r149x0 : List Row := [⟨114746658,119400000,182999⟩,⟨120483990,125650000,191971⟩,⟨126508189,128600000,195963⟩]
 theorem ok_r149x0 : part step1 149 (intermediate.drop 150) r149x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r150x0 : List Row := [⟨120483990,120550000,183387⟩,⟨126508189,126000000,191971⟩,⟨126508189,129500000,195963⟩]
 theorem ok_r150x0 : part step1 150 (intermediate.drop 151) r150x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r151x0 : List Row := [⟨120483990,121450000,183646⟩,⟨126508189,126650000,191971⟩,⟨126508189,130650000,195963⟩]
 theorem ok_r151x0 : part step1 151 (intermediate.drop 152) r151x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r152x0 : List Row := [⟨120483990,122100000,183780⟩,⟨126508189,126500000,191305⟩,⟨126508189,130850000,195963⟩]
 theorem ok_r152x0 : part step1 152 (intermediate.drop 153) r152x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r153x0 : List Row := [⟨120483990,122800000,182450⟩,⟨126508189,127450000,191632⟩,⟨126508189,131700000,195963⟩]
 theorem ok_r153x0 : part step1 153 (intermediate.drop 154) r153x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r154x0 : List Row := [⟨120483990,123800000,182175⟩,⟨126508189,128850000,191554⟩,⟨132833598,131850000,195963⟩]
 theorem ok_r154x0 : part step1 154 (intermediate.drop 155) r154x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r155x0 : List Row := [⟨120483990,124800000,183055⟩,⟨126508189,129750000,191971⟩,⟨132833598,131700000,195404⟩]
 theorem ok_r155x0 : part step1 155 (intermediate.drop 156) r155x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r156x0 : List Row := [⟨120483990,125800000,183700⟩,⟨126508189,130400000,191971⟩,⟨132833598,132350000,195999⟩]
 theorem ok_r156x0 : part step1 156 (intermediate.drop 157) r156x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r157x0 : List Row := [⟨126508189,127350000,185858⟩,⟨126508189,130200000,190828⟩,⟨132833598,135200000,196359⟩]
 theorem ok_r157x0 : part step1 157 (intermediate.drop 158) r157x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r158x0 : List Row := [⟨126508189,128350000,186169⟩,⟨132833598,131750000,191336⟩,⟨132833598,134950000,196359⟩]
 theorem ok_r158x0 : part step1 158 (intermediate.drop 159) r158x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r159x0 : List Row := [⟨126508189,129350000,186480⟩,⟨132833598,132400000,191549⟩,⟨132833598,135600000,196359⟩]
 theorem ok_r159x0 : part step1 159 (intermediate.drop 160) r159x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r160x0 : List Row := [⟨126508189,130350000,186790⟩,⟨132833598,132950000,191729⟩,⟨132833598,137400000,196359⟩]
 theorem ok_r160x0 : part step1 160 (intermediate.drop 161) r160x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r161x0 : List Row := [⟨126508189,131350000,187101⟩,⟨132833598,133950000,191971⟩,⟨132833598,138050000,196359⟩]
 theorem ok_r161x0 : part step1 161 (intermediate.drop 162) r161x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r162x0 : List Row := [⟨132833598,132950000,186735⟩,⟨132833598,137850000,196359⟩,⟨139475277,136900000,194386⟩]
 theorem ok_r162x0 : part step1 162 (intermediate.drop 163) r162x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r163x0 : List Row := [⟨132833598,133950000,187569⟩,⟨132833598,136100000,191971⟩,⟨132833598,138500000,195467⟩]
 theorem ok_r163x0 : part step1 163 (intermediate.drop 164) r163x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r164x0 : List Row := [⟨132833598,134950000,188420⟩,⟨139475277,138450000,195998⟩]
 theorem ok_r164x0 : part step1 164 (intermediate.drop 165) r164x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r165x0 : List Row := [⟨132833598,135950000,188876⟩,⟨139475277,139600000,196546⟩]
 theorem ok_r165x0 : part step1 165 (intermediate.drop 166) r165x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r166x0 : List Row := [⟨132833598,136950000,189178⟩,⟨132833598,137500000,191401⟩,⟨139475277,141300000,196698⟩]
 theorem ok_r166x0 : part step1 166 (intermediate.drop 167) r166x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r167x0 : List Row := [⟨132833598,137950000,189476⟩,⟨139475277,141150000,194757⟩,⟨139475277,142200000,196698⟩]
 theorem ok_r167x0 : part step1 167 (intermediate.drop 168) r167x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r168x0 : List Row := [⟨139475277,139550000,191971⟩,⟨139475277,141350000,194822⟩,⟨139475277,142850000,196698⟩]
 theorem ok_r168x0 : part step1 168 (intermediate.drop 169) r168x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r169x0 : List Row := [⟨139475277,140550000,191971⟩,⟨139475277,142000000,195035⟩,⟨139475277,144650000,196698⟩]
 theorem ok_r169x0 : part step1 169 (intermediate.drop 170) r169x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r170x0 : List Row := [⟨139475277,141550000,191570⟩,⟨139475277,144400000,196698⟩]
 theorem ok_r170x0 : part step1 170 (intermediate.drop 171) r170x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r171x0 : List Row := [⟨139475277,142550000,191971⟩,⟨139475277,144000000,195258⟩,⟨139475277,145050000,195602⟩]
 theorem ok_r171x0 : part step1 171 (intermediate.drop 172) r171x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r172x0 : List Row := [⟨139475277,143550000,191971⟩,⟨139475277,144200000,193494⟩,⟨139475277,145750000,196265⟩]
 theorem ok_r172x0 : part step1 172 (intermediate.drop 173) r172x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r173x0 : List Row := [⟨139475277,144550000,193906⟩,⟨146449040,146150000,196698⟩]
 theorem ok_r173x0 : part step1 173 (intermediate.drop 174) r173x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r174x0 : List Row := [⟨139475277,145550000,194218⟩,⟨146449040,149000000,197000⟩]
 theorem ok_r174x0 : part step1 174 (intermediate.drop 175) r174x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r175x0 : List Row := [⟨146449040,147150000,194718⟩,⟨146449040,148550000,197000⟩]
 theorem ok_r175x0 : part step1 175 (intermediate.drop 176) r175x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r176x0 : List Row := [⟨146449040,148150000,195031⟩,⟨146449040,149400000,197000⟩]
 theorem ok_r176x0 : part step1 176 (intermediate.drop 177) r176x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r177x0 : List Row := [⟨146449040,149150000,195343⟩,⟨146449040,150100000,197000⟩]
 theorem ok_r177x0 : part step1 177 (intermediate.drop 178) r177x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r178x0 : List Row := [⟨146449040,150150000,195655⟩,⟨146449040,151900000,197000⟩]
 theorem ok_r178x0 : part step1 178 (intermediate.drop 179) r178x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r179x0 : List Row := [⟨146449040,151150000,195968⟩,⟨146449040,152550000,197000⟩]
 theorem ok_r179x0 : part step1 179 (intermediate.drop 180) r179x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r180x0 : List Row := [⟨146449040,152150000,196280⟩,⟨146449040,152300000,196327⟩,⟨153771492,152950000,197000⟩]
 theorem ok_r180x0 : part step1 180 (intermediate.drop 181) r180x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r181x0 : List Row := [⟨146449040,153150000,196593⟩,⟨153771492,154750000,197000⟩]
 theorem ok_r181x0 : part step1 181 (intermediate.drop 182) r181x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r182x0 : List Row := [⟨153771492,154800000,197000⟩]
 theorem ok_r182x0 : part step1 182 (intermediate.drop 183) r182x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r183x0 : List Row := [⟨153771492,155800000,197000⟩]
 theorem ok_r183x0 : part step1 183 (intermediate.drop 184) r183x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r184x0 : List Row := [⟨153771492,156800000,197000⟩]
 theorem ok_r184x0 : part step1 184 (intermediate.drop 185) r184x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r185x0 : List Row := [⟨153771492,157800000,197000⟩]
 theorem ok_r185x0 : part step1 185 (intermediate.drop 186) r185x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r186x0 : List Row := [⟨153771492,158800000,197000⟩]
 theorem ok_r186x0 : part step1 186 (intermediate.drop 187) r186x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r187x0 : List Row := [⟨153771492,159800000,197000⟩]
 theorem ok_r187x0 : part step1 187 (intermediate.drop 188) r187x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r188x0 : List Row := [⟨153771492,160800000,197000⟩]
 theorem ok_r188x0 : part step1 188 (intermediate.drop 189) r188x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r189x0 : List Row := [⟨161460066,162500000,197000⟩]
 theorem ok_r189x0 : part step1 189 (intermediate.drop 190) r189x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r190x0 : List Row := [⟨161460066,163500000,197000⟩]
 theorem ok_r190x0 : part step1 190 (intermediate.drop 191) r190x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r191x0 : List Row := [⟨161460066,164500000,197000⟩]
 theorem ok_r191x0 : part step1 191 (intermediate.drop 192) r191x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r192x0 : List Row := [⟨161460066,165500000,197000⟩]
 theorem ok_r192x0 : part step1 192 (intermediate.drop 193) r192x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r193x0 : List Row := [⟨161460066,166500000,197000⟩]
 theorem ok_r193x0 : part step1 193 (intermediate.drop 194) r193x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r194x0 : List Row := [⟨161460066,167500000,197000⟩]
 theorem ok_r194x0 : part step1 194 (intermediate.drop 195) r194x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r195x0 : List Row := [⟨161460066,168500000,197000⟩]
 theorem ok_r195x0 : part step1 195 (intermediate.drop 196) r195x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r196x0 : List Row := [⟨169533069,170250000,197000⟩]
 theorem ok_r196x0 : part step1 196 (intermediate.drop 197) r196x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r197x0 : List Row := [⟨169533069,171250000,197000⟩]
 theorem ok_r197x0 : part step1 197 (intermediate.drop 198) r197x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r198x0 : List Row := [⟨169533069,172250000,197000⟩]
 theorem ok_r198x0 : part step1 198 (intermediate.drop 199) r198x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r199x0 : List Row := [⟨169533069,173250000,197000⟩]
 theorem ok_r199x0 : part step1 199 (intermediate.drop 200) r199x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r200x0 : List Row := [⟨169533069,174250000,197000⟩]
 theorem ok_r200x0 : part step1 200 (intermediate.drop 201) r200x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r201x0 : List Row := [⟨169533069,175250000,197000⟩]
 theorem ok_r201x0 : part step1 201 (intermediate.drop 202) r201x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r202x0 : List Row := [⟨169533069,176250000,197000⟩]
 theorem ok_r202x0 : part step1 202 (intermediate.drop 203) r202x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r203x0 : List Row := [⟨169533069,177250000,197000⟩]
 theorem ok_r203x0 : part step1 203 (intermediate.drop 204) r203x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r204x0 : List Row := [⟨178009722,179000000,197000⟩]
 theorem ok_r204x0 : part step1 204 (intermediate.drop 205) r204x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r205x0 : List Row := [⟨178009722,180000000,197000⟩]
 theorem ok_r205x0 : part step1 205 (intermediate.drop 206) r205x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r206x0 : List Row := [⟨178009722,181000000,197000⟩]
 theorem ok_r206x0 : part step1 206 (intermediate.drop 207) r206x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r207x0 : List Row := [⟨178009722,182000000,197000⟩]
 theorem ok_r207x0 : part step1 207 (intermediate.drop 208) r207x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r208x0 : List Row := [⟨178009722,183000000,197000⟩]
 theorem ok_r208x0 : part step1 208 (intermediate.drop 209) r208x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r209x0 : List Row := [⟨178009722,184000000,197000⟩]
 theorem ok_r209x0 : part step1 209 (intermediate.drop 210) r209x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r210x0 : List Row := [⟨178009722,185000000,197000⟩]
 theorem ok_r210x0 : part step1 210 (intermediate.drop 211) r210x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r211x0 : List Row := [⟨178009722,186000000,197000⟩]
 theorem ok_r211x0 : part step1 211 (intermediate.drop 212) r211x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r212x0 : List Row := [⟨186910208,187800000,197000⟩]
 theorem ok_r212x0 : part step1 212 (intermediate.drop 213) r212x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r213x0 : List Row := [⟨186910208,188800000,197000⟩]
 theorem ok_r213x0 : part step1 213 (intermediate.drop 214) r213x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r214x0 : List Row := [⟨186910208,189800000,197000⟩]
 theorem ok_r214x0 : part step1 214 (intermediate.drop 215) r214x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r215x0 : List Row := [⟨186910208,190800000,197000⟩]
 theorem ok_r215x0 : part step1 215 (intermediate.drop 216) r215x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r216x0 : List Row := [⟨186910208,191800000,197000⟩]
 theorem ok_r216x0 : part step1 216 (intermediate.drop 217) r216x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r217x0 : List Row := [⟨186910208,192800000,197000⟩]
 theorem ok_r217x0 : part step1 217 (intermediate.drop 218) r217x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r218x0 : List Row := [⟨186910208,193800000,197000⟩]
 theorem ok_r218x0 : part step1 218 (intermediate.drop 219) r218x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r219x0 : List Row := [⟨186910208,194800000,197000⟩]
 theorem ok_r219x0 : part step1 219 (intermediate.drop 220) r219x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r220x0 : List Row := [⟨196255718,196650000,197000⟩]
 theorem ok_r220x0 : part step1 220 (intermediate.drop 221) r220x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r221x0 : List Row := [⟨196255718,197650000,197000⟩]
 theorem ok_r221x0 : part step1 221 (intermediate.drop 222) r221x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r222x0 : List Row := [⟨196255718,198650000,197000⟩]
 theorem ok_r222x0 : part step1 222 (intermediate.drop 223) r222x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r223x0 : List Row := [⟨196255718,199650000,197000⟩]
 theorem ok_r223x0 : part step1 223 (intermediate.drop 224) r223x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r224x0 : List Row := [⟨196255718,200650000,197000⟩]
 theorem ok_r224x0 : part step1 224 (intermediate.drop 225) r224x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r225x0 : List Row := [⟨196255718,201650000,197000⟩]
 theorem ok_r225x0 : part step1 225 (intermediate.drop 226) r225x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r226x0 : List Row := [⟨196255718,202650000,197000⟩]
 theorem ok_r226x0 : part step1 226 (intermediate.drop 227) r226x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r227x0 : List Row := [⟨196255718,203650000,197000⟩]
 theorem ok_r227x0 : part step1 227 (intermediate.drop 228) r227x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r228x0 : List Row := [⟨196255718,204650000,197000⟩]
 theorem ok_r228x0 : part step1 228 (intermediate.drop 229) r228x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r229x0 : List Row := [⟨206068503,206500000,197000⟩]
 theorem ok_r229x0 : part step1 229 (intermediate.drop 230) r229x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r230x0 : List Row := [⟨206068503,207500000,197000⟩]
 theorem ok_r230x0 : part step1 230 (intermediate.drop 231) r230x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r231x0 : List Row := [⟨206068503,208500000,197000⟩]
 theorem ok_r231x0 : part step1 231 (intermediate.drop 232) r231x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r232x0 : List Row := [⟨206068503,209500000,197000⟩]
 theorem ok_r232x0 : part step1 232 (intermediate.drop 233) r232x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r233x0 : List Row := [⟨206068503,210500000,197000⟩]
 theorem ok_r233x0 : part step1 233 (intermediate.drop 234) r233x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r234x0 : List Row := [⟨206068503,211500000,197000⟩]
 theorem ok_r234x0 : part step1 234 (intermediate.drop 235) r234x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r235x0 : List Row := [⟨206068503,212500000,197000⟩]
 theorem ok_r235x0 : part step1 235 (intermediate.drop 236) r235x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r236x0 : List Row := [⟨206068503,213500000,197000⟩]
 theorem ok_r236x0 : part step1 236 (intermediate.drop 237) r236x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r237x0 : List Row := [⟨206068503,214500000,197000⟩]
 theorem ok_r237x0 : part step1 237 (intermediate.drop 238) r237x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r238x0 : List Row := [⟨206068503,215500000,197000⟩]
 theorem ok_r238x0 : part step1 238 (intermediate.drop 239) r238x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r239x0 : List Row := [⟨216371928,217450000,197000⟩]
 theorem ok_r239x0 : part step1 239 (intermediate.drop 240) r239x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r240x0 : List Row := [⟨216371928,218450000,197000⟩]
 theorem ok_r240x0 : part step1 240 (intermediate.drop 241) r240x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r241x0 : List Row := [⟨216371928,219450000,197000⟩]
 theorem ok_r241x0 : part step1 241 (intermediate.drop 242) r241x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r242x0 : List Row := [⟨216371928,220450000,197000⟩]
 theorem ok_r242x0 : part step1 242 (intermediate.drop 243) r242x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r243x0 : List Row := [⟨216371928,221450000,197000⟩]
 theorem ok_r243x0 : part step1 243 (intermediate.drop 244) r243x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r244x0 : List Row := [⟨216371928,222450000,197000⟩]
 theorem ok_r244x0 : part step1 244 (intermediate.drop 245) r244x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r245x0 : List Row := [⟨216371928,223450000,197000⟩]
 theorem ok_r245x0 : part step1 245 (intermediate.drop 246) r245x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r246x0 : List Row := [⟨216371928,224450000,197000⟩]
 theorem ok_r246x0 : part step1 246 (intermediate.drop 247) r246x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r247x0 : List Row := [⟨216371928,225450000,197000⟩]
 theorem ok_r247x0 : part step1 247 (intermediate.drop 248) r247x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r248x0 : List Row := [⟨216371928,226450000,197000⟩]
 theorem ok_r248x0 : part step1 248 (intermediate.drop 249) r248x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r249x0 : List Row := [⟨227190524,228400000,197000⟩]
 theorem ok_r249x0 : part step1 249 (intermediate.drop 250) r249x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r250x0 : List Row := [⟨227190524,229400000,197000⟩]
 theorem ok_r250x0 : part step1 250 (intermediate.drop 251) r250x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r251x0 : List Row := [⟨227190524,230400000,197000⟩]
 theorem ok_r251x0 : part step1 251 (intermediate.drop 252) r251x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r252x0 : List Row := [⟨227190524,231400000,197000⟩]
 theorem ok_r252x0 : part step1 252 (intermediate.drop 253) r252x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r253x0 : List Row := [⟨227190524,232400000,197000⟩]
 theorem ok_r253x0 : part step1 253 (intermediate.drop 254) r253x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r254x0 : List Row := [⟨227190524,233400000,197000⟩]
 theorem ok_r254x0 : part step1 254 (intermediate.drop 255) r254x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r255x0 : List Row := [⟨227190524,234400000,197000⟩]
 theorem ok_r255x0 : part step1 255 (intermediate.drop 256) r255x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r256x0 : List Row := [⟨227190524,235400000,197000⟩]
 theorem ok_r256x0 : part step1 256 (intermediate.drop 257) r256x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r257x0 : List Row := [⟨227190524,236400000,197000⟩]
 theorem ok_r257x0 : part step1 257 (intermediate.drop 258) r257x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 def r258x0 : List Row := [⟨227190524,237400000,197000⟩]
 theorem ok_r258x0 : part step1 258 (intermediate.drop 259) r258x0 = true := by
+  rw [← Scan.partN_eq]
   decide +kernel
 #print axioms ok_r258x0
 end Skips1

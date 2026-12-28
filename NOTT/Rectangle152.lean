@@ -1,6 +1,6 @@
 module
 
-public import NOTT.Strips
+public import NOTT.FastMesh
 public import NOTT.SlotTables
 
 @[expose] public section
@@ -20,35 +20,110 @@ def p : Primitive :=
 
 theorem primitive_ok : matchPrice row152 p = true := by decide +kernel
 
+open Fast
+
+def sleft (a b c : Nat) : Z :=
+  surfaceF (income 0 0 0 0 a c 0)
+    (fees 0 8400000000 0 0 a c 0) (Nat.mul 180000000000 a)
+    (atSide p.hi (Nat.add (Nat.add a b) c)) (atSide p.hi b) (atSide p.hi (Nat.add b c)) (atSide p.hi (Nat.add a b)) (triF (Nat.add b c)) (triF b)
+
+def rleft (a b c u v w : Nat) : Bool :=
+  can 9 9 9 9 0 8400000000 0 0
+    a c (Nat.add (Nat.add a b) c) b (Nat.add b c) (Nat.add a b) u w (Nat.add (Nat.add u v) w) v (Nat.add v w) (Nat.add u v)
+
+theorem certleft : Good r p .left sleft rleft :=
+  ⟨quick_eq r p .left,canRun_eq r p .left⟩
+
+def scross (a b c : Nat) : Z :=
+  surfaceF (income 0 0 0 0 (Nat.add a b) (Nat.add b c) b)
+    (fees 0 8400000000 0 0 (Nat.add a b) (Nat.add b c) b) (Nat.mul 180000000000 (Nat.add a b))
+    (atSide p.hi (Nat.add (Nat.add a b) c)) (atSide p.lo b) (atSide p.hi c) (atSide p.hi a) (triF c) 0
+
+def rcross (a b c u v w : Nat) : Bool :=
+  can 9 7 9 9 0 8400000000 0 0
+    (Nat.add a b) (Nat.add b c) (Nat.add (Nat.add a b) c) b c a (Nat.add u v) (Nat.add v w) (Nat.add (Nat.add u v) w) v w u
+
+theorem certcross : Good r p .cross scross rcross :=
+  ⟨quick_eq r p .cross,canRun_eq r p .cross⟩
+
+def sinner (a b c : Nat) : Z :=
+  surfaceF (income 0 0 0 0 (Nat.add (Nat.add a b) c) b b)
+    (fees 0 8400000000 0 0 (Nat.add (Nat.add a b) c) b b) (Nat.mul 180000000000 (Nat.add (Nat.add a b) c))
+    (atSide p.hi (Nat.add a b)) (atSide p.lo (Nat.add b c)) (atSide p.lo c) (atSide p.hi a) 0 0
+
+def rinner (a b c u v w : Nat) : Bool :=
+  can 9 7 7 9 0 8400000000 0 0
+    (Nat.add (Nat.add a b) c) b (Nat.add a b) (Nat.add b c) c a (Nat.add (Nat.add u v) w) v (Nat.add u v) (Nat.add v w) w u
+
+theorem certinner : Good r p .inner sinner rinner :=
+  ⟨quick_eq r p .inner,canRun_eq r p .inner⟩
+
+def souter (a b c : Nat) : Z :=
+  surfaceF (income 0 0 0 0 b (Nat.add (Nat.add a b) c) b)
+    (fees 0 8400000000 0 0 b (Nat.add (Nat.add a b) c) b) (Nat.mul 180000000000 b)
+    (atSide p.hi (Nat.add b c)) (atSide p.lo (Nat.add a b)) (atSide p.hi c) (atSide p.lo a) (triF c) 0
+
+def router (a b c u v w : Nat) : Bool :=
+  can 9 7 9 7 0 8400000000 0 0
+    b (Nat.add (Nat.add a b) c) (Nat.add b c) (Nat.add a b) c a v (Nat.add (Nat.add u v) w) (Nat.add v w) (Nat.add u v) w u
+
+theorem certouter : Good r p .outer souter router :=
+  ⟨quick_eq r p .outer,canRun_eq r p .outer⟩
+
+def sreverse (a b c : Nat) : Z :=
+  surfaceF (income 0 0 0 0 (Nat.add b c) (Nat.add a b) b)
+    (fees 0 8400000000 0 0 (Nat.add b c) (Nat.add a b) b) (Nat.mul 180000000000 (Nat.add b c))
+    (atSide p.hi b) (atSide p.lo (Nat.add (Nat.add a b) c)) (atSide p.lo c) (atSide p.lo a) 0 0
+
+def rreverse (a b c u v w : Nat) : Bool :=
+  can 9 7 7 7 0 8400000000 0 0
+    (Nat.add b c) (Nat.add a b) b (Nat.add (Nat.add a b) c) c a (Nat.add v w) (Nat.add u v) v (Nat.add (Nat.add u v) w) w u
+
+theorem certreverse : Good r p .reverse sreverse rreverse :=
+  ⟨quick_eq r p .reverse,canRun_eq r p .reverse⟩
+
+def sright (a b c : Nat) : Z :=
+  surfaceF (income 0 0 0 0 c a 0)
+    (fees 0 8400000000 0 0 c a 0) (Nat.mul 180000000000 c)
+    (atSide p.lo b) (atSide p.lo (Nat.add (Nat.add a b) c)) (atSide p.lo (Nat.add b c)) (atSide p.lo (Nat.add a b)) 0 0
+
+def rright (a b c u v w : Nat) : Bool :=
+  can 7 7 7 7 0 8400000000 0 0
+    c a b (Nat.add (Nat.add a b) c) (Nat.add b c) (Nat.add a b) w u v (Nat.add (Nat.add u v) w) (Nat.add v w) (Nat.add u v)
+
+theorem certright : Good r p .right sright rright :=
+  ⟨quick_eq r p .right,canRun_eq r p .right⟩
+
+
 theorem c1 : Claim r p .left 0 0 0 1 0 1 :=
-  done r p .left (.x 9 (.z 22 .leaf .leaf) (.z 1 .leaf (.z 1 (.x 3 .leaf .leaf) (.z 2 (.x 2 .leaf .leaf) (.z 1 (.x 1 .leaf .leaf) (.z 17 .leaf .leaf)))))) 0 0 0 1 0 1 (by decide +kernel)
+  Fast.done certleft (.x 9 (.z 22 .leaf .leaf) (.z 1 .leaf (.z 1 (.x 3 .leaf .leaf) (.z 2 (.x 2 .leaf .leaf) (.z 1 (.x 1 .leaf .leaf) (.z 17 .leaf .leaf)))))) 0 0 0 1 0 1 (by decide +kernel)
 
 theorem c2 : Claim r p .left 0 1 0 1 0 1 :=
-  done r p .left (.x 8 (.z 22 .leaf .leaf) (.z 1 .leaf (.z 1 (.x 3 .leaf .leaf) (.z 1 (.x 2 .leaf .leaf) (.z 2 (.x 1 .leaf .leaf) (.z 17 .leaf .leaf)))))) 0 1 0 1 0 1 (by decide +kernel)
+  Fast.done certleft (.x 8 (.z 22 .leaf .leaf) (.z 1 .leaf (.z 1 (.x 3 .leaf .leaf) (.z 1 (.x 2 .leaf .leaf) (.z 2 (.x 1 .leaf .leaf) (.z 17 .leaf .leaf)))))) 0 1 0 1 0 1 (by decide +kernel)
 
 theorem c3 : Claim r p .left 0 2 0 1 0 1 :=
-  done r p .left (.x 7 (.z 22 .leaf .leaf) (.z 1 .leaf (.z 2 (.x 2 .leaf .leaf) (.z 1 (.x 1 .leaf .leaf) (.z 18 .leaf .leaf))))) 0 2 0 1 0 1 (by decide +kernel)
+  Fast.done certleft (.x 7 (.z 22 .leaf .leaf) (.z 1 .leaf (.z 2 (.x 2 .leaf .leaf) (.z 1 (.x 1 .leaf .leaf) (.z 18 .leaf .leaf))))) 0 2 0 1 0 1 (by decide +kernel)
 
 theorem c4 : Claim r p .left 0 3 0 1 0 1 :=
-  done r p .left (.x 6 (.z 22 .leaf .leaf) (.z 1 .leaf (.z 1 (.x 2 .leaf .leaf) (.z 2 (.x 1 .leaf .leaf) (.z 18 .leaf .leaf))))) 0 3 0 1 0 1 (by decide +kernel)
+  Fast.done certleft (.x 6 (.z 22 .leaf .leaf) (.z 1 .leaf (.z 1 (.x 2 .leaf .leaf) (.z 2 (.x 1 .leaf .leaf) (.z 18 .leaf .leaf))))) 0 3 0 1 0 1 (by decide +kernel)
 
 theorem c5 : Claim r p .left 0 4 0 1 0 1 :=
-  done r p .left (.x 5 (.z 22 .leaf .leaf) (.z 1 .leaf (.z 1 (.x 2 .leaf .leaf) (.z 1 (.x 1 .leaf .leaf) (.z 19 .leaf .leaf))))) 0 4 0 1 0 1 (by decide +kernel)
+  Fast.done certleft (.x 5 (.z 22 .leaf .leaf) (.z 1 .leaf (.z 1 (.x 2 .leaf .leaf) (.z 1 (.x 1 .leaf .leaf) (.z 19 .leaf .leaf))))) 0 4 0 1 0 1 (by decide +kernel)
 
 theorem c6 : Claim r p .left 0 5 0 1 0 1 :=
-  done r p .left (.x 4 (.z 22 .leaf .leaf) (.z 1 .leaf (.z 2 (.x 1 .leaf .leaf) (.z 19 .leaf .leaf)))) 0 5 0 1 0 1 (by decide +kernel)
+  Fast.done certleft (.x 4 (.z 22 .leaf .leaf) (.z 1 .leaf (.z 2 (.x 1 .leaf .leaf) (.z 19 .leaf .leaf)))) 0 5 0 1 0 1 (by decide +kernel)
 
 theorem c7 : Claim r p .left 0 6 0 1 0 1 :=
-  done r p .left (.x 3 (.z 22 .leaf .leaf) (.z 1 .leaf (.z 1 (.x 1 .leaf .leaf) (.z 20 .leaf .leaf)))) 0 6 0 1 0 1 (by decide +kernel)
+  Fast.done certleft (.x 3 (.z 22 .leaf .leaf) (.z 1 .leaf (.z 1 (.x 1 .leaf .leaf) (.z 20 .leaf .leaf)))) 0 6 0 1 0 1 (by decide +kernel)
 
 theorem c8 : Claim r p .left 0 7 0 1 0 1 :=
-  done r p .left (.x 2 (.z 22 .leaf .leaf) (.z 22 .leaf .leaf)) 0 7 0 1 0 1 (by decide +kernel)
+  Fast.done certleft (.x 2 (.z 22 .leaf .leaf) (.z 22 .leaf .leaf)) 0 7 0 1 0 1 (by decide +kernel)
 
 theorem c9 : Claim r p .left 0 8 0 1 0 1 :=
-  done r p .left (.x 1 (.z 22 .leaf .leaf) (.z 22 .leaf .leaf)) 0 8 0 1 0 1 (by decide +kernel)
+  Fast.done certleft (.x 1 (.z 22 .leaf .leaf) (.z 22 .leaf .leaf)) 0 8 0 1 0 1 (by decide +kernel)
 
 theorem c10 : Claim r p .left 0 9 0 1 1 1 :=
-  done r p .left (.z 22 .leaf .leaf) 0 9 0 1 1 1 (by decide +kernel)
+  Fast.done certleft (.z 22 .leaf .leaf) 0 9 0 1 1 1 (by decide +kernel)
 
 theorem c11 : Claim r p .left 0 8 0 1 1 1 :=
   joinY c9 c10
@@ -78,130 +153,130 @@ theorem c19 : Claim r p .left 0 0 0 1 1 1 :=
   joinY c1 c18
 
 theorem c20 : Claim r p .cross 0 0 0 0 0 1 :=
-  done r p .cross (.z 22 .leaf .leaf) 0 0 0 0 0 1 (by decide +kernel)
+  Fast.done certcross (.z 22 .leaf .leaf) 0 0 0 0 0 1 (by decide +kernel)
 
 theorem c21 : Claim r p .cross 0 1 0 0 1 1 :=
-  done r p .cross (.y 1 (.z 21 .leaf .leaf) (.y 1 (.z 20 .leaf .leaf) (.y 1 (.z 19 .leaf .leaf) (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf)))))))))))))) 0 1 0 0 1 1 (by decide +kernel)
+  Fast.done certcross (.y 1 (.z 21 .leaf .leaf) (.y 1 (.z 20 .leaf .leaf) (.y 1 (.z 19 .leaf .leaf) (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf)))))))))))))) 0 1 0 0 1 1 (by decide +kernel)
 
 theorem c22 : Claim r p .cross 0 0 0 0 1 1 :=
   joinY c20 c21
 
 theorem c23 : Claim r p .cross 1 0 0 0 0 1 :=
-  done r p .cross (.z 22 .leaf .leaf) 1 0 0 0 0 1 (by decide +kernel)
+  Fast.done certcross (.z 22 .leaf .leaf) 1 0 0 0 0 1 (by decide +kernel)
 
 theorem c24 : Claim r p .cross 1 1 0 0 1 1 :=
-  done r p .cross (.y 1 (.z 21 .leaf .leaf) (.y 1 (.z 20 .leaf .leaf) (.y 1 (.z 19 .leaf .leaf) (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf)))))))))))))) 1 1 0 0 1 1 (by decide +kernel)
+  Fast.done certcross (.y 1 (.z 21 .leaf .leaf) (.y 1 (.z 20 .leaf .leaf) (.y 1 (.z 19 .leaf .leaf) (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf)))))))))))))) 1 1 0 0 1 1 (by decide +kernel)
 
 theorem c25 : Claim r p .cross 1 0 0 0 1 1 :=
   joinY c23 c24
 
 theorem c26 : Claim r p .cross 2 0 0 0 0 1 :=
-  done r p .cross (.z 22 .leaf .leaf) 2 0 0 0 0 1 (by decide +kernel)
+  Fast.done certcross (.z 22 .leaf .leaf) 2 0 0 0 0 1 (by decide +kernel)
 
 theorem c27 : Claim r p .cross 2 1 0 0 1 1 :=
-  done r p .cross (.y 1 (.z 21 .leaf .leaf) (.y 1 (.z 20 .leaf .leaf) (.y 1 (.z 19 .leaf .leaf) (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf)))))))))))))) 2 1 0 0 1 1 (by decide +kernel)
+  Fast.done certcross (.y 1 (.z 21 .leaf .leaf) (.y 1 (.z 20 .leaf .leaf) (.y 1 (.z 19 .leaf .leaf) (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf)))))))))))))) 2 1 0 0 1 1 (by decide +kernel)
 
 theorem c28 : Claim r p .cross 2 0 0 0 1 1 :=
   joinY c26 c27
 
 theorem c29 : Claim r p .cross 3 0 0 0 0 1 :=
-  done r p .cross (.z 22 .leaf .leaf) 3 0 0 0 0 1 (by decide +kernel)
+  Fast.done certcross (.z 22 .leaf .leaf) 3 0 0 0 0 1 (by decide +kernel)
 
 theorem c30 : Claim r p .cross 3 1 0 0 1 1 :=
-  done r p .cross (.y 1 (.z 21 .leaf .leaf) (.y 1 (.z 20 .leaf .leaf) (.y 1 (.z 19 .leaf .leaf) (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf)))))))))))))) 3 1 0 0 1 1 (by decide +kernel)
+  Fast.done certcross (.y 1 (.z 21 .leaf .leaf) (.y 1 (.z 20 .leaf .leaf) (.y 1 (.z 19 .leaf .leaf) (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf)))))))))))))) 3 1 0 0 1 1 (by decide +kernel)
 
 theorem c31 : Claim r p .cross 3 0 0 0 1 1 :=
   joinY c29 c30
 
 theorem c32 : Claim r p .cross 4 0 0 0 0 1 :=
-  done r p .cross (.z 22 .leaf .leaf) 4 0 0 0 0 1 (by decide +kernel)
+  Fast.done certcross (.z 22 .leaf .leaf) 4 0 0 0 0 1 (by decide +kernel)
 
 theorem c33 : Claim r p .cross 4 1 0 0 1 1 :=
-  done r p .cross (.y 1 (.z 21 .leaf .leaf) (.y 1 (.z 20 .leaf .leaf) (.y 1 (.z 19 .leaf .leaf) (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf)))))))))))))) 4 1 0 0 1 1 (by decide +kernel)
+  Fast.done certcross (.y 1 (.z 21 .leaf .leaf) (.y 1 (.z 20 .leaf .leaf) (.y 1 (.z 19 .leaf .leaf) (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf)))))))))))))) 4 1 0 0 1 1 (by decide +kernel)
 
 theorem c34 : Claim r p .cross 4 0 0 0 1 1 :=
   joinY c32 c33
 
 theorem c35 : Claim r p .cross 5 0 0 0 0 1 :=
-  done r p .cross (.z 22 .leaf .leaf) 5 0 0 0 0 1 (by decide +kernel)
+  Fast.done certcross (.z 22 .leaf .leaf) 5 0 0 0 0 1 (by decide +kernel)
 
 theorem c36 : Claim r p .cross 5 1 0 0 1 1 :=
-  done r p .cross (.y 1 (.z 21 .leaf .leaf) (.y 1 (.z 20 .leaf .leaf) (.y 1 (.z 19 .leaf .leaf) (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf)))))))))))))) 5 1 0 0 1 1 (by decide +kernel)
+  Fast.done certcross (.y 1 (.z 21 .leaf .leaf) (.y 1 (.z 20 .leaf .leaf) (.y 1 (.z 19 .leaf .leaf) (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf)))))))))))))) 5 1 0 0 1 1 (by decide +kernel)
 
 theorem c37 : Claim r p .cross 5 0 0 0 1 1 :=
   joinY c35 c36
 
 theorem c38 : Claim r p .cross 6 0 0 0 0 1 :=
-  done r p .cross (.z 22 .leaf .leaf) 6 0 0 0 0 1 (by decide +kernel)
+  Fast.done certcross (.z 22 .leaf .leaf) 6 0 0 0 0 1 (by decide +kernel)
 
 theorem c39 : Claim r p .cross 6 1 0 0 1 1 :=
-  done r p .cross (.y 1 (.z 21 .leaf .leaf) (.y 1 (.z 20 .leaf .leaf) (.y 1 (.z 19 .leaf .leaf) (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf)))))))))))))) 6 1 0 0 1 1 (by decide +kernel)
+  Fast.done certcross (.y 1 (.z 21 .leaf .leaf) (.y 1 (.z 20 .leaf .leaf) (.y 1 (.z 19 .leaf .leaf) (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf)))))))))))))) 6 1 0 0 1 1 (by decide +kernel)
 
 theorem c40 : Claim r p .cross 6 0 0 0 1 1 :=
   joinY c38 c39
 
 theorem c41 : Claim r p .cross 7 0 0 0 0 1 :=
-  done r p .cross (.z 22 .leaf .leaf) 7 0 0 0 0 1 (by decide +kernel)
+  Fast.done certcross (.z 22 .leaf .leaf) 7 0 0 0 0 1 (by decide +kernel)
 
 theorem c42 : Claim r p .cross 7 1 0 0 1 1 :=
-  done r p .cross (.y 1 (.z 21 .leaf .leaf) (.y 1 (.z 20 .leaf .leaf) (.y 1 (.z 19 .leaf .leaf) (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf)))))))))))))) 7 1 0 0 1 1 (by decide +kernel)
+  Fast.done certcross (.y 1 (.z 21 .leaf .leaf) (.y 1 (.z 20 .leaf .leaf) (.y 1 (.z 19 .leaf .leaf) (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf)))))))))))))) 7 1 0 0 1 1 (by decide +kernel)
 
 theorem c43 : Claim r p .cross 7 0 0 0 1 1 :=
   joinY c41 c42
 
 theorem c44 : Claim r p .cross 8 0 0 0 0 1 :=
-  done r p .cross (.z 22 .leaf .leaf) 8 0 0 0 0 1 (by decide +kernel)
+  Fast.done certcross (.z 22 .leaf .leaf) 8 0 0 0 0 1 (by decide +kernel)
 
 theorem c45 : Claim r p .cross 8 1 0 0 1 1 :=
-  done r p .cross (.y 1 (.z 21 .leaf .leaf) (.y 1 (.z 20 .leaf .leaf) (.y 1 (.z 19 .leaf .leaf) (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf)))))))))))))) 8 1 0 0 1 1 (by decide +kernel)
+  Fast.done certcross (.y 1 (.z 21 .leaf .leaf) (.y 1 (.z 20 .leaf .leaf) (.y 1 (.z 19 .leaf .leaf) (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf)))))))))))))) 8 1 0 0 1 1 (by decide +kernel)
 
 theorem c46 : Claim r p .cross 8 0 0 0 1 1 :=
   joinY c44 c45
 
 theorem c47 : Claim r p .cross 9 0 0 1 0 1 :=
-  done r p .cross (.z 1 .leaf (.z 1 (.x 3 .leaf .leaf) (.z 2 (.x 2 .leaf .leaf) (.z 1 (.x 1 .leaf .leaf) (.z 17 .leaf .leaf))))) 9 0 0 1 0 1 (by decide +kernel)
+  Fast.done certcross (.z 1 .leaf (.z 1 (.x 3 .leaf .leaf) (.z 2 (.x 2 .leaf .leaf) (.z 1 (.x 1 .leaf .leaf) (.z 17 .leaf .leaf))))) 9 0 0 1 0 1 (by decide +kernel)
 
 theorem c48 : Claim r p .cross 9 1 0 1 0 1 :=
-  done r p .cross (.z 2 (.x 3 .leaf .leaf) (.z 1 (.x 2 .leaf .leaf) (.z 2 (.x 1 .leaf .leaf) (.z 16 .leaf .leaf)))) 9 1 0 1 0 1 (by decide +kernel)
+  Fast.done certcross (.z 2 (.x 3 .leaf .leaf) (.z 1 (.x 2 .leaf .leaf) (.z 2 (.x 1 .leaf .leaf) (.z 16 .leaf .leaf)))) 9 1 0 1 0 1 (by decide +kernel)
 
 theorem c49 : Claim r p .cross 9 2 0 1 0 1 :=
-  done r p .cross (.z 1 (.x 3 .leaf .leaf) (.z 2 (.x 2 .leaf .leaf) (.z 1 (.x 1 .leaf .leaf) (.z 16 .leaf .leaf)))) 9 2 0 1 0 1 (by decide +kernel)
+  Fast.done certcross (.z 1 (.x 3 .leaf .leaf) (.z 2 (.x 2 .leaf .leaf) (.z 1 (.x 1 .leaf .leaf) (.z 16 .leaf .leaf)))) 9 2 0 1 0 1 (by decide +kernel)
 
 theorem c50 : Claim r p .cross 9 3 0 1 0 1 :=
-  done r p .cross (.z 1 (.x 3 .leaf .leaf) (.z 1 (.x 2 .leaf .leaf) (.z 2 (.x 1 .leaf .leaf) (.z 15 .leaf .leaf)))) 9 3 0 1 0 1 (by decide +kernel)
+  Fast.done certcross (.z 1 (.x 3 .leaf .leaf) (.z 1 (.x 2 .leaf .leaf) (.z 2 (.x 1 .leaf .leaf) (.z 15 .leaf .leaf)))) 9 3 0 1 0 1 (by decide +kernel)
 
 theorem c51 : Claim r p .cross 9 4 0 1 0 1 :=
-  done r p .cross (.z 2 (.x 2 .leaf .leaf) (.z 1 (.x 1 .leaf .leaf) (.z 15 .leaf .leaf))) 9 4 0 1 0 1 (by decide +kernel)
+  Fast.done certcross (.z 2 (.x 2 .leaf .leaf) (.z 1 (.x 1 .leaf .leaf) (.z 15 .leaf .leaf))) 9 4 0 1 0 1 (by decide +kernel)
 
 theorem c52 : Claim r p .cross 9 5 0 1 0 1 :=
-  done r p .cross (.z 1 (.x 2 .leaf .leaf) (.z 1 (.x 1 .leaf .leaf) (.z 15 .leaf .leaf))) 9 5 0 1 0 1 (by decide +kernel)
+  Fast.done certcross (.z 1 (.x 2 .leaf .leaf) (.z 1 (.x 1 .leaf .leaf) (.z 15 .leaf .leaf))) 9 5 0 1 0 1 (by decide +kernel)
 
 theorem c53 : Claim r p .cross 9 6 0 1 0 1 :=
-  done r p .cross (.z 2 (.x 1 .leaf .leaf) (.z 14 .leaf .leaf)) 9 6 0 1 0 1 (by decide +kernel)
+  Fast.done certcross (.z 2 (.x 1 .leaf .leaf) (.z 14 .leaf .leaf)) 9 6 0 1 0 1 (by decide +kernel)
 
 theorem c54 : Claim r p .cross 9 7 0 1 0 1 :=
-  done r p .cross (.z 1 (.x 1 .leaf .leaf) (.z 14 .leaf .leaf)) 9 7 0 1 0 1 (by decide +kernel)
+  Fast.done certcross (.z 1 (.x 1 .leaf .leaf) (.z 14 .leaf .leaf)) 9 7 0 1 0 1 (by decide +kernel)
 
 theorem c55 : Claim r p .cross 9 8 0 1 0 1 :=
-  done r p .cross (.z 14 .leaf .leaf) 9 8 0 1 0 1 (by decide +kernel)
+  Fast.done certcross (.z 14 .leaf .leaf) 9 8 0 1 0 1 (by decide +kernel)
 
 theorem c56 : Claim r p .cross 9 9 0 1 0 1 :=
-  done r p .cross (.z 13 .leaf .leaf) 9 9 0 1 0 1 (by decide +kernel)
+  Fast.done certcross (.z 13 .leaf .leaf) 9 9 0 1 0 1 (by decide +kernel)
 
 theorem c57 : Claim r p .cross 9 10 0 1 0 1 :=
-  done r p .cross (.z 12 .leaf .leaf) 9 10 0 1 0 1 (by decide +kernel)
+  Fast.done certcross (.z 12 .leaf .leaf) 9 10 0 1 0 1 (by decide +kernel)
 
 theorem c58 : Claim r p .cross 9 11 0 1 0 1 :=
-  done r p .cross (.z 11 .leaf .leaf) 9 11 0 1 0 1 (by decide +kernel)
+  Fast.done certcross (.z 11 .leaf .leaf) 9 11 0 1 0 1 (by decide +kernel)
 
 theorem c59 : Claim r p .cross 9 12 0 1 0 1 :=
-  done r p .cross (.z 10 .leaf .leaf) 9 12 0 1 0 1 (by decide +kernel)
+  Fast.done certcross (.z 10 .leaf .leaf) 9 12 0 1 0 1 (by decide +kernel)
 
 theorem c60 : Claim r p .cross 9 21 0 1 1 1 :=
-  done r p .cross (.y 1 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf)) 9 21 0 1 1 1 (by decide +kernel)
+  Fast.done certcross (.y 1 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf)) 9 21 0 1 1 1 (by decide +kernel)
 
 theorem c61 : Claim r p .cross 9 13 0 1 1 1 :=
-  chunkY 8 (.z 9 .leaf .leaf) (by decide +kernel) c60
+  Fast.chunkY certcross 8 (.z 9 .leaf .leaf) (by decide +kernel) c60
 
 theorem c62 : Claim r p .cross 9 12 0 1 1 1 :=
   joinY c59 c61
@@ -270,37 +345,37 @@ theorem c83 : Claim r p .cross 0 0 0 1 1 1 :=
   joinX c22 c82
 
 theorem c84 : Claim r p .inner 0 0 0 1 1 0 :=
-  done r p .inner (.x 9 (.y 22 .leaf .leaf) (.y 1 .leaf (.y 3 (.x 3 .leaf .leaf) (.y 2 (.x 2 .leaf .leaf) (.y 2 (.x 1 .leaf .leaf) (.y 14 .leaf .leaf)))))) 0 0 0 1 1 0 (by decide +kernel)
+  Fast.done certinner (.x 9 (.y 22 .leaf .leaf) (.y 1 .leaf (.y 3 (.x 3 .leaf .leaf) (.y 2 (.x 2 .leaf .leaf) (.y 2 (.x 1 .leaf .leaf) (.y 14 .leaf .leaf)))))) 0 0 0 1 1 0 (by decide +kernel)
 
 theorem c85 : Claim r p .inner 0 0 1 1 1 0 :=
-  done r p .inner (.x 9 (.y 22 .leaf .leaf) (.y 1 .leaf (.y 3 (.x 3 .leaf .leaf) (.y 2 (.x 2 .leaf .leaf) (.y 2 (.x 1 .leaf .leaf) (.y 14 .leaf .leaf)))))) 0 0 1 1 1 0 (by decide +kernel)
+  Fast.done certinner (.x 9 (.y 22 .leaf .leaf) (.y 1 .leaf (.y 3 (.x 3 .leaf .leaf) (.y 2 (.x 2 .leaf .leaf) (.y 2 (.x 1 .leaf .leaf) (.y 14 .leaf .leaf)))))) 0 0 1 1 1 0 (by decide +kernel)
 
 theorem c86 : Claim r p .inner 0 0 2 1 1 0 :=
-  done r p .inner (.x 9 (.y 22 .leaf .leaf) (.y 1 .leaf (.y 3 (.x 3 .leaf .leaf) (.y 2 (.x 2 .leaf .leaf) (.y 2 (.x 1 .leaf .leaf) (.y 14 .leaf .leaf)))))) 0 0 2 1 1 0 (by decide +kernel)
+  Fast.done certinner (.x 9 (.y 22 .leaf .leaf) (.y 1 .leaf (.y 3 (.x 3 .leaf .leaf) (.y 2 (.x 2 .leaf .leaf) (.y 2 (.x 1 .leaf .leaf) (.y 14 .leaf .leaf)))))) 0 0 2 1 1 0 (by decide +kernel)
 
 theorem c87 : Claim r p .inner 0 0 3 1 1 0 :=
-  done r p .inner (.x 9 (.y 22 .leaf .leaf) (.y 1 .leaf (.y 3 (.x 3 .leaf .leaf) (.y 2 (.x 2 .leaf .leaf) (.y 2 (.x 1 .leaf .leaf) (.y 14 .leaf .leaf)))))) 0 0 3 1 1 0 (by decide +kernel)
+  Fast.done certinner (.x 9 (.y 22 .leaf .leaf) (.y 1 .leaf (.y 3 (.x 3 .leaf .leaf) (.y 2 (.x 2 .leaf .leaf) (.y 2 (.x 1 .leaf .leaf) (.y 14 .leaf .leaf)))))) 0 0 3 1 1 0 (by decide +kernel)
 
 theorem c88 : Claim r p .inner 0 0 4 1 1 0 :=
-  done r p .inner (.x 9 (.y 22 .leaf .leaf) (.y 1 .leaf (.y 3 (.x 3 .leaf .leaf) (.y 2 (.x 2 .leaf .leaf) (.y 2 (.x 1 .leaf .leaf) (.y 14 .leaf .leaf)))))) 0 0 4 1 1 0 (by decide +kernel)
+  Fast.done certinner (.x 9 (.y 22 .leaf .leaf) (.y 1 .leaf (.y 3 (.x 3 .leaf .leaf) (.y 2 (.x 2 .leaf .leaf) (.y 2 (.x 1 .leaf .leaf) (.y 14 .leaf .leaf)))))) 0 0 4 1 1 0 (by decide +kernel)
 
 theorem c89 : Claim r p .inner 0 0 5 1 1 0 :=
-  done r p .inner (.x 9 (.y 22 .leaf .leaf) (.y 1 .leaf (.y 3 (.x 3 .leaf .leaf) (.y 2 (.x 2 .leaf .leaf) (.y 2 (.x 1 .leaf .leaf) (.y 14 .leaf .leaf)))))) 0 0 5 1 1 0 (by decide +kernel)
+  Fast.done certinner (.x 9 (.y 22 .leaf .leaf) (.y 1 .leaf (.y 3 (.x 3 .leaf .leaf) (.y 2 (.x 2 .leaf .leaf) (.y 2 (.x 1 .leaf .leaf) (.y 14 .leaf .leaf)))))) 0 0 5 1 1 0 (by decide +kernel)
 
 theorem c90 : Claim r p .inner 0 0 6 1 1 0 :=
-  done r p .inner (.x 9 (.y 22 .leaf .leaf) (.y 1 .leaf (.y 3 (.x 3 .leaf .leaf) (.y 2 (.x 2 .leaf .leaf) (.y 2 (.x 1 .leaf .leaf) (.y 14 .leaf .leaf)))))) 0 0 6 1 1 0 (by decide +kernel)
+  Fast.done certinner (.x 9 (.y 22 .leaf .leaf) (.y 1 .leaf (.y 3 (.x 3 .leaf .leaf) (.y 2 (.x 2 .leaf .leaf) (.y 2 (.x 1 .leaf .leaf) (.y 14 .leaf .leaf)))))) 0 0 6 1 1 0 (by decide +kernel)
 
 theorem c91 : Claim r p .inner 8 0 7 0 1 1 :=
-  done r p .inner (.y 22 .leaf .leaf) 8 0 7 0 1 1 (by decide +kernel)
+  Fast.done certinner (.y 22 .leaf .leaf) 8 0 7 0 1 1 (by decide +kernel)
 
 theorem c92 : Claim r p .inner 9 0 7 1 0 1 :=
-  done r p .inner .leaf 9 0 7 1 0 1 (by decide +kernel)
+  Fast.done certinner .leaf 9 0 7 1 0 1 (by decide +kernel)
 
 theorem c93 : Claim r p .inner 9 4 7 1 1 1 :=
-  done r p .inner (.y 2 (.x 2 .leaf .leaf) (.y 2 (.x 1 .leaf .leaf) (.y 14 .leaf .leaf))) 9 4 7 1 1 1 (by decide +kernel)
+  Fast.done certinner (.y 2 (.x 2 .leaf .leaf) (.y 2 (.x 1 .leaf .leaf) (.y 14 .leaf .leaf))) 9 4 7 1 1 1 (by decide +kernel)
 
 theorem c94 : Claim r p .inner 9 1 7 1 1 1 :=
-  chunkY 3 (.x 3 .leaf .leaf) (by decide +kernel) c93
+  Fast.chunkY certinner 3 (.x 3 .leaf .leaf) (by decide +kernel) c93
 
 theorem c95 : Claim r p .inner 9 0 7 1 1 1 :=
   joinY c92 c94
@@ -309,10 +384,10 @@ theorem c96 : Claim r p .inner 8 0 7 1 1 1 :=
   joinX c91 c95
 
 theorem c97 : Claim r p .inner 4 0 7 1 1 1 :=
-  chunkX 4 (.y 22 .leaf .leaf) (by decide +kernel) c96
+  Fast.chunkX certinner 4 (.y 22 .leaf .leaf) (by decide +kernel) c96
 
 theorem c98 : Claim r p .inner 0 0 7 1 1 1 :=
-  chunkX 4 (.y 22 .leaf .leaf) (by decide +kernel) c97
+  Fast.chunkX certinner 4 (.y 22 .leaf .leaf) (by decide +kernel) c97
 
 theorem c99 : Claim r p .inner 0 0 6 1 1 1 :=
   joinZ c90 c98
@@ -336,82 +411,82 @@ theorem c105 : Claim r p .inner 0 0 0 1 1 1 :=
   joinZ c84 c104
 
 theorem c106 : Claim r p .outer 0 0 0 0 0 1 :=
-  done r p .outer (.z 22 .leaf .leaf) 0 0 0 0 0 1 (by decide +kernel)
+  Fast.done certouter (.z 22 .leaf .leaf) 0 0 0 0 0 1 (by decide +kernel)
 
 theorem c107 : Claim r p .outer 0 1 0 0 1 1 :=
-  done r p .outer (.y 1 (.z 21 .leaf .leaf) (.y 1 (.z 20 .leaf .leaf) (.y 1 (.z 19 .leaf .leaf) (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf)))))))))))))) 0 1 0 0 1 1 (by decide +kernel)
+  Fast.done certouter (.y 1 (.z 21 .leaf .leaf) (.y 1 (.z 20 .leaf .leaf) (.y 1 (.z 19 .leaf .leaf) (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf)))))))))))))) 0 1 0 0 1 1 (by decide +kernel)
 
 theorem c108 : Claim r p .outer 0 0 0 0 1 1 :=
   joinY c106 c107
 
 theorem c109 : Claim r p .outer 1 0 0 0 1 1 :=
-  done r p .outer (.y 1 (.z 21 .leaf .leaf) (.y 1 (.z 20 .leaf .leaf) (.y 1 (.z 19 .leaf .leaf) (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf)))))))))))))) 1 0 0 0 1 1 (by decide +kernel)
+  Fast.done certouter (.y 1 (.z 21 .leaf .leaf) (.y 1 (.z 20 .leaf .leaf) (.y 1 (.z 19 .leaf .leaf) (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf)))))))))))))) 1 0 0 0 1 1 (by decide +kernel)
 
 theorem c110 : Claim r p .outer 2 0 0 0 1 1 :=
-  done r p .outer (.y 1 (.z 20 .leaf .leaf) (.y 1 (.z 19 .leaf .leaf) (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf))))))))))))) 2 0 0 0 1 1 (by decide +kernel)
+  Fast.done certouter (.y 1 (.z 20 .leaf .leaf) (.y 1 (.z 19 .leaf .leaf) (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf))))))))))))) 2 0 0 0 1 1 (by decide +kernel)
 
 theorem c111 : Claim r p .outer 3 0 0 0 1 1 :=
-  done r p .outer (.y 1 (.z 19 .leaf .leaf) (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf)))))))))))) 3 0 0 0 1 1 (by decide +kernel)
+  Fast.done certouter (.y 1 (.z 19 .leaf .leaf) (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 9 .leaf .leaf)))))))))))) 3 0 0 0 1 1 (by decide +kernel)
 
 theorem c112 : Claim r p .outer 4 0 0 0 1 1 :=
-  done r p .outer (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 1 (.y 1 .leaf .leaf) (.z 8 .leaf .leaf)))))))))))) 4 0 0 0 1 1 (by decide +kernel)
+  Fast.done certouter (.y 1 (.z 18 .leaf .leaf) (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 1 (.y 1 .leaf .leaf) (.z 8 .leaf .leaf)))))))))))) 4 0 0 0 1 1 (by decide +kernel)
 
 theorem c113 : Claim r p .outer 5 0 0 0 1 1 :=
-  done r p .outer (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 1 (.y 1 .leaf .leaf) (.z 7 .leaf .leaf)))))))))))) 5 0 0 0 1 1 (by decide +kernel)
+  Fast.done certouter (.y 1 (.z 17 .leaf .leaf) (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 1 (.y 1 .leaf .leaf) (.z 7 .leaf .leaf)))))))))))) 5 0 0 0 1 1 (by decide +kernel)
 
 theorem c114 : Claim r p .outer 6 0 0 0 1 1 :=
-  done r p .outer (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 1 (.y 3 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 1 (.y 1 .leaf .leaf) (.z 6 .leaf .leaf)))))))))))) 6 0 0 0 1 1 (by decide +kernel)
+  Fast.done certouter (.y 1 (.z 16 .leaf .leaf) (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 1 (.y 3 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 1 (.y 1 .leaf .leaf) (.z 6 .leaf .leaf)))))))))))) 6 0 0 0 1 1 (by decide +kernel)
 
 theorem c115 : Claim r p .outer 7 0 0 0 1 1 :=
-  done r p .outer (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 1 (.y 4 .leaf .leaf) (.z 1 (.y 3 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 1 (.y 1 .leaf .leaf) (.z 5 .leaf .leaf)))))))))))) 7 0 0 0 1 1 (by decide +kernel)
+  Fast.done certouter (.y 1 (.z 15 .leaf .leaf) (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 1 (.y 4 .leaf .leaf) (.z 1 (.y 3 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 1 (.y 1 .leaf .leaf) (.z 5 .leaf .leaf)))))))))))) 7 0 0 0 1 1 (by decide +kernel)
 
 theorem c116 : Claim r p .outer 8 0 0 0 1 1 :=
-  done r p .outer (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 1 (.y 5 .leaf .leaf) (.z 1 (.y 4 .leaf .leaf) (.z 1 (.y 3 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 5 .leaf .leaf))))))))))) 8 0 0 0 1 1 (by decide +kernel)
+  Fast.done certouter (.y 1 (.z 14 .leaf .leaf) (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 1 (.y 5 .leaf .leaf) (.z 1 (.y 4 .leaf .leaf) (.z 1 (.y 3 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 5 .leaf .leaf))))))))))) 8 0 0 0 1 1 (by decide +kernel)
 
 theorem c117 : Claim r p .outer 9 0 0 0 1 1 :=
-  done r p .outer (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 1 (.y 6 .leaf .leaf) (.z 1 (.y 5 .leaf .leaf) (.z 1 (.y 4 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 1 (.y 1 .leaf .leaf) (.z 4 .leaf .leaf))))))))))) 9 0 0 0 1 1 (by decide +kernel)
+  Fast.done certouter (.y 1 (.z 13 .leaf .leaf) (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 1 (.y 6 .leaf .leaf) (.z 1 (.y 5 .leaf .leaf) (.z 1 (.y 4 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 1 (.y 1 .leaf .leaf) (.z 4 .leaf .leaf))))))))))) 9 0 0 0 1 1 (by decide +kernel)
 
 theorem c118 : Claim r p .outer 10 0 0 0 1 1 :=
-  done r p .outer (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 1 (.y 7 .leaf .leaf) (.z 1 (.y 6 .leaf .leaf) (.z 1 (.y 5 .leaf .leaf) (.z 1 (.y 3 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 1 (.y 1 .leaf .leaf) (.z 3 .leaf .leaf))))))))))) 10 0 0 0 1 1 (by decide +kernel)
+  Fast.done certouter (.y 1 (.z 12 .leaf .leaf) (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 1 (.y 7 .leaf .leaf) (.z 1 (.y 6 .leaf .leaf) (.z 1 (.y 5 .leaf .leaf) (.z 1 (.y 3 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 1 (.y 1 .leaf .leaf) (.z 3 .leaf .leaf))))))))))) 10 0 0 0 1 1 (by decide +kernel)
 
 theorem c119 : Claim r p .outer 11 0 0 0 1 1 :=
-  done r p .outer (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 2 (.y 7 .leaf .leaf) (.z 1 (.y 5 .leaf .leaf) (.z 1 (.y 4 .leaf .leaf) (.z 1 (.y 3 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 3 .leaf .leaf))))))))) 11 0 0 0 1 1 (by decide +kernel)
+  Fast.done certouter (.y 1 (.z 11 .leaf .leaf) (.y 1 (.z 10 .leaf .leaf) (.y 9 (.z 9 .leaf .leaf) (.z 2 (.y 7 .leaf .leaf) (.z 1 (.y 5 .leaf .leaf) (.z 1 (.y 4 .leaf .leaf) (.z 1 (.y 3 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 3 .leaf .leaf))))))))) 11 0 0 0 1 1 (by decide +kernel)
 
 theorem c120 : Claim r p .outer 12 0 0 0 1 1 :=
-  done r p .outer (.y 1 (.z 10 .leaf .leaf) (.y 1 (.z 9 .leaf (.z 1 .leaf .leaf)) (.y 8 (.z 9 .leaf .leaf) (.z 1 (.y 8 .leaf .leaf) (.z 1 (.y 7 .leaf .leaf) (.z 1 (.y 6 .leaf .leaf) (.z 1 (.y 5 .leaf .leaf) (.z 1 (.y 4 .leaf .leaf) (.z 1 (.y 3 .leaf .leaf) (.z 1 (.y 1 .leaf .leaf) (.z 2 .leaf .leaf))))))))))) 12 0 0 0 1 1 (by decide +kernel)
+  Fast.done certouter (.y 1 (.z 10 .leaf .leaf) (.y 1 (.z 9 .leaf (.z 1 .leaf .leaf)) (.y 8 (.z 9 .leaf .leaf) (.z 1 (.y 8 .leaf .leaf) (.z 1 (.y 7 .leaf .leaf) (.z 1 (.y 6 .leaf .leaf) (.z 1 (.y 5 .leaf .leaf) (.z 1 (.y 4 .leaf .leaf) (.z 1 (.y 3 .leaf .leaf) (.z 1 (.y 1 .leaf .leaf) (.z 2 .leaf .leaf))))))))))) 12 0 0 0 1 1 (by decide +kernel)
 
 theorem c121 : Claim r p .outer 13 0 0 0 1 1 :=
-  done r p .outer (.y 1 (.z 9 .leaf .leaf) (.y 1 (.z 9 .leaf (.z 1 .leaf .leaf)) (.y 7 (.z 9 .leaf .leaf) (.z 1 (.y 9 .leaf .leaf) (.z 1 (.y 8 .leaf .leaf) (.z 1 (.y 7 .leaf .leaf) (.z 1 (.y 6 .leaf .leaf) (.z 1 (.y 5 .leaf .leaf) (.z 1 (.y 4 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 2 .leaf .leaf))))))))))) 13 0 0 0 1 1 (by decide +kernel)
+  Fast.done certouter (.y 1 (.z 9 .leaf .leaf) (.y 1 (.z 9 .leaf (.z 1 .leaf .leaf)) (.y 7 (.z 9 .leaf .leaf) (.z 1 (.y 9 .leaf .leaf) (.z 1 (.y 8 .leaf .leaf) (.z 1 (.y 7 .leaf .leaf) (.z 1 (.y 6 .leaf .leaf) (.z 1 (.y 5 .leaf .leaf) (.z 1 (.y 4 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 2 .leaf .leaf))))))))))) 13 0 0 0 1 1 (by decide +kernel)
 
 theorem c122 : Claim r p .outer 14 0 0 0 1 1 :=
-  done r p .outer (.y 1 (.z 9 .leaf .leaf) (.y 1 (.z 9 .leaf (.z 1 .leaf .leaf)) (.y 7 (.z 9 .leaf .leaf) (.z 1 (.y 9 .leaf .leaf) (.z 1 (.y 8 .leaf .leaf) (.z 1 (.y 7 .leaf .leaf) (.z 1 (.y 6 .leaf .leaf) (.z 1 (.y 5 .leaf .leaf) (.z 1 (.y 3 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 2 .leaf .leaf))))))))))) 14 0 0 0 1 1 (by decide +kernel)
+  Fast.done certouter (.y 1 (.z 9 .leaf .leaf) (.y 1 (.z 9 .leaf (.z 1 .leaf .leaf)) (.y 7 (.z 9 .leaf .leaf) (.z 1 (.y 9 .leaf .leaf) (.z 1 (.y 8 .leaf .leaf) (.z 1 (.y 7 .leaf .leaf) (.z 1 (.y 6 .leaf .leaf) (.z 1 (.y 5 .leaf .leaf) (.z 1 (.y 3 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 2 .leaf .leaf))))))))))) 14 0 0 0 1 1 (by decide +kernel)
 
 theorem c123 : Claim r p .outer 15 0 0 0 1 1 :=
-  done r p .outer (.y 1 (.z 9 .leaf .leaf) (.y 1 (.z 9 .leaf (.z 1 .leaf .leaf)) (.y 7 (.z 9 .leaf .leaf) (.z 1 (.y 9 .leaf .leaf) (.z 1 (.y 8 .leaf .leaf) (.z 1 (.y 7 .leaf .leaf) (.z 1 (.y 6 .leaf .leaf) (.z 1 (.y 5 .leaf .leaf) (.z 1 (.y 3 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 2 .leaf .leaf))))))))))) 15 0 0 0 1 1 (by decide +kernel)
+  Fast.done certouter (.y 1 (.z 9 .leaf .leaf) (.y 1 (.z 9 .leaf (.z 1 .leaf .leaf)) (.y 7 (.z 9 .leaf .leaf) (.z 1 (.y 9 .leaf .leaf) (.z 1 (.y 8 .leaf .leaf) (.z 1 (.y 7 .leaf .leaf) (.z 1 (.y 6 .leaf .leaf) (.z 1 (.y 5 .leaf .leaf) (.z 1 (.y 3 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 2 .leaf .leaf))))))))))) 15 0 0 0 1 1 (by decide +kernel)
 
 theorem c124 : Claim r p .outer 16 0 0 0 1 1 :=
-  done r p .outer (.y 1 (.z 9 .leaf .leaf) (.y 1 (.z 9 .leaf (.z 1 .leaf .leaf)) (.y 7 (.z 9 .leaf .leaf) (.z 1 (.y 9 .leaf .leaf) (.z 1 (.y 8 .leaf .leaf) (.z 1 (.y 7 .leaf .leaf) (.z 1 (.y 6 .leaf .leaf) (.z 1 (.y 4 .leaf .leaf) (.z 1 (.y 3 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 2 .leaf .leaf))))))))))) 16 0 0 0 1 1 (by decide +kernel)
+  Fast.done certouter (.y 1 (.z 9 .leaf .leaf) (.y 1 (.z 9 .leaf (.z 1 .leaf .leaf)) (.y 7 (.z 9 .leaf .leaf) (.z 1 (.y 9 .leaf .leaf) (.z 1 (.y 8 .leaf .leaf) (.z 1 (.y 7 .leaf .leaf) (.z 1 (.y 6 .leaf .leaf) (.z 1 (.y 4 .leaf .leaf) (.z 1 (.y 3 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 2 .leaf .leaf))))))))))) 16 0 0 0 1 1 (by decide +kernel)
 
 theorem c125 : Claim r p .outer 17 0 0 0 1 1 :=
-  done r p .outer (.y 1 (.z 9 .leaf .leaf) (.y 1 (.z 9 .leaf (.z 1 .leaf .leaf)) (.y 7 (.z 9 .leaf .leaf) (.z 1 (.y 9 .leaf .leaf) (.z 1 (.y 8 .leaf .leaf) (.z 1 (.y 7 .leaf .leaf) (.z 1 (.y 6 .leaf .leaf) (.z 1 (.y 4 .leaf .leaf) (.z 1 (.y 3 .leaf .leaf) (.z 1 (.y 1 .leaf .leaf) (.z 2 .leaf .leaf))))))))))) 17 0 0 0 1 1 (by decide +kernel)
+  Fast.done certouter (.y 1 (.z 9 .leaf .leaf) (.y 1 (.z 9 .leaf (.z 1 .leaf .leaf)) (.y 7 (.z 9 .leaf .leaf) (.z 1 (.y 9 .leaf .leaf) (.z 1 (.y 8 .leaf .leaf) (.z 1 (.y 7 .leaf .leaf) (.z 1 (.y 6 .leaf .leaf) (.z 1 (.y 4 .leaf .leaf) (.z 1 (.y 3 .leaf .leaf) (.z 1 (.y 1 .leaf .leaf) (.z 2 .leaf .leaf))))))))))) 17 0 0 0 1 1 (by decide +kernel)
 
 theorem c126 : Claim r p .outer 20 0 0 0 1 1 :=
-  done r p .outer (.y 1 (.z 9 .leaf .leaf) (.y 1 (.z 9 .leaf (.z 1 .leaf .leaf)) (.y 7 (.z 9 .leaf .leaf) (.z 1 (.y 8 .leaf .leaf) (.z 1 (.y 7 .leaf .leaf) (.z 1 (.y 6 .leaf .leaf) (.z 1 (.y 5 .leaf .leaf) (.z 1 (.y 4 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 1 (.y 1 .leaf .leaf) (.z 2 .leaf .leaf))))))))))) 20 0 0 0 1 1 (by decide +kernel)
+  Fast.done certouter (.y 1 (.z 9 .leaf .leaf) (.y 1 (.z 9 .leaf (.z 1 .leaf .leaf)) (.y 7 (.z 9 .leaf .leaf) (.z 1 (.y 8 .leaf .leaf) (.z 1 (.y 7 .leaf .leaf) (.z 1 (.y 6 .leaf .leaf) (.z 1 (.y 5 .leaf .leaf) (.z 1 (.y 4 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 1 (.y 1 .leaf .leaf) (.z 2 .leaf .leaf))))))))))) 20 0 0 0 1 1 (by decide +kernel)
 
 theorem c127 : Claim r p .outer 21 0 0 0 1 1 :=
-  done r p .outer (.y 1 (.z 9 .leaf .leaf) (.y 1 (.z 9 .leaf (.z 1 .leaf .leaf)) (.y 7 (.z 9 .leaf .leaf) (.z 1 (.y 8 .leaf .leaf) (.z 1 (.y 7 .leaf .leaf) (.z 1 (.y 6 .leaf .leaf) (.z 1 (.y 5 .leaf .leaf) (.z 1 (.y 4 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 3 .leaf .leaf)))))))))) 21 0 0 0 1 1 (by decide +kernel)
+  Fast.done certouter (.y 1 (.z 9 .leaf .leaf) (.y 1 (.z 9 .leaf (.z 1 .leaf .leaf)) (.y 7 (.z 9 .leaf .leaf) (.z 1 (.y 8 .leaf .leaf) (.z 1 (.y 7 .leaf .leaf) (.z 1 (.y 6 .leaf .leaf) (.z 1 (.y 5 .leaf .leaf) (.z 1 (.y 4 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 3 .leaf .leaf)))))))))) 21 0 0 0 1 1 (by decide +kernel)
 
 theorem c128 : Claim r p .outer 22 0 0 1 0 1 :=
-  done r p .outer (.z 9 .leaf .leaf) 22 0 0 1 0 1 (by decide +kernel)
+  Fast.done certouter (.z 9 .leaf .leaf) 22 0 0 1 0 1 (by decide +kernel)
 
 theorem c129 : Claim r p .outer 22 1 0 1 0 1 :=
-  done r p .outer (.z 9 .leaf (.z 1 .leaf .leaf)) 22 1 0 1 0 1 (by decide +kernel)
+  Fast.done certouter (.z 9 .leaf (.z 1 .leaf .leaf)) 22 1 0 1 0 1 (by decide +kernel)
 
 theorem c130 : Claim r p .outer 22 9 0 1 1 1 :=
-  done r p .outer (.z 1 (.y 7 .leaf .leaf) (.z 2 (.y 6 .leaf .leaf) (.z 1 (.y 4 .leaf .leaf) (.z 1 (.y 3 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 3 .leaf .leaf)))))) 22 9 0 1 1 1 (by decide +kernel)
+  Fast.done certouter (.z 1 (.y 7 .leaf .leaf) (.z 2 (.y 6 .leaf .leaf) (.z 1 (.y 4 .leaf .leaf) (.z 1 (.y 3 .leaf .leaf) (.z 1 (.y 2 .leaf .leaf) (.z 3 .leaf .leaf)))))) 22 9 0 1 1 1 (by decide +kernel)
 
 theorem c131 : Claim r p .outer 22 2 0 1 1 1 :=
-  chunkY 7 (.z 9 .leaf .leaf) (by decide +kernel) c130
+  Fast.chunkY certouter 7 (.z 9 .leaf .leaf) (by decide +kernel) c130
 
 theorem c132 : Claim r p .outer 22 1 0 1 1 1 :=
   joinY c129 c131
@@ -426,7 +501,7 @@ theorem c135 : Claim r p .outer 20 0 0 1 1 1 :=
   joinX c126 c134
 
 theorem c136 : Claim r p .outer 18 0 0 1 1 1 :=
-  chunkX 2 (.y 1 (.z 9 .leaf .leaf) (.y 1 (.z 9 .leaf (.z 1 .leaf .leaf)) (.y 7 (.z 9 .leaf .leaf) (.z 1 (.y 8 .leaf .leaf) (.z 1 (.y 7 .leaf .leaf) (.z 1 (.y 6 .leaf .leaf) (.z 1 (.y 5 .leaf .leaf) (.z 1 (.y 4 .leaf .leaf) (.z 1 (.y 3 .leaf .leaf) (.z 1 (.y 1 .leaf .leaf) (.z 2 .leaf .leaf))))))))))) (by decide +kernel) c135
+  Fast.chunkX certouter 2 (.y 1 (.z 9 .leaf .leaf) (.y 1 (.z 9 .leaf (.z 1 .leaf .leaf)) (.y 7 (.z 9 .leaf .leaf) (.z 1 (.y 8 .leaf .leaf) (.z 1 (.y 7 .leaf .leaf) (.z 1 (.y 6 .leaf .leaf) (.z 1 (.y 5 .leaf .leaf) (.z 1 (.y 4 .leaf .leaf) (.z 1 (.y 3 .leaf .leaf) (.z 1 (.y 1 .leaf .leaf) (.z 2 .leaf .leaf))))))))))) (by decide +kernel) c135
 
 theorem c137 : Claim r p .outer 17 0 0 1 1 1 :=
   joinX c125 c136
@@ -483,28 +558,28 @@ theorem c154 : Claim r p .outer 0 0 0 1 1 1 :=
   joinX c108 c153
 
 theorem c155 : Claim r p .reverse 0 0 0 0 1 0 :=
-  done r p .reverse (.y 22 .leaf .leaf) 0 0 0 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 22 .leaf .leaf) 0 0 0 0 1 0 (by decide +kernel)
 
 theorem c156 : Claim r p .reverse 1 0 0 0 1 0 :=
-  done r p .reverse (.y 21 .leaf .leaf) 1 0 0 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 21 .leaf .leaf) 1 0 0 0 1 0 (by decide +kernel)
 
 theorem c157 : Claim r p .reverse 2 0 0 0 1 0 :=
-  done r p .reverse (.y 20 .leaf .leaf) 2 0 0 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 20 .leaf .leaf) 2 0 0 0 1 0 (by decide +kernel)
 
 theorem c158 : Claim r p .reverse 3 0 0 0 1 0 :=
-  done r p .reverse (.y 19 .leaf .leaf) 3 0 0 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 19 .leaf .leaf) 3 0 0 0 1 0 (by decide +kernel)
 
 theorem c159 : Claim r p .reverse 4 0 0 0 1 0 :=
-  done r p .reverse (.y 18 .leaf (.y 1 .leaf .leaf)) 4 0 0 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 18 .leaf (.y 1 .leaf .leaf)) 4 0 0 0 1 0 (by decide +kernel)
 
 theorem c160 : Claim r p .reverse 5 0 0 0 1 0 :=
-  done r p .reverse (.y 17 .leaf (.y 2 .leaf .leaf)) 5 0 0 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 17 .leaf (.y 2 .leaf .leaf)) 5 0 0 0 1 0 (by decide +kernel)
 
 theorem c161 : Claim r p .reverse 6 0 0 0 1 0 :=
-  done r p .reverse (.y 16 .leaf (.y 3 .leaf .leaf)) 6 0 0 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 16 .leaf (.y 3 .leaf .leaf)) 6 0 0 0 1 0 (by decide +kernel)
 
 theorem c162 : Claim r p .reverse 7 0 0 1 1 0 :=
-  done r p .reverse (.x 1 (.y 15 .leaf (.y 4 .leaf .leaf)) (.x 1 (.y 14 .leaf (.y 5 .leaf .leaf)) (.x 1 (.y 13 .leaf (.y 6 .leaf .leaf)) (.x 1 (.y 12 .leaf (.y 7 .leaf .leaf)) (.x 1 (.y 11 .leaf (.y 7 .leaf .leaf)) (.x 1 (.y 10 .leaf (.y 8 .leaf .leaf)) (.x 5 (.y 9 .leaf (.y 9 .leaf .leaf)) (.x 4 (.y 9 .leaf (.y 8 .leaf .leaf)) (.y 9 .leaf (.y 7 .leaf .leaf)))))))))) 7 0 0 1 1 0 (by decide +kernel)
+  Fast.done certreverse (.x 1 (.y 15 .leaf (.y 4 .leaf .leaf)) (.x 1 (.y 14 .leaf (.y 5 .leaf .leaf)) (.x 1 (.y 13 .leaf (.y 6 .leaf .leaf)) (.x 1 (.y 12 .leaf (.y 7 .leaf .leaf)) (.x 1 (.y 11 .leaf (.y 7 .leaf .leaf)) (.x 1 (.y 10 .leaf (.y 8 .leaf .leaf)) (.x 5 (.y 9 .leaf (.y 9 .leaf .leaf)) (.x 4 (.y 9 .leaf (.y 8 .leaf .leaf)) (.y 9 .leaf (.y 7 .leaf .leaf)))))))))) 7 0 0 1 1 0 (by decide +kernel)
 
 theorem c163 : Claim r p .reverse 6 0 0 1 1 0 :=
   joinX c161 c162
@@ -528,28 +603,28 @@ theorem c169 : Claim r p .reverse 0 0 0 1 1 0 :=
   joinX c155 c168
 
 theorem c170 : Claim r p .reverse 0 0 1 0 1 0 :=
-  done r p .reverse (.y 22 .leaf .leaf) 0 0 1 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 22 .leaf .leaf) 0 0 1 0 1 0 (by decide +kernel)
 
 theorem c171 : Claim r p .reverse 1 0 1 0 1 0 :=
-  done r p .reverse (.y 21 .leaf .leaf) 1 0 1 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 21 .leaf .leaf) 1 0 1 0 1 0 (by decide +kernel)
 
 theorem c172 : Claim r p .reverse 2 0 1 0 1 0 :=
-  done r p .reverse (.y 20 .leaf .leaf) 2 0 1 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 20 .leaf .leaf) 2 0 1 0 1 0 (by decide +kernel)
 
 theorem c173 : Claim r p .reverse 3 0 1 0 1 0 :=
-  done r p .reverse (.y 19 .leaf .leaf) 3 0 1 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 19 .leaf .leaf) 3 0 1 0 1 0 (by decide +kernel)
 
 theorem c174 : Claim r p .reverse 4 0 1 0 1 0 :=
-  done r p .reverse (.y 18 .leaf (.y 1 .leaf .leaf)) 4 0 1 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 18 .leaf (.y 1 .leaf .leaf)) 4 0 1 0 1 0 (by decide +kernel)
 
 theorem c175 : Claim r p .reverse 5 0 1 0 1 0 :=
-  done r p .reverse (.y 17 .leaf (.y 2 .leaf .leaf)) 5 0 1 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 17 .leaf (.y 2 .leaf .leaf)) 5 0 1 0 1 0 (by decide +kernel)
 
 theorem c176 : Claim r p .reverse 6 0 1 0 1 0 :=
-  done r p .reverse (.y 16 .leaf (.y 3 .leaf .leaf)) 6 0 1 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 16 .leaf (.y 3 .leaf .leaf)) 6 0 1 0 1 0 (by decide +kernel)
 
 theorem c177 : Claim r p .reverse 7 0 1 1 1 0 :=
-  done r p .reverse (.x 1 (.y 15 .leaf (.y 4 .leaf .leaf)) (.x 1 (.y 14 .leaf (.y 5 .leaf .leaf)) (.x 1 (.y 13 .leaf (.y 6 .leaf .leaf)) (.x 1 (.y 12 .leaf (.y 6 .leaf .leaf)) (.x 1 (.y 11 .leaf (.y 7 .leaf .leaf)) (.x 1 (.y 10 .leaf (.y 8 .leaf .leaf)) (.x 4 (.y 9 .leaf (.y 9 .leaf .leaf)) (.x 4 (.y 9 .leaf (.y 8 .leaf .leaf)) (.x 1 (.y 9 .leaf (.y 7 .leaf .leaf)) (.y 9 .leaf (.y 7 .leaf .leaf))))))))))) 7 0 1 1 1 0 (by decide +kernel)
+  Fast.done certreverse (.x 1 (.y 15 .leaf (.y 4 .leaf .leaf)) (.x 1 (.y 14 .leaf (.y 5 .leaf .leaf)) (.x 1 (.y 13 .leaf (.y 6 .leaf .leaf)) (.x 1 (.y 12 .leaf (.y 6 .leaf .leaf)) (.x 1 (.y 11 .leaf (.y 7 .leaf .leaf)) (.x 1 (.y 10 .leaf (.y 8 .leaf .leaf)) (.x 4 (.y 9 .leaf (.y 9 .leaf .leaf)) (.x 4 (.y 9 .leaf (.y 8 .leaf .leaf)) (.x 1 (.y 9 .leaf (.y 7 .leaf .leaf)) (.y 9 .leaf (.y 7 .leaf .leaf))))))))))) 7 0 1 1 1 0 (by decide +kernel)
 
 theorem c178 : Claim r p .reverse 6 0 1 1 1 0 :=
   joinX c176 c177
@@ -573,28 +648,28 @@ theorem c184 : Claim r p .reverse 0 0 1 1 1 0 :=
   joinX c170 c183
 
 theorem c185 : Claim r p .reverse 0 0 2 0 1 0 :=
-  done r p .reverse (.y 22 .leaf .leaf) 0 0 2 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 22 .leaf .leaf) 0 0 2 0 1 0 (by decide +kernel)
 
 theorem c186 : Claim r p .reverse 1 0 2 0 1 0 :=
-  done r p .reverse (.y 21 .leaf .leaf) 1 0 2 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 21 .leaf .leaf) 1 0 2 0 1 0 (by decide +kernel)
 
 theorem c187 : Claim r p .reverse 2 0 2 0 1 0 :=
-  done r p .reverse (.y 20 .leaf .leaf) 2 0 2 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 20 .leaf .leaf) 2 0 2 0 1 0 (by decide +kernel)
 
 theorem c188 : Claim r p .reverse 3 0 2 0 1 0 :=
-  done r p .reverse (.y 19 .leaf .leaf) 3 0 2 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 19 .leaf .leaf) 3 0 2 0 1 0 (by decide +kernel)
 
 theorem c189 : Claim r p .reverse 4 0 2 0 1 0 :=
-  done r p .reverse (.y 18 .leaf (.y 1 .leaf .leaf)) 4 0 2 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 18 .leaf (.y 1 .leaf .leaf)) 4 0 2 0 1 0 (by decide +kernel)
 
 theorem c190 : Claim r p .reverse 5 0 2 0 1 0 :=
-  done r p .reverse (.y 17 .leaf (.y 2 .leaf .leaf)) 5 0 2 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 17 .leaf (.y 2 .leaf .leaf)) 5 0 2 0 1 0 (by decide +kernel)
 
 theorem c191 : Claim r p .reverse 6 0 2 0 1 0 :=
-  done r p .reverse (.y 16 .leaf (.y 3 .leaf .leaf)) 6 0 2 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 16 .leaf (.y 3 .leaf .leaf)) 6 0 2 0 1 0 (by decide +kernel)
 
 theorem c192 : Claim r p .reverse 7 0 2 1 1 0 :=
-  done r p .reverse (.x 1 (.y 15 .leaf (.y 4 .leaf .leaf)) (.x 1 (.y 14 .leaf (.y 5 .leaf .leaf)) (.x 1 (.y 13 .leaf (.y 5 .leaf .leaf)) (.x 1 (.y 12 .leaf (.y 6 .leaf .leaf)) (.x 1 (.y 11 .leaf (.y 7 .leaf .leaf)) (.x 1 (.y 10 .leaf (.y 8 .leaf .leaf)) (.x 3 (.y 9 .leaf (.y 9 .leaf .leaf)) (.x 4 (.y 9 .leaf (.y 8 .leaf .leaf)) (.x 2 (.y 9 .leaf (.y 7 .leaf .leaf)) (.y 9 .leaf (.y 7 .leaf .leaf))))))))))) 7 0 2 1 1 0 (by decide +kernel)
+  Fast.done certreverse (.x 1 (.y 15 .leaf (.y 4 .leaf .leaf)) (.x 1 (.y 14 .leaf (.y 5 .leaf .leaf)) (.x 1 (.y 13 .leaf (.y 5 .leaf .leaf)) (.x 1 (.y 12 .leaf (.y 6 .leaf .leaf)) (.x 1 (.y 11 .leaf (.y 7 .leaf .leaf)) (.x 1 (.y 10 .leaf (.y 8 .leaf .leaf)) (.x 3 (.y 9 .leaf (.y 9 .leaf .leaf)) (.x 4 (.y 9 .leaf (.y 8 .leaf .leaf)) (.x 2 (.y 9 .leaf (.y 7 .leaf .leaf)) (.y 9 .leaf (.y 7 .leaf .leaf))))))))))) 7 0 2 1 1 0 (by decide +kernel)
 
 theorem c193 : Claim r p .reverse 6 0 2 1 1 0 :=
   joinX c191 c192
@@ -618,28 +693,28 @@ theorem c199 : Claim r p .reverse 0 0 2 1 1 0 :=
   joinX c185 c198
 
 theorem c200 : Claim r p .reverse 0 0 3 0 1 0 :=
-  done r p .reverse (.y 22 .leaf .leaf) 0 0 3 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 22 .leaf .leaf) 0 0 3 0 1 0 (by decide +kernel)
 
 theorem c201 : Claim r p .reverse 1 0 3 0 1 0 :=
-  done r p .reverse (.y 21 .leaf .leaf) 1 0 3 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 21 .leaf .leaf) 1 0 3 0 1 0 (by decide +kernel)
 
 theorem c202 : Claim r p .reverse 2 0 3 0 1 0 :=
-  done r p .reverse (.y 20 .leaf .leaf) 2 0 3 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 20 .leaf .leaf) 2 0 3 0 1 0 (by decide +kernel)
 
 theorem c203 : Claim r p .reverse 3 0 3 0 1 0 :=
-  done r p .reverse (.y 19 .leaf .leaf) 3 0 3 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 19 .leaf .leaf) 3 0 3 0 1 0 (by decide +kernel)
 
 theorem c204 : Claim r p .reverse 4 0 3 0 1 0 :=
-  done r p .reverse (.y 18 .leaf (.y 1 .leaf .leaf)) 4 0 3 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 18 .leaf (.y 1 .leaf .leaf)) 4 0 3 0 1 0 (by decide +kernel)
 
 theorem c205 : Claim r p .reverse 5 0 3 0 1 0 :=
-  done r p .reverse (.y 17 .leaf (.y 2 .leaf .leaf)) 5 0 3 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 17 .leaf (.y 2 .leaf .leaf)) 5 0 3 0 1 0 (by decide +kernel)
 
 theorem c206 : Claim r p .reverse 6 0 3 0 1 0 :=
-  done r p .reverse (.y 16 .leaf (.y 3 .leaf .leaf)) 6 0 3 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 16 .leaf (.y 3 .leaf .leaf)) 6 0 3 0 1 0 (by decide +kernel)
 
 theorem c207 : Claim r p .reverse 7 0 3 1 1 0 :=
-  done r p .reverse (.x 1 (.y 15 .leaf (.y 4 .leaf .leaf)) (.x 1 (.y 14 .leaf (.y 4 .leaf .leaf)) (.x 1 (.y 13 .leaf (.y 5 .leaf .leaf)) (.x 1 (.y 12 .leaf (.y 6 .leaf .leaf)) (.x 1 (.y 11 .leaf (.y 7 .leaf .leaf)) (.x 1 (.y 10 .leaf (.y 8 .leaf .leaf)) (.x 2 (.y 9 .leaf (.y 9 .leaf .leaf)) (.x 4 (.y 9 .leaf (.y 8 .leaf .leaf)) (.x 3 (.y 9 .leaf (.y 7 .leaf .leaf)) (.y 9 .leaf (.y 6 .leaf .leaf))))))))))) 7 0 3 1 1 0 (by decide +kernel)
+  Fast.done certreverse (.x 1 (.y 15 .leaf (.y 4 .leaf .leaf)) (.x 1 (.y 14 .leaf (.y 4 .leaf .leaf)) (.x 1 (.y 13 .leaf (.y 5 .leaf .leaf)) (.x 1 (.y 12 .leaf (.y 6 .leaf .leaf)) (.x 1 (.y 11 .leaf (.y 7 .leaf .leaf)) (.x 1 (.y 10 .leaf (.y 8 .leaf .leaf)) (.x 2 (.y 9 .leaf (.y 9 .leaf .leaf)) (.x 4 (.y 9 .leaf (.y 8 .leaf .leaf)) (.x 3 (.y 9 .leaf (.y 7 .leaf .leaf)) (.y 9 .leaf (.y 6 .leaf .leaf))))))))))) 7 0 3 1 1 0 (by decide +kernel)
 
 theorem c208 : Claim r p .reverse 6 0 3 1 1 0 :=
   joinX c206 c207
@@ -663,25 +738,25 @@ theorem c214 : Claim r p .reverse 0 0 3 1 1 0 :=
   joinX c200 c213
 
 theorem c215 : Claim r p .reverse 0 0 4 0 1 0 :=
-  done r p .reverse (.y 22 .leaf .leaf) 0 0 4 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 22 .leaf .leaf) 0 0 4 0 1 0 (by decide +kernel)
 
 theorem c216 : Claim r p .reverse 1 0 4 0 1 0 :=
-  done r p .reverse (.y 21 .leaf .leaf) 1 0 4 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 21 .leaf .leaf) 1 0 4 0 1 0 (by decide +kernel)
 
 theorem c217 : Claim r p .reverse 2 0 4 0 1 0 :=
-  done r p .reverse (.y 20 .leaf .leaf) 2 0 4 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 20 .leaf .leaf) 2 0 4 0 1 0 (by decide +kernel)
 
 theorem c218 : Claim r p .reverse 3 0 4 0 1 0 :=
-  done r p .reverse (.y 19 .leaf .leaf) 3 0 4 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 19 .leaf .leaf) 3 0 4 0 1 0 (by decide +kernel)
 
 theorem c219 : Claim r p .reverse 4 0 4 0 1 0 :=
-  done r p .reverse (.y 18 .leaf (.y 1 .leaf .leaf)) 4 0 4 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 18 .leaf (.y 1 .leaf .leaf)) 4 0 4 0 1 0 (by decide +kernel)
 
 theorem c220 : Claim r p .reverse 5 0 4 0 1 0 :=
-  done r p .reverse (.y 17 .leaf (.y 2 .leaf .leaf)) 5 0 4 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 17 .leaf (.y 2 .leaf .leaf)) 5 0 4 0 1 0 (by decide +kernel)
 
 theorem c221 : Claim r p .reverse 6 0 4 1 1 0 :=
-  done r p .reverse (.x 1 (.y 16 .leaf (.y 3 .leaf .leaf)) (.x 1 (.y 15 .leaf (.y 3 .leaf .leaf)) (.x 1 (.y 14 .leaf (.y 4 .leaf .leaf)) (.x 1 (.y 13 .leaf (.y 5 .leaf .leaf)) (.x 1 (.y 12 .leaf (.y 6 .leaf .leaf)) (.x 1 (.y 11 .leaf (.y 7 .leaf .leaf)) (.x 1 (.y 10 .leaf (.y 8 .leaf .leaf)) (.x 1 (.y 9 .leaf (.y 9 .leaf .leaf)) (.x 4 (.y 9 .leaf (.y 8 .leaf .leaf)) (.x 3 (.y 9 .leaf (.y 7 .leaf .leaf)) (.x 1 (.y 9 .leaf (.y 6 .leaf .leaf)) (.y 9 .leaf (.y 5 .leaf .leaf))))))))))))) 6 0 4 1 1 0 (by decide +kernel)
+  Fast.done certreverse (.x 1 (.y 16 .leaf (.y 3 .leaf .leaf)) (.x 1 (.y 15 .leaf (.y 3 .leaf .leaf)) (.x 1 (.y 14 .leaf (.y 4 .leaf .leaf)) (.x 1 (.y 13 .leaf (.y 5 .leaf .leaf)) (.x 1 (.y 12 .leaf (.y 6 .leaf .leaf)) (.x 1 (.y 11 .leaf (.y 7 .leaf .leaf)) (.x 1 (.y 10 .leaf (.y 8 .leaf .leaf)) (.x 1 (.y 9 .leaf (.y 9 .leaf .leaf)) (.x 4 (.y 9 .leaf (.y 8 .leaf .leaf)) (.x 3 (.y 9 .leaf (.y 7 .leaf .leaf)) (.x 1 (.y 9 .leaf (.y 6 .leaf .leaf)) (.y 9 .leaf (.y 5 .leaf .leaf))))))))))))) 6 0 4 1 1 0 (by decide +kernel)
 
 theorem c222 : Claim r p .reverse 5 0 4 1 1 0 :=
   joinX c220 c221
@@ -702,25 +777,25 @@ theorem c227 : Claim r p .reverse 0 0 4 1 1 0 :=
   joinX c215 c226
 
 theorem c228 : Claim r p .reverse 0 0 5 0 1 0 :=
-  done r p .reverse (.y 22 .leaf .leaf) 0 0 5 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 22 .leaf .leaf) 0 0 5 0 1 0 (by decide +kernel)
 
 theorem c229 : Claim r p .reverse 1 0 5 0 1 0 :=
-  done r p .reverse (.y 21 .leaf .leaf) 1 0 5 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 21 .leaf .leaf) 1 0 5 0 1 0 (by decide +kernel)
 
 theorem c230 : Claim r p .reverse 2 0 5 0 1 0 :=
-  done r p .reverse (.y 20 .leaf .leaf) 2 0 5 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 20 .leaf .leaf) 2 0 5 0 1 0 (by decide +kernel)
 
 theorem c231 : Claim r p .reverse 3 0 5 0 1 0 :=
-  done r p .reverse (.y 19 .leaf .leaf) 3 0 5 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 19 .leaf .leaf) 3 0 5 0 1 0 (by decide +kernel)
 
 theorem c232 : Claim r p .reverse 4 0 5 0 1 0 :=
-  done r p .reverse (.y 18 .leaf (.y 1 .leaf .leaf)) 4 0 5 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 18 .leaf (.y 1 .leaf .leaf)) 4 0 5 0 1 0 (by decide +kernel)
 
 theorem c233 : Claim r p .reverse 5 0 5 0 1 0 :=
-  done r p .reverse (.y 17 .leaf (.y 2 .leaf .leaf)) 5 0 5 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 17 .leaf (.y 2 .leaf .leaf)) 5 0 5 0 1 0 (by decide +kernel)
 
 theorem c234 : Claim r p .reverse 6 0 5 1 1 0 :=
-  done r p .reverse (.x 1 (.y 16 .leaf (.y 2 .leaf .leaf)) (.x 1 (.y 15 .leaf (.y 3 .leaf .leaf)) (.x 1 (.y 14 .leaf (.y 4 .leaf .leaf)) (.x 1 (.y 13 .leaf (.y 5 .leaf .leaf)) (.x 1 (.y 12 .leaf (.y 6 .leaf .leaf)) (.x 1 (.y 11 .leaf (.y 7 .leaf .leaf)) (.x 1 (.y 10 .leaf (.y 8 .leaf .leaf)) (.x 4 (.y 9 .leaf (.y 8 .leaf .leaf)) (.x 3 (.y 9 .leaf (.y 7 .leaf .leaf)) (.x 1 (.y 9 .leaf (.y 6 .leaf .leaf)) (.x 1 (.y 9 .leaf (.y 5 .leaf .leaf)) (.y 9 .leaf (.y 3 .leaf .leaf))))))))))))) 6 0 5 1 1 0 (by decide +kernel)
+  Fast.done certreverse (.x 1 (.y 16 .leaf (.y 2 .leaf .leaf)) (.x 1 (.y 15 .leaf (.y 3 .leaf .leaf)) (.x 1 (.y 14 .leaf (.y 4 .leaf .leaf)) (.x 1 (.y 13 .leaf (.y 5 .leaf .leaf)) (.x 1 (.y 12 .leaf (.y 6 .leaf .leaf)) (.x 1 (.y 11 .leaf (.y 7 .leaf .leaf)) (.x 1 (.y 10 .leaf (.y 8 .leaf .leaf)) (.x 4 (.y 9 .leaf (.y 8 .leaf .leaf)) (.x 3 (.y 9 .leaf (.y 7 .leaf .leaf)) (.x 1 (.y 9 .leaf (.y 6 .leaf .leaf)) (.x 1 (.y 9 .leaf (.y 5 .leaf .leaf)) (.y 9 .leaf (.y 3 .leaf .leaf))))))))))))) 6 0 5 1 1 0 (by decide +kernel)
 
 theorem c235 : Claim r p .reverse 5 0 5 1 1 0 :=
   joinX c233 c234
@@ -741,22 +816,22 @@ theorem c240 : Claim r p .reverse 0 0 5 1 1 0 :=
   joinX c228 c239
 
 theorem c241 : Claim r p .reverse 0 0 6 0 1 0 :=
-  done r p .reverse (.y 22 .leaf .leaf) 0 0 6 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 22 .leaf .leaf) 0 0 6 0 1 0 (by decide +kernel)
 
 theorem c242 : Claim r p .reverse 1 0 6 0 1 0 :=
-  done r p .reverse (.y 21 .leaf .leaf) 1 0 6 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 21 .leaf .leaf) 1 0 6 0 1 0 (by decide +kernel)
 
 theorem c243 : Claim r p .reverse 2 0 6 0 1 0 :=
-  done r p .reverse (.y 20 .leaf .leaf) 2 0 6 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 20 .leaf .leaf) 2 0 6 0 1 0 (by decide +kernel)
 
 theorem c244 : Claim r p .reverse 3 0 6 0 1 0 :=
-  done r p .reverse (.y 19 .leaf .leaf) 3 0 6 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 19 .leaf .leaf) 3 0 6 0 1 0 (by decide +kernel)
 
 theorem c245 : Claim r p .reverse 4 0 6 0 1 0 :=
-  done r p .reverse (.y 18 .leaf (.y 1 .leaf .leaf)) 4 0 6 0 1 0 (by decide +kernel)
+  Fast.done certreverse (.y 18 .leaf (.y 1 .leaf .leaf)) 4 0 6 0 1 0 (by decide +kernel)
 
 theorem c246 : Claim r p .reverse 5 0 6 1 1 0 :=
-  done r p .reverse (.x 1 (.y 17 .leaf (.y 1 .leaf .leaf)) (.x 1 (.y 16 .leaf (.y 2 .leaf .leaf)) (.x 1 (.y 15 .leaf (.y 3 .leaf .leaf)) (.x 1 (.y 14 .leaf (.y 4 .leaf .leaf)) (.x 1 (.y 13 .leaf (.y 5 .leaf .leaf)) (.x 1 (.y 12 .leaf (.y 6 .leaf .leaf)) (.x 1 (.y 11 .leaf (.y 7 .leaf .leaf)) (.x 1 (.y 10 .leaf (.y 7 .leaf .leaf)) (.x 3 (.y 9 .leaf (.y 8 .leaf .leaf)) (.x 3 (.y 9 .leaf (.y 7 .leaf .leaf)) (.x 1 (.y 9 .leaf (.y 6 .leaf .leaf)) (.x 1 (.y 9 .leaf (.y 5 .leaf .leaf)) (.x 1 (.y 9 .leaf (.y 3 .leaf .leaf)) (.y 9 .leaf (.y 3 .leaf .leaf))))))))))))))) 5 0 6 1 1 0 (by decide +kernel)
+  Fast.done certreverse (.x 1 (.y 17 .leaf (.y 1 .leaf .leaf)) (.x 1 (.y 16 .leaf (.y 2 .leaf .leaf)) (.x 1 (.y 15 .leaf (.y 3 .leaf .leaf)) (.x 1 (.y 14 .leaf (.y 4 .leaf .leaf)) (.x 1 (.y 13 .leaf (.y 5 .leaf .leaf)) (.x 1 (.y 12 .leaf (.y 6 .leaf .leaf)) (.x 1 (.y 11 .leaf (.y 7 .leaf .leaf)) (.x 1 (.y 10 .leaf (.y 7 .leaf .leaf)) (.x 3 (.y 9 .leaf (.y 8 .leaf .leaf)) (.x 3 (.y 9 .leaf (.y 7 .leaf .leaf)) (.x 1 (.y 9 .leaf (.y 6 .leaf .leaf)) (.x 1 (.y 9 .leaf (.y 5 .leaf .leaf)) (.x 1 (.y 9 .leaf (.y 3 .leaf .leaf)) (.y 9 .leaf (.y 3 .leaf .leaf))))))))))))))) 5 0 6 1 1 0 (by decide +kernel)
 
 theorem c247 : Claim r p .reverse 4 0 6 1 1 0 :=
   joinX c245 c246
@@ -774,52 +849,52 @@ theorem c251 : Claim r p .reverse 0 0 6 1 1 0 :=
   joinX c241 c250
 
 theorem c252 : Claim r p .reverse 0 0 7 0 1 1 :=
-  done r p .reverse (.y 22 .leaf .leaf) 0 0 7 0 1 1 (by decide +kernel)
+  Fast.done certreverse (.y 22 .leaf .leaf) 0 0 7 0 1 1 (by decide +kernel)
 
 theorem c253 : Claim r p .reverse 1 0 7 0 1 1 :=
-  done r p .reverse (.y 21 .leaf .leaf) 1 0 7 0 1 1 (by decide +kernel)
+  Fast.done certreverse (.y 21 .leaf .leaf) 1 0 7 0 1 1 (by decide +kernel)
 
 theorem c254 : Claim r p .reverse 2 0 7 0 1 1 :=
-  done r p .reverse (.y 20 .leaf .leaf) 2 0 7 0 1 1 (by decide +kernel)
+  Fast.done certreverse (.y 20 .leaf .leaf) 2 0 7 0 1 1 (by decide +kernel)
 
 theorem c255 : Claim r p .reverse 3 0 7 0 1 1 :=
-  done r p .reverse (.y 19 .leaf .leaf) 3 0 7 0 1 1 (by decide +kernel)
+  Fast.done certreverse (.y 19 .leaf .leaf) 3 0 7 0 1 1 (by decide +kernel)
 
 theorem c256 : Claim r p .reverse 4 0 7 0 1 1 :=
-  done r p .reverse (.y 18 .leaf .leaf) 4 0 7 0 1 1 (by decide +kernel)
+  Fast.done certreverse (.y 18 .leaf .leaf) 4 0 7 0 1 1 (by decide +kernel)
 
 theorem c257 : Claim r p .reverse 5 0 7 0 1 1 :=
-  done r p .reverse (.y 17 .leaf (.y 1 .leaf .leaf)) 5 0 7 0 1 1 (by decide +kernel)
+  Fast.done certreverse (.y 17 .leaf (.y 1 .leaf .leaf)) 5 0 7 0 1 1 (by decide +kernel)
 
 theorem c258 : Claim r p .reverse 6 0 7 0 1 1 :=
-  done r p .reverse (.y 16 .leaf (.y 2 .leaf .leaf)) 6 0 7 0 1 1 (by decide +kernel)
+  Fast.done certreverse (.y 16 .leaf (.y 2 .leaf .leaf)) 6 0 7 0 1 1 (by decide +kernel)
 
 theorem c259 : Claim r p .reverse 7 0 7 0 1 1 :=
-  done r p .reverse (.y 15 .leaf (.y 3 .leaf .leaf)) 7 0 7 0 1 1 (by decide +kernel)
+  Fast.done certreverse (.y 15 .leaf (.y 3 .leaf .leaf)) 7 0 7 0 1 1 (by decide +kernel)
 
 theorem c260 : Claim r p .reverse 8 0 7 0 1 1 :=
-  done r p .reverse (.y 14 .leaf (.y 4 .leaf .leaf)) 8 0 7 0 1 1 (by decide +kernel)
+  Fast.done certreverse (.y 14 .leaf (.y 4 .leaf .leaf)) 8 0 7 0 1 1 (by decide +kernel)
 
 theorem c261 : Claim r p .reverse 9 0 7 0 1 1 :=
-  done r p .reverse (.y 13 .leaf (.y 5 .leaf .leaf)) 9 0 7 0 1 1 (by decide +kernel)
+  Fast.done certreverse (.y 13 .leaf (.y 5 .leaf .leaf)) 9 0 7 0 1 1 (by decide +kernel)
 
 theorem c262 : Claim r p .reverse 10 0 7 0 1 1 :=
-  done r p .reverse (.y 12 .leaf (.y 6 .leaf .leaf)) 10 0 7 0 1 1 (by decide +kernel)
+  Fast.done certreverse (.y 12 .leaf (.y 6 .leaf .leaf)) 10 0 7 0 1 1 (by decide +kernel)
 
 theorem c263 : Claim r p .reverse 11 0 7 0 1 1 :=
-  done r p .reverse (.y 11 .leaf (.y 6 .leaf .leaf)) 11 0 7 0 1 1 (by decide +kernel)
+  Fast.done certreverse (.y 11 .leaf (.y 6 .leaf .leaf)) 11 0 7 0 1 1 (by decide +kernel)
 
 theorem c264 : Claim r p .reverse 12 0 7 0 1 1 :=
-  done r p .reverse (.y 10 .leaf (.y 7 .leaf .leaf)) 12 0 7 0 1 1 (by decide +kernel)
+  Fast.done certreverse (.y 10 .leaf (.y 7 .leaf .leaf)) 12 0 7 0 1 1 (by decide +kernel)
 
 theorem c265 : Claim r p .reverse 18 0 7 0 1 1 :=
-  done r p .reverse (.y 9 .leaf (.y 6 .leaf .leaf)) 18 0 7 0 1 1 (by decide +kernel)
+  Fast.done certreverse (.y 9 .leaf (.y 6 .leaf .leaf)) 18 0 7 0 1 1 (by decide +kernel)
 
 theorem c266 : Claim r p .reverse 19 0 7 0 1 1 :=
-  done r p .reverse (.y 9 .leaf (.y 5 .leaf .leaf)) 19 0 7 0 1 1 (by decide +kernel)
+  Fast.done certreverse (.y 9 .leaf (.y 5 .leaf .leaf)) 19 0 7 0 1 1 (by decide +kernel)
 
 theorem c267 : Claim r p .reverse 20 0 7 1 1 1 :=
-  done r p .reverse (.x 2 (.y 9 .leaf (.y 3 .leaf .leaf)) (.y 9 .leaf (.y 3 .leaf .leaf))) 20 0 7 1 1 1 (by decide +kernel)
+  Fast.done certreverse (.x 2 (.y 9 .leaf (.y 3 .leaf .leaf)) (.y 9 .leaf (.y 3 .leaf .leaf))) 20 0 7 1 1 1 (by decide +kernel)
 
 theorem c268 : Claim r p .reverse 19 0 7 1 1 1 :=
   joinX c266 c267
@@ -828,10 +903,10 @@ theorem c269 : Claim r p .reverse 18 0 7 1 1 1 :=
   joinX c265 c268
 
 theorem c270 : Claim r p .reverse 15 0 7 1 1 1 :=
-  chunkX 3 (.y 9 .leaf (.y 7 .leaf .leaf)) (by decide +kernel) c269
+  Fast.chunkX certreverse 3 (.y 9 .leaf (.y 7 .leaf .leaf)) (by decide +kernel) c269
 
 theorem c271 : Claim r p .reverse 13 0 7 1 1 1 :=
-  chunkX 2 (.y 9 .leaf (.y 8 .leaf .leaf)) (by decide +kernel) c270
+  Fast.chunkX certreverse 2 (.y 9 .leaf (.y 8 .leaf .leaf)) (by decide +kernel) c270
 
 theorem c272 : Claim r p .reverse 12 0 7 1 1 1 :=
   joinX c264 c271
@@ -894,28 +969,28 @@ theorem c291 : Claim r p .reverse 0 0 0 1 1 1 :=
   joinZ c169 c290
 
 theorem c292 : Claim r p .right 0 0 0 1 0 1 :=
-  done r p .right (.z 7 (.x 22 .leaf .leaf) (.x 22 .leaf .leaf)) 0 0 0 1 0 1 (by decide +kernel)
+  Fast.done certright (.z 7 (.x 22 .leaf .leaf) (.x 22 .leaf .leaf)) 0 0 0 1 0 1 (by decide +kernel)
 
 theorem c293 : Claim r p .right 0 1 0 1 0 1 :=
-  done r p .right (.z 6 (.x 22 .leaf .leaf) (.x 22 .leaf .leaf)) 0 1 0 1 0 1 (by decide +kernel)
+  Fast.done certright (.z 6 (.x 22 .leaf .leaf) (.x 22 .leaf .leaf)) 0 1 0 1 0 1 (by decide +kernel)
 
 theorem c294 : Claim r p .right 0 2 0 1 0 1 :=
-  done r p .right (.z 5 (.x 22 .leaf .leaf) (.x 22 .leaf .leaf)) 0 2 0 1 0 1 (by decide +kernel)
+  Fast.done certright (.z 5 (.x 22 .leaf .leaf) (.x 22 .leaf .leaf)) 0 2 0 1 0 1 (by decide +kernel)
 
 theorem c295 : Claim r p .right 0 3 0 1 0 1 :=
-  done r p .right (.z 4 (.x 22 .leaf .leaf) (.x 22 .leaf .leaf)) 0 3 0 1 0 1 (by decide +kernel)
+  Fast.done certright (.z 4 (.x 22 .leaf .leaf) (.x 22 .leaf .leaf)) 0 3 0 1 0 1 (by decide +kernel)
 
 theorem c296 : Claim r p .right 0 4 0 1 0 1 :=
-  done r p .right (.z 3 (.x 22 .leaf .leaf) (.x 22 .leaf .leaf)) 0 4 0 1 0 1 (by decide +kernel)
+  Fast.done certright (.z 3 (.x 22 .leaf .leaf) (.x 22 .leaf .leaf)) 0 4 0 1 0 1 (by decide +kernel)
 
 theorem c297 : Claim r p .right 0 5 0 1 0 1 :=
-  done r p .right (.z 2 (.x 22 .leaf .leaf) (.x 22 .leaf .leaf)) 0 5 0 1 0 1 (by decide +kernel)
+  Fast.done certright (.z 2 (.x 22 .leaf .leaf) (.x 22 .leaf .leaf)) 0 5 0 1 0 1 (by decide +kernel)
 
 theorem c298 : Claim r p .right 0 6 0 1 0 1 :=
-  done r p .right (.z 1 (.x 22 .leaf .leaf) (.x 22 .leaf .leaf)) 0 6 0 1 0 1 (by decide +kernel)
+  Fast.done certright (.z 1 (.x 22 .leaf .leaf) (.x 22 .leaf .leaf)) 0 6 0 1 0 1 (by decide +kernel)
 
 theorem c299 : Claim r p .right 0 7 0 1 1 1 :=
-  done r p .right (.x 22 .leaf .leaf) 0 7 0 1 1 1 (by decide +kernel)
+  Fast.done certright (.x 22 .leaf .leaf) 0 7 0 1 1 1 (by decide +kernel)
 
 theorem c300 : Claim r p .right 0 6 0 1 1 1 :=
   joinY c298 c299

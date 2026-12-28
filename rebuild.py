@@ -143,11 +143,7 @@ def build(digest, paths, graph, core, args):
     order = graphlib.TopologicalSorter({m: graph[m] for m in targets})
     order.prepare()
 
-    def input_size(path):
-        payload = path.with_suffix(".lean.xz")
-        return path.stat().st_size + (payload.stat().st_size if payload.is_file() else 0)
-
-    sizes = {m: input_size(paths[m]) for m in targets}
+    sizes = {m: paths[m].stat().st_size for m in targets}
     waiting, running = [], {}
     # The downstream checks import the entire computation. Give each one the
     # machine to itself. For other modules start larger ready inputs first.

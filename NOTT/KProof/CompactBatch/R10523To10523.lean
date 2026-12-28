@@ -1,27 +1,34 @@
 module
 
-public import NOTT.KProof.CaseTools
+public import NOTT.KProof.SharedStart
+public import NOTT.KProof.Replay2
+public import NOTT.KProof.Codec
+public import NOTT.KProof.Prices
+public import NOTT.KProof.FastBoard
+public import NOTT.KProof.NaturalStart
+
+public import NOTT.KProof.Swift
 
 @[expose] public section
 
 namespace NOTTKernel.R10523
-open Insertion.Tree Insertion.Rows.Graph
+open Insertion.Gate Insertion.Tree Insertion.Rows.Graph
 set_option autoImplicit false
 set_option Elab.async false
 set_option maxHeartbeats 0
 set_option maxRecDepth 64000
+set_option synthInstance.maxSize 4096
 
-noncomputable section
-def key : Node := ([0,0,1,7,15,7,5],7)
-def packet : Insertion.Rows.Replay.Packet := ⟨1000000000,10004795142555,[],[[433662091898100000,0,4,5],[482332285144900000,0,5,6],[21001405739250000,2,1,2],[4207131351500000000,1,6],[6850203650000000,1,0],[6850203650000000,1,1],[6850203650000000,1,2],[6850203650000000,1,3],[6850203650000000,1,4],[6850203650000000,1,5]]⟩
-def row : Evidence := ⟨key, packet, [⟨3,39,[29,30,32,34,38]⟩,⟨5,27,[20]⟩,⟨7,18,[10,14]⟩,⟨15,12,[4,8,11]⟩,⟨31,10,[1,5,6,8,9]⟩,⟨39,0,[]⟩,⟨47,0,[]⟩,⟨63,1,[]⟩,⟨69,0,[]⟩,⟨71,0,[]⟩,⟨79,0,[]⟩,⟨95,0,[]⟩,⟨103,0,[]⟩,⟨111,0,[]⟩]⟩
-theorem checked : Direct.single row = true := by decide +kernel
+noncomputable def key : Node := ([0,0,1,7,15,7,5],7)
+noncomputable def packet : Insertion.Rows.Replay.Packet := ⟨1000000000,10004795142555,[],[[433662091898100000,0,4,5],[482332285144900000,0,5,6],[21001405739250000,2,1,2],[4207131351500000000,1,6],[6850203650000000,1,0],[6850203650000000,1,1],[6850203650000000,1,2],[6850203650000000,1,3],[6850203650000000,1,4],[6850203650000000,1,5]]⟩
 
+noncomputable def catalog : SiteCache.Index := (.node 47 ⟨9,421398155515,0,2950472108970,[(39,3425101825),(15,4340046020806)],[47,63,111,127]⟩ (.node 5 ⟨4,843481331395,0,5060887988370,[(1,-838686188840)],[5,7,15,31,39,47,63,69,71,79,95,103,111,127]⟩ (.node 2 ⟨2,4110122190,0,1702718131185,[(0,420713135150)],[2,3,7,15,31,39,47,63,71,79,95,103,111,127]⟩ (.node 1 ⟨1,424138236975,0,2962802475540,[(0,685020365)],[1,3,5,7,15,31,39,47,63,69,71,79,95,103,111,127]⟩ (.node 0 ⟨0,424823257340,0,2544144401485,[],[0,1,2,3,5,7,15,31,39,47,63,69,71,79,95,103,111,127]⟩ .empty .empty) .empty) (.node 3 ⟨3,3425101825,0,1700663070090,[(2,1370040730),(1,841426270300)],[3,7,15,31,39,47,63,71,79,95,103,111,127]⟩ .empty .empty)) (.node 31 ⟨7,421398155515,0,3370500223755,[(15,3425101825)],[31,63,95,127]⟩ (.node 15 ⟨6,422083175880,0,3374610345945,[(7,2740081460)],[15,31,47,63,79,95,111,127]⟩ (.node 7 ⟨5,422768196245,0,3378035447770,[(5,1262139405450),(3,-1258029283260)],[7,15,31,39,47,63,71,79,95,103,111,127]⟩ .empty .empty) .empty) (.node 39 ⟨8,422083175880,0,2534554116375,[(7,4339361000441)],[39,47,63,103,111,127]⟩ .empty .empty))) (.node 95 ⟨14,685020365,0,5480162920,[(79,4110122190),(31,7347601662349)],[95,127]⟩ (.node 71 ⟨12,2055061095,0,14385427665,[(69,1682852540600),(7,6506175392049)],[71,79,95,103,111,127]⟩ (.node 69 ⟨11,422768196245,0,2117951103415,[(5,6085462256899)],[69,71,79,95,103,111,127]⟩ (.node 63 ⟨10,420713135150,0,3365705081200,[(47,4110122190),(31,4110122190)],[63,127]⟩ .empty .empty) .empty) (.node 79 ⟨13,1370040730,0,10275305475,[(71,3425101825),(15,6926888527199)],[79,95,111,127]⟩ .empty .empty)) (.node 111 ⟨16,685020365,0,5480162920,[(103,4110122190),(79,4340731041171),(47,2524278810900)],[111,127]⟩ (.node 103 ⟨15,1370040730,0,10275305475,[(71,4340046020806),(39,2103565675750)],[103,111,127]⟩ .empty .empty) (.node 127 ⟨17,0,0,0,[(111,4795142555),(95,4795142555),(63,2944991946050)],[127]⟩ .empty .empty))))
+noncomputable def view : Image := ⟨[0,1,2,3,5,7,15,31,39,47,63,69,71,79,95,103,111,127],18,127,-6314638563403,#[],[3,5,7,15,31,39,47,63,69,71,79,95,103,111],true,catalog⟩
+noncomputable def q0 : List (Nat × Nat) := [(3,896),(5,192),(7,48),(15,4),(31,251),(63,3)]
+noncomputable def qs : List (Nat × Nat) := q0
+noncomputable def row : Evidence := ⟨key,packet,[]⟩
+theorem checked : Rapid.certify row view qs = true := by decide +kernel
 theorem excluded : Impossible ([0,0,1,7,15,7,5],7) := by
   intro α R A L g
-  exact Direct.impossible row checked
-
-#print axioms checked
-#print axioms excluded
-end
+  exact FastBoard.certified row checked
 end NOTTKernel.R10523

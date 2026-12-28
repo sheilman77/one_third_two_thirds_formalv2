@@ -22,6 +22,34 @@ structure Site where
   above : List Nat
   deriving Inhabited
 
+end Insertion.Gate
+
+namespace NOTTKernel.SiteCache
+open Insertion.Gate
+
+/-- A submitted table is only an input. The link proof checks every
+site needed by the sign proof against the underlying packet. -/
+inductive Index where
+  | empty
+  | node (key : Nat) (value : Site) (left right : Index)
+
+def Index.read (fallback : Nat → Site) : Index → Nat → Site
+  | .empty, x => fallback x
+  | .node k a l r, x =>
+    bif Nat.beq x k then a else
+      bif Nat.ble k x then r.read fallback x else l.read fallback x
+
+def Index.blank : Index → Bool
+  | .empty => true
+  | .node .. => false
+
+theorem Index.blank_iff (idx : Index) : idx.blank = true ↔ idx = .empty := by
+  cases idx <;> simp [blank]
+
+end NOTTKernel.SiteCache
+namespace Insertion.Gate
+set_option autoImplicit false
+
 structure Image where
   keys : List Nat
   size : Nat
@@ -29,9 +57,12 @@ structure Image where
   root : Int
   sites : Array Site
   gates : List Nat
+  merge : Bool
+  index : NOTTKernel.SiteCache.Index
 
 @[inline] def below (x y : Nat) := y &&& x == x
-@[inline] def Image.atKey (v : Image) (x : Nat) := v.sites[x]?.getD default
+@[inline] def Image.atKey (v : Image) (x : Nat) :=
+  v.index.read (fun k => v.sites[k]?.getD default) x
 @[inline] def Image.loc (v : Image) (x : Nat) := (v.atKey x).pos
 @[inline] def Image.cone (v : Image) (x : Nat) := (v.atKey x).above
 
@@ -84,11 +115,22 @@ def Image.bad (v : Image) (s : State) (y : Nat) : Bool :=
   let p := v.get s y
   a.price < 0 || p.1 < 0 || p.2 + a.rest*p.1 < 0
 
+/-- Intersection of all failing ideals that contain x. For an empty
+family the result is the top ideal. The intersection is used only when
+the board header also verifies nonnegative prices. -/
+def intersection (top x : Nat) : List Nat → Nat :=
+  List.foldr (fun y t =>
+    bif Nat.beq (Nat.land y x) x then Nat.land y t else t) top
+
+def needed (merge : Bool) (top x : Nat) (ys : List Nat) : Bool :=
+  !(Nat.beq x top) && (bif merge then Nat.beq (intersection top x ys) x
+    else ys.any (fun z => below x z))
+
 def Image.kids (v : Image) (g : Nat) (s : State) : List Nat :=
   let c := v.cone g
   let b := c.filter (v.bad s)
   if b.isEmpty then [] else
-    c.filter fun y => y != v.last && b.any (fun z => below y z)
+    c.filter fun y => needed v.merge v.last y b
 
 def Image.still (v : Image) (g : Nat) (s : State) :=
   (v.cone g).all fun y => y==v.last || (v.get s y == (0,0))
@@ -127,9 +169,20 @@ def Image.runOne (v : Image) (s : State) (q : Choice) : Bool :=
   | none => false
   | some a => a.steps.isEmpty && a.used==q.expected
 
+/-- The stored threshold can include the positive part of the price of
+the source itself. The suffix inequality only concerns the residual part.
+The second mode accepts the original, unaugmented thresholds. -/
+def Site.budget (s : Site) (paid : Bool) : Int :=
+  bif paid then s.rest - max s.price 0 else s.rest
+
+def Image.enough (v : Image) (paid : Bool) : Bool :=
+  (v.atKey v.last).budget paid == 0 && v.keys.all fun y =>
+    (v.atKey y).pred.all fun e =>
+      (v.atKey e.1).budget paid ≤ e.2 + (v.atKey y).budget paid
+
 def Image.validRest (v : Image) : Bool :=
-  (v.atKey v.last).rest==0 && v.keys.all fun y =>
-    (v.atKey y).pred.all fun e => (v.atKey e.1).rest ≤ e.2+(v.atKey y).rest
+  ((v.atKey v.last).rest == 0 && (v.enough true || v.enough false)) &&
+    (!v.merge || v.keys.all fun y => decide (0 ≤ (v.atKey y).price))
 
 def Image.verify (v : Image) (qs : List Choice) : Bool :=
   let s := v.start

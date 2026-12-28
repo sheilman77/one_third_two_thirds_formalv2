@@ -8,26 +8,27 @@ The theorem is [`Conjecture_1_3_to_2_3.conjecture_1_3_to_2_3`](NOTT/KProof/Progr
 It has no premise about certificates, a computation, or the remaining cases. The entire
 application of the finite proof in that file is `ofCertificates (NOTTKernel.Progress.recover)`.
 
-## Optimized Palomar candidate
+## Palomar performance candidate
 
-This branch ports [formalv2 at 7ad40d6](https://github.com/sheilman77/one_third_two_thirds_formalv2/tree/7ad40d624cd6099c8e2c67ffa5289fa49489b111)
-to Lean and Mathlib **4.37.0**. It targets Theorem 1 of
-[The 1/3–2/3 conjecture by early prefixes and conditional insertion](https://hexagonmath.org/2612.02085v2).
+This is a complete Lean 4.37.0 source tree based on [the timed-out submission at 21388f4](https://github.com/sheilman77/one_third_two_thirds_formalv2/tree/21388f4731717ddd841ffc9ae70391e352048105).
+It targets Theorem 1 of [The 1/3–2/3 conjecture by early prefixes and conditional insertion](https://hexagonmath.org/2612.02085v2).
 
-This candidate starts from [the previous Palomar submission](https://github.com/sheilman77/one_third_two_thirds_formalv2/tree/11616d850bd04990e8e49d26002b87e9e7a03103).
-It changes the certificate weights, traversal hints and Lean verification algorithm.
-The theorem, case keys, gate obligations, comparison settings and permitted axioms are unchanged.
+This revision aims to fit the build and both replays into a combined four hours on Palomar.
+The current timings cover samples and separate shared computations. **The four-hour goal remains unverified.**
 
-**Verification status.** All 9,925 regenerated cases passed executable gate and
-board checks. Thirteen complete case proofs compiled and replayed in Lean
-4.37.0, including the largest remaining traversal. See the [measurement
-notes](docs/Certificates.md#local-kernel-measurements).
-The full Lean build, independent replay and Palomar verification remain outstanding.
-The [historical reports](reports/) concern the previous Lean release.
+All 11,102 cases and 292,912 initial gate obligations remain. Lean proves that 114,138 gates
+need explicit computation. The traversal makes **1,372,634 recursive child visits**, down
+from 2,062,660 in the previous candidate and 4,344,796 in the timed-out version.
+The statement, proof entry point, comparator configuration and permitted axioms are unchanged.
 
-**Install into a clean directory.** If updating a branch, replace both Run and
-Paged directories completely. See [the installation steps](docs/Palomar.md).
-For the algorithm and measurements, see [the certificate guide](docs/Certificates.md).
+**Verification status.** Executable checks succeeded on all 11,102 boards and sign traversals.
+Lean compiled the new checking proofs and samples of complete case exclusions.
+The full build, full kernel replay and Palomar verification are still outstanding.
+See the [measurements and limitations](docs/Certificates.md). Reports under
+[reports/](reports/) concern the historical release only.
+
+Extract into an **empty directory** and follow the [installation notes](docs/Palomar.md).
+Old generated files and compiled objects are incompatible with this layout.
 
 | For reviewers | File |
 | --- | --- |
@@ -35,14 +36,13 @@ For the algorithm and measurements, see [the certificate guide](docs/Certificate
 | Application of the full theorem | [Solution.lean](Solution.lean) |
 | Declaration and permitted axioms | [comparator.json](comparator.json) |
 | Authorship, source alignment, AI contributions and review status | [formalization.yaml](formalization.yaml) |
-| Inspect or expand the compressed source | [Certificate guide](docs/Certificates.md) |
+| Inspect the case proofs and measurements | [Certificate guide](docs/Certificates.md) |
 | Publish a branch and run the preflight | [GitHub Desktop guide](docs/Palomar.md) |
 
 Palomar compares `BalanceSubmission.main_result` in two separate environments.
 The placeholder in the independent challenge is intentional. The solution
-imports the proof directly and has no dependency on the challenge. The port
-uses 30 import groups to preserve all 10,318 original imports of
-[Progress.lean](NOTT/KProof/Progress.lean) within the line limit.
+imports the proof directly and has no dependency on the challenge. The 30 import groups connect
+2,150 plain Lean case modules to [Progress.lean](NOTT/KProof/Progress.lean).
 The [panel check](NOTT/Panels.lean) combines 38 individually verified batches
 to avoid repeating their full computation.
 
@@ -73,15 +73,20 @@ The repository pins Lean **4.37.0**, Mathlib **v4.37.0** and the dependency revi
 in [lake-manifest.json](lake-manifest.json). Use a clean shell without a custom
 `LEAN_PATH`. Leave the pinned manifest in place.
 
-The optimized source checkout is under 150 MiB of file content.
-The compact checkout still requires the full calculation. Use Python 3.10+
-with its standard `lzma` library, including for ordinary Lake builds.
-The [reader](NOTT/Certificates.lean) decompresses source commands in memory
-and passes them to Lean for elaboration.
+The source checkout contains about 86 MiB of files.
+Python 3.10+ with its standard `lzma` library is useful for the optional source
+checks. Lake reads the case proofs directly from ordinary Lean files.
 Allow ample disk space for Mathlib, build products and temporary files. **100 GB or more**
 of free space is a reasonable starting budget. A full source build can take days.
 On a memory-constrained machine start with one worker. Internet access is needed to
 obtain the toolchain and external packages unless already installed.
+
+### Optional sample timing
+
+On Linux with Lean 4.37.0 available, run `python3 sample_replay.py --count 96`
+to time the numerical proofs on a systematic sample. This uses a temporary
+project and skips Mathlib. It does not build the full solution. See the
+[benchmark notes](docs/Certificates.md#replay-measurements).
 
 ### Recommended for a workstation
 
@@ -96,7 +101,7 @@ lake env python3 verify.py --build --jobs 1 --supplement
 
 1. The first command checks file hashes, the import graph, evidence digest, case totals
    and applications. It does **no proof checking**.
-2. The second recovers the optimized generated files and checks their digests.
+2. The second checks the case sources, their hashes, initial values, gate ordering and packed choices.
 3. The third fetches the standard Mathlib dependency cache. No precompiled files
    from this proof are distributed. For a source build of Mathlib as well, use
    `lake build +Mathlib:olean` in place of the cache command.
@@ -113,8 +118,7 @@ the theorem and both Palomar modules with the statement checks.
 
 ### Building with Lake
 
-The following commands use Lake's scheduler. For a build with no Python
-reader, first export a plain-text checkout using the [instructions](docs/Certificates.md).
+The following commands use Lake's scheduler.
 Use a fresh checkout on a machine with sufficient memory.
 
 ```sh
@@ -153,12 +157,12 @@ the source is how to check the proof independently.
 | From combinatorial counts to the probability statement | [Reduction](NOTT/KProof/Reduction.lean) |
 | From excluded tree leaves to the counting bounds | [FromTree](NOTT/KProof/FromTree.lean), [TreeCover](NOTT/TreeCover.lean) and [MainGap](NOTT/MainGap.lean) |
 | Exact ordered list of keys and grouped obligations | [Coverage](NOTT/KProof/Coverage.lean) and [Join](NOTT/KProof/Join.lean) |
-| The kernel-checked calculation and composition | [FastBoard](NOTT/KProof/FastBoard.lean), [Natural](NOTT/KProof/Natural.lean) and [Chunks](NOTT/KProof/Chunks.lean) |
+| The kernel-checked calculation and composition | [FastBoard](NOTT/KProof/FastBoard.lean), [First](NOTT/First.lean), [Rapid](NOTT/KProof/Rapid.lean) and [Swift](NOTT/KProof/Swift.lean) |
 | All case proofs applied and all groups combined | [Progress](NOTT/KProof/Progress.lean) |
 | Unconditional theorem and downstream type check | [ProgressTheorem](NOTT/KProof/ProgressTheorem.lean) and [Verify](Verify.lean) |
 
 The fixed calculation covers **11,102 cases in 791 groups**, with **292,912 gates**
-and **4,344,796 child visits**. See [the case index](data/proved.csv) to locate
+and **1,372,634 child visits**. See [the case index](data/proved.csv) to locate
 the Lean module for a row. These counts describe the work. For the proof, Lean
 checks the actual keys, exclusions and their composition.
 
@@ -171,5 +175,4 @@ and [source credits](CREDITS.md).
 ## Reuse
 
 In this Lake project, import `NOTT.KProof.ProgressTheorem` to use the result.
-All compressed source files are part of this checkout. Keep them next to
-their Lean modules. See [LICENSE](LICENSE) and [credits](CREDITS.md).
+See [LICENSE](LICENSE) and [credits](CREDITS.md).

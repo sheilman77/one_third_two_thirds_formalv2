@@ -86,7 +86,7 @@ def quick (xs : List Int) : Option Image := do
     let ys := keys.filter (below r.mask)
     sites := sites.setIfInBounds r.mask ⟨j,r.price,r.bonus,C,r.pred,ys⟩
     j := j+1
-  return ⟨keys,k,last,root,sites,gates⟩
+  return ⟨keys,k,last,root,sites,gates,false,.empty⟩
 
 theorem quick_ok (xs : List Int) : quick xs = build xs := by
   simp only [quick,build,← table_ok,lookup]
