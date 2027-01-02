@@ -31,10 +31,13 @@ public section
 /-!
 # The 1/3–2/3 conjecture
 
-Theorem 1 of Hexagon 2612.02085v2 concerns finite posets that are not
-chains. Each linear extension ranks the elements bijectively from 1 to
-the size of the poset. An order-preserving map with exactly this range
-is automatically injective by the equality of the two finite cardinalities.
+This is Conjecture 1.1, equation (1.1), in Hexagon 2612.03278v1
+by Max Aires, Minhao Bai, Swee Hong Chan and Steven Heilman.
+The paper derives this statement from its stronger Theorem 1.2.
+
+Each linear extension ranks the elements bijectively from 1 to the size
+of the poset. An order-preserving map with exactly this range is
+automatically injective by the equality of the two finite cardinalities.
 
 The equivalence defining total_ext ensures that every such ranking
 is counted once. Counting the rankings with x before y and dividing

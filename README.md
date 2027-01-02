@@ -8,27 +8,34 @@ The theorem is [`Conjecture_1_3_to_2_3.conjecture_1_3_to_2_3`](NOTT/KProof/Progr
 It has no premise about certificates, a computation, or the remaining cases. The entire
 application of the finite proof in that file is `ofCertificates (NOTTKernel.Progress.recover)`.
 
-## Palomar performance candidate
+## Paper and contributors
 
-This is a complete Lean 4.37.0 source tree based on [the timed-out submission at 21388f4](https://github.com/sheilman77/one_third_two_thirds_formalv2/tree/21388f4731717ddd841ffc9ae70391e352048105).
-It targets Theorem 1 of [The 1/3–2/3 conjecture by early prefixes and conditional insertion](https://hexagonmath.org/2612.02085v2).
+**Max Aires, Minhao Bai, Swee Hong Chan and Steven Heilman**
 
-This revision aims to fit the build and both replays into a combined four hours on Palomar.
-The current timings cover samples and separate shared computations. **The four-hour goal remains unverified.**
+[A formal verification of the 1/3–2/3 Conjecture and the Brightwell–Sah Conjecture](https://hexagonmath.org/2612.03278v1)
+
+The statement checked here is Conjecture 1.1, equation (1.1), on page 1.
+The paper derives it from the stronger Brightwell–Sah bound in Theorem 1.2.
+This entry covers the 1/3–2/3 conclusion for finite nonchains. The Lean
+development here proves Kahn–Saks and checks the finite certificates in
+the kernel. See [credits](CREDITS.md) for attribution and [formalization.yaml](formalization.yaml)
+for the relation to the original formalization.
+
+## Palomar verification
+
+[PALOMAR-2027-01-02-000034, version 1](https://palomar-registry.org/entry?id=PALOMAR-2027-01-02-000034&version=1)
+records the successful build, Comparator check and kernel replays for
+[commit 7065e22](https://github.com/sheilman77/one_third_two_thirds_formalv2/tree/7065e223e0ad98318c9329335c63a98fcf1ea0bd).
+The attribution update changes the documentation and file checksums.
+The Lean declarations, proofs and Comparator configuration match that commit.
 
 All 11,102 cases and 292,912 initial gate obligations remain. Lean proves that 114,138 gates
 need explicit computation. The traversal makes **1,372,634 recursive child visits**, down
 from 2,062,660 in the previous candidate and 4,344,796 in the timed-out version.
-The statement, proof entry point, comparator configuration and permitted axioms are unchanged.
 
-**Verification status.** Executable checks succeeded on all 11,102 boards and sign traversals.
-Lean compiled the new checking proofs and samples of complete case exclusions.
-The full build, full kernel replay and Palomar verification are still outstanding.
-See the [measurements and limitations](docs/Certificates.md). Reports under
-[reports/](reports/) concern the historical release only.
-
-Extract into an **empty directory** and follow the [installation notes](docs/Palomar.md).
-Old generated files and compiled objects are incompatible with this layout.
+The [measurements](docs/Certificates.md) and [original deployment notes](docs/Palomar.md)
+describe the earlier preflight candidate. Reports under [reports/](reports/)
+refer to the historical release.
 
 | For reviewers | File |
 | --- | --- |
@@ -37,7 +44,7 @@ Old generated files and compiled objects are incompatible with this layout.
 | Declaration and permitted axioms | [comparator.json](comparator.json) |
 | Authorship, source alignment, AI contributions and review status | [formalization.yaml](formalization.yaml) |
 | Inspect the case proofs and measurements | [Certificate guide](docs/Certificates.md) |
-| Publish a branch and run the preflight | [GitHub Desktop guide](docs/Palomar.md) |
+| Registered verification and review | [Palomar v1](https://palomar-registry.org/entry?id=PALOMAR-2027-01-02-000034&version=1) |
 
 Palomar compares `BalanceSubmission.main_result` in two separate environments.
 The placeholder in the independent challenge is intentional. The solution

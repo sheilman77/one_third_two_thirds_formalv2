@@ -1,5 +1,22 @@
 # Sources and notices
 
+**Project authors**
+
+Max Aires, Minhao Bai, Swee Hong Chan and Steven Heilman
+
+**Responsible maintainer**
+
+Steven Heilman
+
+The project formalizes Conjecture 1.1 of
+[A formal verification of the 1/3–2/3 Conjecture and the Brightwell–Sah Conjecture](https://hexagonmath.org/2612.03278v1).
+Section 1.5 describes the authors’ contributions to the original work
+and credits ChatGPT with the proof discovery. See
+[formalization.yaml](formalization.yaml) for the history of the Lean port
+and the certificate checks.
+
+## Sources and licensing
+
 This package combines the NOTT counting and finite certificate proofs,
 the formal Kahn–Saks log-concavity theorem and a bridge between their
 definitions of linear extensions. The local Lean sources have been organized
@@ -19,8 +36,5 @@ calculation variant are outside this project's import graph.
 - Lean and Mathlib are separate dependencies. Their source repositories and
   versions are identified by the toolchain and dependency manifest.
 
-Steven Heilman is the project author and responsible maintainer. This
-snapshot is distributed under [Apache-2.0](LICENSE). The notices in
-individual files apply to the material they cover. See
-[formalization.yaml](formalization.yaml) for the paper, the suggested
-proof strategy, AI contributions and the provenance of this port.
+This snapshot is distributed under [Apache-2.0](LICENSE). The notices in
+individual files apply to the material they cover.
